@@ -181,6 +181,18 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Magbigay ng bagay na humahaba",
+    answers: [
+      {t:"Buhok", p:26, a:["buhok","hair","bangs","balbas","bigote","buhok sa ulo"]},
+      {t:"Kuko", p:21, a:["kuko","nails","fingernails","kuko sa paa","daliri"]},
+      {t:"Pila", p:17, a:["pila","queue","linya","pila sa grocery","pila sa lrt","traffic na pila"]},
+      {t:"Chewing gum", p:14, a:["gum","bubblegum","chewing gum","bubble gum","hinihila na gum"]},
+      {t:"Goma o rubber band", p:11, a:["goma","rubber band","lastiko","elastic","garter"]},
+      {t:"Ilong ni Pinocchio", p:6, a:["pinocchio","ilong","nose","ilong ng sinungaling","sinungaling"]},
+      {t:"Damo at halaman", p:5, a:["damo","halaman","grass","plant","baging","ugat","sanga"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
