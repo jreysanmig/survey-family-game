@@ -1,30 +1,71 @@
 # Survey Family Game
 
-A Filipino survey game-show board for a TV or laptop browser, landscape-first.
+A Filipino survey game-show board. The TV shows the board, the game master runs
+the round from their phone.
 
-A Taglish question appears, players type answers, and matches open as numbered
-tiles with points. Three wrong guesses end the round.
+## How a round goes
 
-## Running it
+1. Open the site on a TV browser. It shows a QR code and a four-character room
+   code.
+2. The game master scans it, which opens `play.html#CODE` on their phone.
+3. The phone offers a random question, another one, or a custom one. The answer
+   board is not shown to the master.
+4. Tapping start puts the question on the TV with blank numbered tiles.
+5. The master types what players shout. Right answers flip the tile open; wrong
+   ones stamp a strike. Three strikes ends the round and the rest of the board
+   is revealed.
 
-`index.html` is self-contained — no build step, no dependencies. Open it in a
-browser, or deploy the folder as a static site.
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The TV board. Lobby with QR, then the playing board. Pure display. |
+| `play.html` | The game master's phone screen. Owns the questions and the scoring. |
+| `game.js` | Question bank, answer matcher, room codes, realtime helper. |
+
+The TV is deliberately dumb: it is told what to reveal, so the answer bank never
+reaches it. All game logic runs on the master's phone.
+
+## Realtime
+
+Supabase Realtime broadcast, project `survey-family-game` in ap-southeast-2. No
+tables and no rows are written — messages are ephemeral and only reach devices
+on the same `survey-<CODE>` channel. The key in `game.js` is the publishable
+key, which is meant to be public.
+
+Messages, all phone to TV except the first:
+
+| Message | Carries |
+| --- | --- |
+| `hello` / `tv-here` | pairing handshake |
+| `start` | question text and how many tiles to draw |
+| `reveal` | tile index, answer text, points, running score |
+| `strike` | strike count |
+| `roundover` | the tiles still unopened, plus a closing line |
+| `lobby` | back to the QR screen |
 
 ## Answer matching
 
 Guesses are matched loosely so spelling and Taglish variants still count:
 
 - diacritics and punctuation stripped
-- common Tagalog verb affixes removed (`nagsisindi`, `magsindi` and `kandila`
-  all reach the same slot)
-- per-answer alias lists (`nanonood ng TV` matches the Netflix/YouTube answer)
+- common Tagalog verb affixes removed, so `nagsisindi`, `magsindi` and
+  `kandila` all reach the same tile
+- per-answer alias lists: `nanonood ng TV` should reach the Netflix answer
 - edit distance of 1 on longer words, for typos
 
-Each answer in `QUESTIONS` carries `t` (board text), `p` (points) and `a`
-(aliases). Adding aliases is how you fix a wrong rejection.
+Each answer carries `t` (board text), `p` (points) and `a` (aliases). When a
+fair answer gets rejected, the fix is almost always another alias.
+
+## Deploying
+
+Static files, no build step. Vercel detects no framework; leave the build and
+output settings empty.
 
 ## Still to build
 
-Multiplayer: session creation, QR joining, turn order, and websocket sync
-between the TV board and players' phones. Right now everyone types on the one
-device.
+- Players joining on their own phones and taking turns, instead of one master
+  typing for everyone
+- Questions generated on the fly rather than picked from this file
+- Content ratings per question, so a classroom session can filter out the
+  cheeky ones

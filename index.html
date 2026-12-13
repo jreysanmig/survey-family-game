@@ -3,447 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sagot ng Bayan</title>
-
-</head><body><style>
-/* Layout: a full-height board on white — title strip, question banner, two columns of
-   answer rows filling the middle, strikes and the typing bar on the floor. Flat colour only. */
+<title>Survey Family Game</title>
+<style>
+/* Layout: full-height landscape board. Lobby shows the QR; in play it is
+   question banner, two columns of tiles, strikes and score on the floor. */
 :root{
   color-scheme: light;
   --paper:#ffffff;
   --ink:#141b2e;
   --ink-soft:#6b7490;
-  --line:#dfe3ee;
   --slot:#f1f3f9;
   --red:#ff3b47;
   --blue:#1f6fe0;
   --gold:#ffc400;
-  --green:#15b864;
   --violet:#7c3aed;
   --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,sans-serif;
 }
-
 *{box-sizing:border-box}
 html,body{height:100%}
 [hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);overflow:hidden}
 
-body{
-  margin:0;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--font-body);
-  overflow:hidden;
-}
+.shell{height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.3vh,16px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:clamp(10px,1.8vh,22px);max-width:1680px;margin:0 auto;width:100%;overflow:hidden}
 
-.shell{
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  gap:clamp(8px,1.3vh,16px);
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:clamp(10px,1.8vh,22px);
-  max-width:1680px;
-  margin:0 auto;
-  width:100%;
-  overflow:hidden;
-}
-
-/* meters (floor, right side) */
-.meters{display:flex;gap:clamp(6px,.7vw,11px);font-variant-numeric:tabular-nums;flex:none}
-.meter{
-  background:var(--slot);
-  border-radius:0;
-  padding:0 clamp(12px,1.2vw,22px);
-  text-align:center;
-  min-width:clamp(66px,6vw,108px);
-  display:flex;flex-direction:column;justify-content:center;gap:.15em;
-}
-.meter span{
-  display:block;font-size:clamp(8px,.66vw,11px);letter-spacing:.16em;
-  text-transform:uppercase;color:var(--ink-soft);font-weight:700;
-}
-.meter strong{
-  display:block;font-family:var(--font-display);font-weight:400;line-height:1.05;
-  font-size:clamp(15px,1.7vw,27px);color:var(--ink);
-}
-.meter.score{background:var(--gold)}
-.meter.score span{color:#6b5000}
-.meter.score strong{color:#241a00}
+/* lobby */
+.lobby{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,80px);flex-wrap:wrap}
+.lobby .qr{background:#fff;padding:clamp(10px,1.4vw,20px);border:4px solid var(--ink);flex:none}
+.lobby .qr img,.lobby .qr canvas{display:block;width:clamp(150px,22vw,300px);height:auto}
+.lobby .words{max-width:34ch}
+.lobby h1{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(26px,4vw,64px);line-height:1.05}
+.lobby p{margin:.6em 0 0;font-size:clamp(14px,1.4vw,24px);color:var(--ink-soft);font-weight:600}
+.code{margin-top:.7em;display:inline-block;background:var(--gold);padding:.25em .5em;
+  font-family:var(--font-display);font-size:clamp(28px,4.4vw,68px);letter-spacing:.14em;line-height:1}
+.dot{display:inline-block;width:.6em;height:.6em;background:var(--ink-soft);margin-right:.5em;vertical-align:middle}
+.dot.live{background:#15b864}
 
 /* question */
-.ask{
-  flex:none;
-  background:var(--slot);
-  border-radius:0;
-  padding:clamp(12px,2.1vh,26px) clamp(16px,2.6vw,42px);
-  text-align:center;
-}
-.ask p{
-  margin:0;font-size:clamp(8px,.72vw,12px);letter-spacing:.2em;
-  text-transform:uppercase;color:var(--violet);font-weight:800;
-}
-.ask h1{
-  margin:.35em 0 0;font-family:var(--font-display);font-weight:400;
-  font-size:clamp(18px,2.6vw,40px);line-height:1.15;text-wrap:balance;color:var(--ink);
-}
+.ask{flex:none;background:var(--slot);padding:clamp(12px,2.1vh,26px) clamp(16px,2.6vw,42px);text-align:center}
+.ask p{margin:0;font-size:clamp(8px,.72vw,12px);letter-spacing:.2em;text-transform:uppercase;color:var(--violet);font-weight:800}
+.ask h1{margin:.35em 0 0;font-family:var(--font-display);font-weight:400;font-size:clamp(18px,2.6vw,40px);
+  line-height:1.15;text-wrap:balance;color:var(--ink)}
 
 /* board */
-.board{
-  list-style:none;margin:0;padding:0;
-  flex:1;min-height:0;
-  display:grid;
-  grid-template-columns:1fr;
-  gap:clamp(6px,1vh,12px);
-}
-@media (min-width:760px){
-  .board.split{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,3),1fr)}
-}
-.slot{
-  position:relative;min-width:0;
-  border-radius:0;
-  display:flex;align-items:center;gap:clamp(10px,1.2vw,20px);
-  padding:clamp(7px,1.1vh,16px) clamp(13px,1.4vw,24px);
-  background:var(--slot);
-  transition:background .18s ease;
-}
-.slot .num{
-  flex:none;font-family:var(--font-display);
-  font-size:clamp(13px,1.15vw,22px);
-  color:var(--ink-soft);width:1.3em;
-}
-.slot .txt{
-  flex:1;min-width:0;overflow-wrap:anywhere;
-  font-size:clamp(17px,2.1vw,40px);font-weight:800;
-  letter-spacing:.25em;color:#aeb5c9;line-height:1.1;
-}
-.slot .pt{
-  flex:none;font-family:var(--font-display);font-variant-numeric:tabular-nums;
-  font-size:clamp(17px,2.1vw,40px);color:transparent;
-}
-
-.slot.open{
-  background:var(--fill);
-  animation:flip .32s cubic-bezier(.2,1.4,.45,1);
-}
-.slot.open .num{color:rgba(255,255,255,.7)}
-.slot.open .txt{color:#fff;letter-spacing:0}
-.slot.open .pt{color:#fff}
-.slot.open.on-gold .num{color:rgba(36,26,0,.5)}
-.slot.open.on-gold .txt,.slot.open.on-gold .pt{color:#241a00}
-
-.slot.late{background:#e7eaf3}
-.slot.late .txt{color:#8c94ab;letter-spacing:0}
-.slot.late .pt,.slot.late .num{color:#8c94ab}
-
-@keyframes flip{0%{transform:scale(.97);opacity:0}100%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.slot.open{animation:none}}
+.board{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:clamp(6px,1vh,12px)}
+@media (min-width:760px){.board.split{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,3),1fr)}}
+.slot{perspective:1200px;min-width:0}
+.card{position:relative;height:100%;width:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.slot.open .card{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;
+  gap:clamp(10px,1.2vw,20px);padding:clamp(7px,1.1vh,16px) clamp(13px,1.4vw,24px)}
+.front{background:var(--slot)}
+.back{background:var(--blue);transform:rotateX(180deg)}
+.num{flex:none;font-family:var(--font-display);font-size:clamp(13px,1.15vw,22px);width:1.3em}
+.front .num{color:var(--ink-soft)}
+.back .num{color:rgba(255,255,255,.7)}
+.txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,2.1vw,40px);font-weight:800;line-height:1.1}
+.front .txt{letter-spacing:.25em;color:#aeb5c9}
+.back .txt{color:#fff}
+.pt{flex:none;font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(17px,2.1vw,40px);color:#fff}
+.slot.late .back{background:#e7eaf3}
+.slot.late .back .txt,.slot.late .back .pt{color:#8c94ab}
+.slot.late .back .num{color:#8c94ab}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 
 /* floor */
-.floor{flex:none;display:flex;align-items:stretch;gap:clamp(9px,1.3vw,20px);flex-wrap:wrap}
+.floor{flex:none;display:flex;align-items:stretch;gap:clamp(9px,1.3vw,20px)}
 .strikes{display:flex;align-items:stretch;gap:7px;flex:none}
-.strikes b{
-  font-size:clamp(8px,.68vw,11px);letter-spacing:.16em;text-transform:uppercase;
-  color:var(--ink-soft);font-weight:700;margin-right:3px;
-}
-.strikes i{
-  width:clamp(26px,2.2vw,40px);
-  border-radius:0;display:grid;place-items:center;font-style:normal;
-  font-family:var(--font-display);font-size:clamp(13px,1.1vw,20px);
-  background:var(--slot);color:#c3cad9;
-}
-.strikes i.hit{background:var(--red);color:#fff;animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@media (prefers-reduced-motion:reduce){.strikes i.hit{animation:none}}
+.strikes i{width:clamp(34px,3vw,56px);height:clamp(34px,3vw,56px);display:grid;place-items:center;font-style:normal;
+  font-family:var(--font-display);font-size:clamp(16px,1.5vw,28px);background:var(--slot);color:#c3cad9}
+.strikes i.hit{background:var(--red);color:#fff;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(2deg);opacity:1}100%{transform:none}}
+.spacer{flex:1}
+.meter{background:var(--gold);padding:0 clamp(14px,1.4vw,26px);text-align:center;min-width:clamp(80px,7vw,130px);
+  display:flex;flex-direction:column;justify-content:center;gap:.15em;flex:none}
+.meter span{display:block;font-size:clamp(8px,.66vw,11px);letter-spacing:.16em;text-transform:uppercase;color:#6b5000;font-weight:700}
+.meter strong{display:block;font-family:var(--font-display);font-weight:400;line-height:1.05;
+  font-size:clamp(18px,2vw,32px);color:#241a00;font-variant-numeric:tabular-nums}
 
-.entry{display:flex;gap:10px;flex:1;min-width:min(100%,240px)}
-.entry input{
-  flex:1;min-width:0;
-  background:var(--paper);
-  border:2px solid var(--line);
-  border-radius:0;
-  padding:clamp(9px,1.3vh,16px) clamp(13px,1.2vw,20px);
-  color:var(--ink);font-family:var(--font-body);
-  font-size:clamp(15px,1.3vw,24px);font-weight:700;
-}
-.entry input::placeholder{color:#a6adc2;font-weight:500}
-.entry input:focus{outline:3px solid var(--violet);outline-offset:0;border-color:transparent}
+.banner{flex:none;text-align:center;font-size:clamp(14px,1.3vw,24px);font-weight:800;min-height:1.6em;color:var(--ink-soft)}
 
-button{
-  font-family:var(--font-display);font-size:clamp(13px,1.05vw,19px);
-  border:0;border-radius:0;padding:0 clamp(18px,1.7vw,32px);
-  background:var(--violet);color:#fff;cursor:pointer;
-}
-button:hover{background:#6d2ce0}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-button.ghost{background:var(--green);padding:clamp(9px,1.2vh,15px) clamp(16px,1.6vw,28px)}
-button.ghost:hover{background:#0fa257}
-
-.flash{
-  flex:none;min-height:1.6em;text-align:center;
-  font-size:clamp(14px,1.2vw,23px);font-weight:800;
-}
-.flash.good{color:var(--green)}
-.flash.bad{color:var(--red)}
-.flash.note{color:var(--ink-soft);font-weight:600}
-
-.over{
-  flex:none;display:flex;align-items:center;justify-content:space-between;
-  gap:14px;flex-wrap:wrap;
-  background:var(--slot);
-  border-radius:0;
-  padding:clamp(10px,1.5vh,18px) clamp(15px,1.8vw,28px);
-}
-.over b{font-family:var(--font-display);font-weight:400;font-size:clamp(15px,1.45vw,26px);color:var(--ink)}
-.over em{display:block;font-style:normal;color:var(--ink-soft);font-size:clamp(12px,.95vw,17px);margin-top:.2em;font-weight:600}
+/* full-screen strike flash */
+.flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.flash b{font-family:var(--font-display);font-size:min(46vh,40vw);color:var(--red);opacity:0}
+.flash.go b{animation:bigx .75s ease-out}
+@keyframes bigx{0%{opacity:0;transform:scale(2.6) rotate(-12deg)}25%{opacity:.92;transform:scale(1) rotate(-4deg)}
+  70%{opacity:.92}100%{opacity:0;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.flash.go b{animation:none}}
 </style>
+</head>
+<body>
+
+<div class="flash" id="flash" aria-hidden="true"><b>✕</b></div>
 
 <div class="shell">
-  <div class="ask">
-    <p>We surveyed 100 Filipinos</p>
-    <h1 id="question">Loading…</h1>
-  </div>
 
-  <ol class="board" id="board"></ol>
-
-  <div class="floor">
-    <div class="strikes" id="strikes"><i>✕</i><i>✕</i><i>✕</i></div>
-    <form class="entry" id="entry" autocomplete="off">
-      <input id="guess" placeholder="Type your answer…" aria-label="Your answer" autocomplete="off" spellcheck="false">
-      <button type="submit">Submit</button>
-    </form>
-    <div class="meters">
-      <div class="meter score"><span>Score</span><strong id="score">0</strong></div>
+  <div class="lobby" id="lobby">
+    <div class="qr" id="qr"></div>
+    <div class="words">
+      <h1>Survey Family Game</h1>
+      <p>Scan with your phone to be the game master.</p>
+      <div class="code" id="code">····</div>
+      <p style="font-size:clamp(12px,1.1vw,18px);margin-top:.9em">
+        <span class="dot" id="dot"></span><span id="status">Connecting…</span>
+      </p>
     </div>
   </div>
 
-  <div class="flash note" id="flash">Type an answer and press enter.</div>
-
-  <div class="over" id="over" hidden>
-    <div><b id="overTitle">Round over</b><em id="overSub"></em></div>
-    <button class="ghost" id="next" type="button">Next question →</button>
+  <div id="stage" hidden style="display:flex;flex-direction:column;gap:inherit;flex:1;min-height:0">
+    <div class="ask">
+      <p>We surveyed 100 Filipinos</p>
+      <h1 id="question">—</h1>
+    </div>
+    <ol class="board" id="board"></ol>
+    <div class="floor">
+      <div class="strikes" id="strikes"><i>✕</i><i>✕</i><i>✕</i></div>
+      <div class="spacer"></div>
+      <div class="meter"><span>Score</span><strong id="score">0</strong></div>
+    </div>
+    <div class="banner" id="banner"></div>
   </div>
+
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="game.js"></script>
 <script>
-const QUESTIONS = [
-  {
-    q: "Ano ang laman ng bag mo?",
-    answers: [
-      {t:"Cellphone", p:32, a:["phone","telepono","mobile","smartphone","hp","iphone","android"]},
-      {t:"Wallet o pera", p:24, a:["pera","wallet","cash","pitaka","money","coins","barya"]},
-      {t:"Charger o powerbank", p:14, a:["charger","power bank","powerbank","cable","pansaksak"]},
-      {t:"Tumbler o bote ng tubig", p:11, a:["tubig","water","bote","tumbler","water bottle","bottled water"]},
-      {t:"Panyo", p:8, a:["handkerchief","panyolito","face towel","bimpo"]},
-      {t:"Payong", p:6, a:["umbrella","kapote"]},
-      {t:"Ballpen", p:5, a:["pen","pentel pen","panulat","bolpen","ballpoint"]}
-    ]
-  },
-  {
-    q: "Ano ang ginagawa mo kapag brownout?",
-    answers: [
-      {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi ng kandila"]},
-      {t:"Naghahanap ng flashlight", p:24, a:["flashlight","ilaw","torch","emergency light","cellphone flashlight"]},
-      {t:"Nagpapaypay", p:18, a:["paypay","abaniko","fan","pamaypay","init"]},
-      {t:"Lumalabas ng bahay", p:12, a:["labas","lumabas","nasa labas","sa labas","umalis sa bahay"]},
-      {t:"Kuwentong multo", p:9, a:["multo","ghost story","nakakatakot","horror story","takot"]},
-      {t:"Natutulog na lang", p:7, a:["tulog","matulog","idlip","nagpapahinga","humihiga"]}
-    ]
-  },
-  {
-    q: "Ano ang unang ginagawa mo pagkagising?",
-    answers: [
-      {t:"Nagche-check ng cellphone", p:28, a:["cellphone","phone","scroll","social media","facebook","tiktok","check phone"]},
-      {t:"Naghihilamos", p:22, a:["hilamos","maghilamos","wash face","mukha"]},
-      {t:"Nagsisipilyo", p:18, a:["sipilyo","toothbrush","brush teeth","magtoothbrush","nagtutoothbrush","magsipilyo","ngipin"]},
-      {t:"Pumunta sa CR", p:14, a:["cr","banyo","toilet","umihi","restroom","comfort room"]},
-      {t:"Nag-aalmusal", p:11, a:["almusal","breakfast","kumakain","agahan","nagkakape","kape","coffee"]},
-      {t:"Nagdadasal", p:7, a:["dasal","pray","prayer","magdasal","nagppray","orasyon"]}
-    ]
-  },
-  {
-    q: "Ano ang dahilan ng pagiging late sa trabaho o eskwela?",
-    answers: [
-      {t:"Traffic", p:34, a:["trapik","matrapik","masikip ang daan","stuck sa traffic"]},
-      {t:"Nagising ng late", p:24, a:["late gising","overslept","nalate ng gising","hindi nagising","napuyat","alarm"]},
-      {t:"Walang masakyan", p:15, a:["walang sakay","mahabang pila","pila sa jeep","walang jeep","walang bus","commute"]},
-      {t:"Umuulan o baha", p:11, a:["ulan","baha","bagyo","rain","flood","masama ang panahon"]},
-      {t:"Nasiraan ng sasakyan", p:9, a:["nasiraan","sira ang sasakyan","breakdown","flat tire","sirang kotse"]},
-      {t:"May sakit", p:7, a:["sakit","nagkasakit","masama ang pakiramdam","lagnat","sick"]}
-    ]
-  },
-  {
-    q: "Ano ang ginagawa mo sa jeep habang biyahe?",
-    answers: [
-      {t:"Naka-cellphone", p:30, a:["cellphone","phone","scroll","naglalaro","social media","tiktok","facebook"]},
-      {t:"Pasa-pasa ng bayad", p:22, a:["bayad","nagbabayad","abot bayad","pasa bayad","pamasahe"]},
-      {t:"Natutulog", p:17, a:["tulog","idlip","nakaidlip","nakatulog","antok"]},
-      {t:"Nakatanaw sa labas", p:13, a:["tanaw","nakadungaw","tingin sa labas","dungaw","tulala"]},
-      {t:"Nakikinig ng music", p:10, a:["music","earphones","headset","kanta","spotify","nakikinig","musika"]},
-      {t:"Nakikipagkuwentuhan", p:8, a:["kwentuhan","kuwentuhan","usap","nakikipagusap","chikahan","kausap ang katabi"]}
-    ]
-  },
-  {
-    q: "Ano ang pinakahihintay mo tuwing Pasko?",
-    answers: [
-      {t:"Noche Buena", p:30, a:["noche buena","handa","pagkain","media noche","salo salo","bibingka","puto bumbong"]},
-      {t:"Regalo", p:25, a:["gift","pamasko","exchange gift","christmas gift","monito"]},
-      {t:"Pagsasama-sama ng pamilya", p:20, a:["pamilya","family","reunion","family reunion","magkakasama","uuwi ang pamilya","kamag anak"]},
-      {t:"Aguinaldo", p:14, a:["aguinaldo","pamasko na pera","ninong","ninang","pera sa ninong"]},
-      {t:"Simbang gabi", p:8, a:["simbang gabi","misa de gallo","simba","misa","dawn mass"]},
-      {t:"Bonus o 13th month", p:6, a:["bonus","13th month","trese","sahod","christmas bonus"]}
-    ]
-  }
-];
-
-const STRIKE_LIMIT = 3;
-const FILL = 'var(--blue)';
-
-let qi = 0, revealed = [], strikes = 0, score = 0, roundOver = false, missed = [];
-const wrongs = new Set();
-
 const $ = id => document.getElementById(id);
-const board = $('board'), flash = $('flash'), input = $('guess'), over = $('over');
 
-function norm(s){
-  return (s||'')
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g,'')
-    .replace(/[^a-z0-9ñ\s]/g,' ')
-    .replace(/\s+/g,' ')
-    .trim();
+const code = newRoomCode();
+$('code').textContent = code;
+
+const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + 'play.html#' + code;
+
+// the QR is a convenience; if its library is blocked, show the address to type
+try {
+  new QRCode($('qr'), { text: joinUrl, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+} catch (err) {
+  $('qr').innerHTML = '<p style="margin:0;max-width:16ch;font-weight:700;overflow-wrap:anywhere">' +
+    'Open this on your phone:<br>' + joinUrl + '</p>';
 }
 
-function root(w){
-  let x = w;
-  x = x.replace(/^(nagpapa|magpapa|nagsisi|nagka|nagpa|magpa|nakaka|naka|nag|mag|nang|pag|um|in|ni)/,'');
-  x = x.replace(/(han|hin|ng|an|in)$/,'');
-  return x.length >= 3 ? x : w;
+function setStatus(text, live){
+  $('status').textContent = text;
+  $('dot').classList.toggle('live', !!live);
 }
 
-function lev(a,b){
-  const m=a.length,n=b.length;
-  if(Math.abs(m-n)>2) return 3;
-  const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
-  for(let j=0;j<=n;j++) d[0][j]=j;
-  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
-    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-  return d[m][n];
-}
-
-function tokens(s){ return norm(s).split(' ').filter(w=>w.length>2).map(root); }
-
-function hits(guess, ans){
-  const g = norm(guess);
-  if(!g) return false;
-  const keys = [ans.t, ...ans.a].map(norm);
-  const inside = (hay, needle) =>
-    new RegExp('(^|\\s)' + needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '($|\\s)').test(hay);
-  for(const k of keys){
-    if(g === k) return true;
-    if(k.length >= 4 && inside(g,k)) return true;
-    if(g.length >= 5 && inside(k,g)) return true;
-  }
-  const gt = tokens(guess);
-  if(!gt.length) return false;
-  for(const k of keys){
-    const kt = tokens(k);
-    for(const a of gt) for(const b of kt){
-      if(a === b) return true;
-      if(a.length >= 5 && b.length >= 5 && lev(a,b) <= 1) return true;
-    }
-  }
-  return false;
-}
-
-const current = () => QUESTIONS[qi];
-
-function draw(){
-  const q = current();
-  $('question').textContent = q.q;
-  $('score').textContent = score;
-
-  board.className = 'board' + (q.answers.length > 4 ? ' split' : '');
-  board.style.setProperty('--rows', Math.ceil(q.answers.length / 2));
+function buildBoard(n){
+  const board = $('board');
+  board.className = 'board' + (n > 4 ? ' split' : '');
+  board.style.setProperty('--rows', Math.ceil(n / 2));
   board.innerHTML = '';
-  q.answers.forEach((ans,i)=>{
-    const open = revealed.includes(i), late = missed.includes(i);
+  for(let i=0;i<n;i++){
     const li = document.createElement('li');
-    li.className = 'slot' + (open?' open':'') + (late?' late':'');
-    li.style.setProperty('--fill', FILL);
+    li.className = 'slot';
+    li.id = 'slot' + i;
     li.innerHTML =
-      `<span class="num">${i+1}</span>` +
-      `<span class="txt">${open||late ? ans.t : '••••••'}</span>` +
-      `<span class="pt">${open||late ? ans.p : ''}</span>`;
+      '<div class="card">' +
+        '<div class="face front"><span class="num">'+(i+1)+'</span><span class="txt">••••••</span></div>' +
+        '<div class="face back"><span class="num">'+(i+1)+'</span><span class="txt"></span><span class="pt"></span></div>' +
+      '</div>';
     board.appendChild(li);
+  }
+}
+
+function reveal(i, text, points, late){
+  const slot = document.getElementById('slot' + i);
+  if(!slot) return;
+  slot.querySelector('.back .txt').textContent = text;
+  slot.querySelector('.back .pt').textContent = points;
+  if(late) slot.classList.add('late');
+  requestAnimationFrame(()=>slot.classList.add('open'));
+}
+
+function strikeTo(n){
+  [...$('strikes').children].forEach((el,i)=>{
+    if(i < n && !el.classList.contains('hit')) el.classList.add('hit');
+    if(i >= n) el.classList.remove('hit');
   });
-
-  [...$('strikes').querySelectorAll('i')].forEach((el,i)=>el.classList.toggle('hit', i < strikes));
-  over.hidden = !roundOver;
-  input.disabled = roundOver;
-  $('entry').style.opacity = roundOver ? .4 : 1;
+  if(n > 0){
+    const f = $('flash');
+    f.classList.remove('go');
+    void f.offsetWidth;
+    f.classList.add('go');
+  }
 }
 
-function say(msg, kind){
-  flash.textContent = msg;
-  flash.className = 'flash ' + (kind||'note');
-}
-
-$('entry').addEventListener('submit', e=>{
-  e.preventDefault();
-  if(roundOver) return;
-  const raw = input.value.trim();
-  if(!raw) return;
-  input.value = '';
-  const q = current();
-
-  let idx = -1;
-  for(let i=0;i<q.answers.length;i++){ if(hits(raw,q.answers[i])){ idx = i; break; } }
-
-  if(idx === -1){
-    const key = norm(raw);
-    if(wrongs.has(key)){ say(`You already tried "${raw}".`,'note'); return; }
-    wrongs.add(key);
-    strikes++;
-    say(`✕  "${raw}" is not on the board.`,'bad');
-    if(strikes >= STRIKE_LIMIT){
-      roundOver = true;
-      missed = q.answers.map((_,i)=>i).filter(i=>!revealed.includes(i));
-      $('overTitle').textContent = 'Three strikes — round over';
-      $('overSub').textContent = `You found ${revealed.length} of ${q.answers.length}.`;
-    }
-    draw();
+const room = joinRoom(code, msg => {
+  if(msg.type === 'hello'){
+    setStatus('Game master connected', true);
+    room.send('tv-here', {});
     return;
   }
-
-  if(revealed.includes(idx)){
-    say(`Already revealed — ${q.answers[idx].t}.`,'note');
+  if(msg.type === 'start'){
+    $('lobby').hidden = true;
+    $('stage').hidden = false;
+    $('question').textContent = msg.q;
+    $('score').textContent = 0;
+    $('banner').textContent = '';
+    strikeTo(0);
+    buildBoard(msg.count);
     return;
   }
-
-  revealed.push(idx);
-  score += q.answers[idx].p;
-  say(`✔  ${q.answers[idx].t} — ${q.answers[idx].p} points`,'good');
-
-  if(revealed.length === q.answers.length){
-    roundOver = true;
-    $('overTitle').textContent = 'Board cleared!';
-    $('overSub').textContent = `All ${q.answers.length} answers with ${STRIKE_LIMIT - strikes} strike${STRIKE_LIMIT-strikes===1?'':'s'} to spare.`;
+  if(msg.type === 'reveal'){
+    reveal(msg.i, msg.t, msg.p);
+    $('score').textContent = msg.score;
+    return;
   }
-  draw();
+  if(msg.type === 'strike'){
+    strikeTo(msg.strikes);
+    return;
+  }
+  if(msg.type === 'roundover'){
+    (msg.answers || []).forEach(a => reveal(a.i, a.t, a.p, true));
+    $('banner').textContent = msg.title + ' — ' + msg.sub;
+    return;
+  }
+  if(msg.type === 'lobby'){
+    $('stage').hidden = true;
+    $('lobby').hidden = false;
+    setStatus('Game master connected', true);
+  }
 });
 
-$('next').addEventListener('click', ()=>{
-  qi = (qi + 1) % QUESTIONS.length;
-  revealed = []; missed = []; strikes = 0; roundOver = false; wrongs.clear();
-  if(qi === 0) score = 0;
-  say('New question. Go.','note');
-  draw();
-  input.focus();
+room.subscribe(status => {
+  if(status === 'SUBSCRIBED') setStatus('Waiting for the game master…', false);
+  else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setStatus('Connection lost — reload the page', false);
 });
-
-draw();
-input.focus();
 </script>
-</body></html>
+</body>
+</html>

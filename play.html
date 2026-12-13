@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game master — Survey Family Game</title>
+<style>
+/* Layout: single phone column. Pick a question, start, then type guesses.
+   The answer board lives on the TV; this screen never lists unrevealed answers. */
+:root{
+  color-scheme: light;
+  --paper:#ffffff;
+  --ink:#141b2e;
+  --ink-soft:#6b7490;
+  --line:#dfe3ee;
+  --slot:#f1f3f9;
+  --red:#ff3b47;
+  --blue:#1f6fe0;
+  --gold:#ffc400;
+  --green:#15b864;
+  --violet:#7c3aed;
+  --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
+  padding-block:22px;max-width:620px;margin:0 auto}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.dot{width:9px;height:9px;background:var(--ink-soft);flex:none}
+.dot.live{background:var(--green)}
+.room{margin-left:auto;background:var(--slot);padding:4px 9px;letter-spacing:.16em;color:var(--ink)}
+
+h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2;margin:18px 0 0}
+.lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px;font-weight:600}
+
+.qbox{background:var(--slot);padding:20px;margin-top:16px}
+.qbox small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);font-weight:800}
+.qbox p{margin:9px 0 0;font-family:var(--font-display);font-weight:400;font-size:21px;line-height:1.25}
+
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+button{font-family:var(--font-display);font-size:16px;border:0;padding:16px 18px;cursor:pointer;
+  background:var(--slot);color:var(--ink);width:100%}
+button.go{background:var(--green);color:#fff;font-size:19px;padding:20px}
+button.alt{background:var(--violet);color:#fff}
+button:active{opacity:.85}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  font-weight:700;margin:16px 0 6px}
+input,textarea{width:100%;font-family:var(--font-body);font-size:17px;font-weight:600;
+  padding:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid var(--violet);border-color:transparent}
+textarea{resize:vertical;min-height:76px}
+
+.rowline{display:flex;gap:8px;margin-bottom:8px}
+.rowline input.a{flex:1;min-width:0}
+.rowline input.p{width:76px;flex:none;text-align:center}
+
+.guess{display:flex;gap:9px;margin-top:14px}
+.guess input{flex:1;min-width:0;font-size:19px}
+.guess button{width:auto;flex:none;padding:0 22px;background:var(--blue);color:#fff}
+
+.verdict{margin-top:14px;font-size:17px;font-weight:800;min-height:1.5em;text-align:center}
+.verdict.good{color:var(--green)}
+.verdict.bad{color:var(--red)}
+.verdict.note{color:var(--ink-soft);font-weight:600}
+
+.tally{display:flex;gap:9px;margin-top:16px}
+.tally div{flex:1;background:var(--slot);padding:11px;text-align:center}
+.tally.score div:last-child{background:var(--gold)}
+.tally span{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+.tally strong{display:block;font-family:var(--font-display);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
+
+.found{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.found li{background:var(--blue);color:#fff;padding:11px 14px;font-weight:800;font-size:16px;
+  display:flex;justify-content:space-between;gap:10px}
+.found li.late{background:var(--slot);color:var(--ink-soft)}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="dot" id="dot"></span><span id="status">Connecting…</span>
+  <span class="room" id="room">····</span>
+</div>
+
+<!-- pick a question -->
+<section id="pick">
+  <h2>Pick a question</h2>
+  <p class="lead">The board stays hidden from you. Tap start when the room is ready.</p>
+  <div class="qbox">
+    <small>We surveyed 100 Filipinos</small>
+    <p id="qtext">—</p>
+  </div>
+  <div class="btns">
+    <button class="go" id="start">Start the round</button>
+    <button id="another">Another question</button>
+    <button class="alt" id="writeOwn">Write your own</button>
+  </div>
+</section>
+
+<!-- custom question -->
+<section id="custom" hidden>
+  <h2>Write your own</h2>
+  <p class="lead">Add the answers and their points. You'll know this board — that's unavoidable until questions are generated for you.</p>
+  <label for="cq">Question</label>
+  <textarea id="cq" placeholder="Ano ang…"></textarea>
+  <label>Answers, best first</label>
+  <div id="rows"></div>
+  <div class="btns">
+    <button class="go" id="useCustom">Use this question</button>
+    <button id="cancelCustom">Back</button>
+  </div>
+</section>
+
+<!-- in play -->
+<section id="live" hidden>
+  <div class="qbox">
+    <small>In play</small>
+    <p id="liveQ">—</p>
+  </div>
+  <form class="guess" id="guessForm" autocomplete="off">
+    <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false">
+    <button type="submit">Go</button>
+  </form>
+  <div class="verdict note" id="verdict">Say it, then type it.</div>
+  <div class="tally score">
+    <div><span>Found</span><strong id="mFound">0</strong></div>
+    <div><span>Strikes</span><strong id="mStrikes">0</strong></div>
+    <div><span>Score</span><strong id="mScore">0</strong></div>
+  </div>
+  <ul class="found" id="found"></ul>
+  <div class="btns">
+    <button class="go" id="next" hidden>Next question</button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="game.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const code = (location.hash || '').replace('#','').toUpperCase();
+$('room').textContent = code || '????';
+
+let current = null, revealed = [], strikes = 0, score = 0, roundOver = false;
+const wrongs = new Set();
+
+function setStatus(t, live){ $('status').textContent = t; $('dot').classList.toggle('live', !!live); }
+
+const room = joinRoom(code, msg => {
+  if(msg.type === 'tv-here') setStatus('TV connected', true);
+});
+
+room.subscribe(status => {
+  if(status === 'SUBSCRIBED'){
+    setStatus('Looking for the TV…', false);
+    room.send('hello', {});
+  } else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT'){
+    setStatus('Connection lost — reload', false);
+  }
+});
+
+/* ---- picking ---- */
+
+function randomQuestion(){
+  let q;
+  do { q = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)]; }
+  while(QUESTIONS.length > 1 && current && q.q === current.q);
+  return q;
+}
+
+function showPick(q){
+  current = q;
+  $('qtext').textContent = q.q;
+  $('pick').hidden = false;
+  $('custom').hidden = true;
+  $('live').hidden = true;
+}
+
+$('another').addEventListener('click', ()=> showPick(randomQuestion()));
+
+$('writeOwn').addEventListener('click', ()=>{
+  $('pick').hidden = true;
+  $('custom').hidden = false;
+  if(!$('rows').children.length){
+    for(let i=0;i<6;i++){
+      const d = document.createElement('div');
+      d.className = 'rowline';
+      d.innerHTML = '<input class="a" placeholder="Answer ' + (i+1) + '" aria-label="Answer ' + (i+1) + '">' +
+                    '<input class="p" type="number" min="1" max="99" placeholder="pts" aria-label="Points ' + (i+1) + '">';
+      $('rows').appendChild(d);
+    }
+  }
+});
+
+$('cancelCustom').addEventListener('click', ()=>{
+  $('custom').hidden = true;
+  $('pick').hidden = false;
+});
+
+$('useCustom').addEventListener('click', ()=>{
+  const q = $('cq').value.trim();
+  const answers = [...$('rows').children].map(r => ({
+    t: r.querySelector('.a').value.trim(),
+    p: parseInt(r.querySelector('.p').value, 10) || 0,
+    a: []
+  })).filter(a => a.t);
+  if(!q || !answers.length){
+    alert('Needs a question and at least one answer.');
+    return;
+  }
+  showPick({ q, answers });
+});
+
+/* ---- play ---- */
+
+$('start').addEventListener('click', ()=>{
+  revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
+  $('found').innerHTML = '';
+  $('next').hidden = true;
+  $('liveQ').textContent = current.q;
+  $('mFound').textContent = 0;
+  $('mStrikes').textContent = 0;
+  $('mScore').textContent = 0;
+  say('Say it, then type it.', 'note');
+  room.send('start', { q: current.q, count: current.answers.length });
+  $('pick').hidden = true;
+  $('custom').hidden = true;
+  $('live').hidden = false;
+  $('guess').focus();
+});
+
+function say(t, kind){ $('verdict').textContent = t; $('verdict').className = 'verdict ' + (kind||'note'); }
+
+function addFound(text, points, late){
+  const li = document.createElement('li');
+  if(late) li.className = 'late';
+  li.innerHTML = '<span></span><span></span>';
+  li.children[0].textContent = text;
+  li.children[1].textContent = points;
+  $('found').appendChild(li);
+}
+
+function endRound(title, sub){
+  roundOver = true;
+  const left = current.answers
+    .map((a,i)=>({ i, t:a.t, p:a.p }))
+    .filter(a => !revealed.includes(a.i));
+  left.forEach(a => addFound(a.t, a.p, true));
+  room.send('roundover', { answers: left, title, sub });
+  say(title, 'note');
+  $('next').hidden = false;
+  $('guess').blur();
+}
+
+$('guessForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  if(roundOver || !current) return;
+  const raw = $('guess').value.trim();
+  if(!raw) return;
+  $('guess').value = '';
+
+  let idx = -1;
+  for(let i=0;i<current.answers.length;i++){
+    if(hits(raw, current.answers[i])){ idx = i; break; }
+  }
+
+  if(idx === -1){
+    const key = norm(raw);
+    if(wrongs.has(key)){ say('Already tried "' + raw + '".', 'note'); return; }
+    wrongs.add(key);
+    strikes++;
+    $('mStrikes').textContent = strikes;
+    room.send('strike', { strikes });
+    say('✕  "' + raw + '" is not up there.', 'bad');
+    if(strikes >= STRIKE_LIMIT){
+      endRound('Three strikes — round over',
+               'Found ' + revealed.length + ' of ' + current.answers.length + '.');
+    }
+    return;
+  }
+
+  if(revealed.includes(idx)){ say('Already revealed.', 'note'); return; }
+
+  const ans = current.answers[idx];
+  revealed.push(idx);
+  score += ans.p;
+  $('mFound').textContent = revealed.length;
+  $('mScore').textContent = score;
+  addFound(ans.t, ans.p);
+  room.send('reveal', { i: idx, t: ans.t, p: ans.p, score });
+  say('✔  ' + ans.t + ' — ' + ans.p, 'good');
+
+  if(revealed.length === current.answers.length){
+    endRound('Board cleared', (STRIKE_LIMIT - strikes) + ' strike(s) to spare.');
+  }
+});
+
+$('next').addEventListener('click', ()=>{
+  showPick(randomQuestion());
+  room.send('lobby', {});
+});
+
+showPick(randomQuestion());
+</script>
+</body>
+</html>
