@@ -125,8 +125,10 @@ textarea{resize:vertical;min-height:76px}
   <div class="miclang" id="miclang" hidden>
     <label for="lang">Mic language</label>
     <select id="lang">
-      <option value="fil-PH">Filipino</option>
+      <option value="">Phone default</option>
       <option value="en-PH">English</option>
+      <option value="en-AU">English (AU)</option>
+      <option value="fil-PH">Filipino</option>
     </select>
   </div>
   <div class="verdict note" id="verdict">Say it, then type it.</div>
@@ -293,13 +295,14 @@ $('next').addEventListener('click', ()=>{
   }
   $('miclang').hidden = false;
 
-  let rec = null, listening = false;
+  let rec = null, listening = false, heard = false, usedDefaultLang = false;
 
-  mic.addEventListener('click', ()=>{
-    if(listening){ rec && rec.stop(); return; }
-
+  function listen(lang){
+    heard = false;
     rec = new SR();
-    rec.lang = $('lang').value;
+    // an empty lang leaves it to the device, which is the only thing
+    // Safari reliably accepts — fil-PH it often refuses outright
+    if(lang) rec.lang = lang;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     rec.continuous = false;
@@ -312,28 +315,45 @@ $('next').addEventListener('click', ()=>{
     rec.onresult = e => {
       let text = '';
       for(const r of e.results) text += r[0].transcript;
+      heard = true;
       $('guess').value = text.trim();
     };
+
     rec.onerror = e => {
+      // Safari refuses some languages outright — fall back to the device's own
+      if((e.error === 'language-not-supported' || e.error === 'bad-grammar') && !usedDefaultLang){
+        usedDefaultLang = true;
+        say('That language is not supported here — using your phone’s.', 'note');
+        setTimeout(()=>listen(''), 150);
+        return;
+      }
       const why = {
-        'no-speech': 'Heard nothing — tap and speak straight away.',
+        'no-speech': 'Heard nothing — tap, then speak straight away.',
         'not-allowed': 'Mic blocked. Safari: aA icon → Website Settings → Microphone → Allow.',
         'service-not-allowed': 'Dictation is off. iPhone: Settings → General → Keyboard → Enable Dictation.',
         'network': 'Speech service unreachable — needs a connection.',
         'audio-capture': 'No microphone found.',
+        'language-not-supported': 'This phone cannot do that language. Type it instead.',
         'aborted': ''
       }[e.error];
       if(why === '') return;                       // stopped on purpose
       say(why || ('Mic error: ' + e.error), 'note');
     };
+
     rec.onend = ()=>{
       listening = false;
       mic.classList.remove('live');
-      $('guess').focus();                    // check it, then hit Go
+      if(heard) $('guess').focus();                // check it, then hit Go
     };
 
     try { rec.start(); }
     catch (err) { say('Mic is busy — try again.', 'note'); }
+  }
+
+  mic.addEventListener('click', ()=>{
+    if(listening){ rec && rec.stop(); return; }
+    usedDefaultLang = false;
+    listen($('lang').value);
   });
 })();
 
