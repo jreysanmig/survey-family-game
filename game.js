@@ -102,6 +102,18 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Anong bagay ang isinusubo pero hindi nilulunok?",
+    answers: [
+      {t:"Bubble gum", p:24, a:["gum","chewing gum","bubblegum","bubble gum","chiclets","nginunguya"]},
+      {t:"Sipilyo", p:19, a:["sipilyo","toothbrush","brush","ngipin","tothbrush"]},
+      {t:"Buto ng prutas", p:16, a:["buto","seed","buto ng bayabas","buto ng mangga","tinitira","tinik"]},
+      {t:"Straw", p:13, a:["straw","istro","panginain","pang sipsip","tubo"]},
+      {t:"Thermometer", p:11, a:["thermometer","termometro","pansukat ng lagnat"]},
+      {t:"Toothpick", p:9, a:["toothpick","palito","tootpik","pantusok ng ngipin"]},
+      {t:"Sigarilyo", p:8, a:["sigarilyo","yosi","cigarette","vape","tabako","hitit"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
