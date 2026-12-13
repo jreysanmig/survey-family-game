@@ -60,6 +60,15 @@ textarea{resize:vertical;min-height:76px}
 .rowline input.a{flex:1;min-width:0}
 .rowline input.p{width:76px;flex:none;text-align:center}
 
+.mic{width:auto;flex:none;padding:0 16px;background:var(--slot);font-size:21px}
+.mic.live{background:var(--red);color:#fff;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none}}
+.miclang{display:flex;align-items:center;gap:9px;margin-top:9px}
+.miclang label{margin:0}
+.miclang select{flex:none;font-family:var(--font-body);font-size:14px;font-weight:600;
+  padding:7px 9px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+
 .guess{display:flex;gap:9px;margin-top:14px}
 .guess input{flex:1;min-width:0;font-size:19px}
 .guess button{width:auto;flex:none;padding:0 22px;background:var(--blue);color:#fff}
@@ -110,8 +119,16 @@ textarea{resize:vertical;min-height:76px}
   </div>
   <form class="guess" id="guessForm" autocomplete="off">
     <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false">
+    <button type="button" id="mic" class="mic" aria-label="Speak the answer" title="Speak the answer">🎤</button>
     <button type="submit">Go</button>
   </form>
+  <div class="miclang" id="miclang" hidden>
+    <label for="lang">Mic language</label>
+    <select id="lang">
+      <option value="fil-PH">Filipino</option>
+      <option value="en-PH">English</option>
+    </select>
+  </div>
   <div class="verdict note" id="verdict">Say it, then type it.</div>
   <div class="tally score">
     <div><span>Found</span><strong id="mFound">0</strong></div>
@@ -231,7 +248,18 @@ $('guessForm').addEventListener('submit', e=>{
     return;
   }
 
-  if(revealed.includes(idx)){ say('Already revealed.', 'note'); return; }
+  // a repeat of something already on the board is a strike, same as the show
+  if(revealed.includes(idx)){
+    strikes++;
+    $('mStrikes').textContent = strikes;
+    room.send('strike', { strikes });
+    say('✕  Nasabi na — that one is already up.', 'bad');
+    if(strikes >= STRIKE_LIMIT){
+      endRound('Three strikes — round over',
+               'Found ' + revealed.length + ' of ' + current.answers.length + '.');
+    }
+    return;
+  }
 
   const ans = current.answers[idx];
   revealed.push(idx);
@@ -251,6 +279,56 @@ $('next').addEventListener('click', ()=>{
   showPick(randomQuestion());
   room.send('lobby', {});
 });
+
+/* ---- speaking the answer ---- */
+/* The browser's own recogniser, so there is no key and no cost. It takes one
+   language at a time, which is why Taglish comes back patchy — the transcript
+   lands in the box to be fixed rather than being submitted straight away. */
+(function(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $('mic');
+  if(!SR){
+    mic.hidden = true;                       // older browsers: typing only
+    return;
+  }
+  $('miclang').hidden = false;
+
+  let rec = null, listening = false;
+
+  mic.addEventListener('click', ()=>{
+    if(listening){ rec && rec.stop(); return; }
+
+    rec = new SR();
+    rec.lang = $('lang').value;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.continuous = false;
+
+    rec.onstart = ()=>{
+      listening = true;
+      mic.classList.add('live');
+      say('Listening…', 'note');
+    };
+    rec.onresult = e => {
+      let text = '';
+      for(const r of e.results) text += r[0].transcript;
+      $('guess').value = text.trim();
+    };
+    rec.onerror = e => {
+      say(e.error === 'not-allowed'
+        ? 'Mic blocked — allow it in your browser settings.'
+        : 'Could not hear that. Type it instead.', 'note');
+    };
+    rec.onend = ()=>{
+      listening = false;
+      mic.classList.remove('live');
+      $('guess').focus();                    // check it, then hit Go
+    };
+
+    try { rec.start(); }
+    catch (err) { say('Mic is busy — try again.', 'note'); }
+  });
+})();
 
 showPick(randomQuestion());
 </script>
