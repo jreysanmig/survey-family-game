@@ -1,9 +1,8 @@
 # Sound effects
 
-Drop two files here and the game uses them instead of the synthesised sounds:
+Drop `wrong.mp3` here and the game plays it instead of the synthesised
+chiptune. Keep it under about two seconds, or it runs past the tile flip.
 
-- `correct.mp3` — right answer sting
-- `wrong.mp3` — wrong answer sound
-
-Either one missing just means the synth in `audio.js` covers that sound. Keep
-them short: under about two seconds, or they run past the tile flip.
+The right-answer sound is synthesised in `audio.js` on purpose, so there is no
+`correct.mp3`. To switch it to a file, add the path back to `CLIPS` in
+`audio.js`.

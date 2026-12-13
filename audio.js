@@ -6,9 +6,10 @@ const Sound = (() => {
   let ctx = null, master = null, musicGain = null, timer = null, step = 0, nextTime = 0;
   let on = true, started = false;
 
-  /* Recorded effects, when they exist. Drop an mp3 at either path and it is used
-     instead of the synthesised version; miss one and the synth covers it. */
-  const CLIPS = { correct: 'sfx/correct.mp3', wrong: 'sfx/wrong.mp3' };
+  /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
+     is used instead of the synthesised version; miss one and the synth covers it.
+     The right-answer sound stays synthesised by choice. */
+  const CLIPS = { wrong: 'sfx/wrong.mp3' };
   const buffers = {};
 
   async function loadClips(){

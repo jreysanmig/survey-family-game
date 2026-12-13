@@ -39,10 +39,9 @@ Browsers refuse to play audio until someone interacts with the page, so the TV
 lobby carries a sound button that has to be tapped once. After that the bed
 loops and effects fire on their own.
 
-Recorded effects take priority when they exist. Put `correct.mp3` or
-`wrong.mp3` in `sfx/` and that sound is used in place of the synthesised one;
-leave either out and the synth covers it. The bed stays synthesised, since it
-has to loop seamlessly for as long as a session runs.
+The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
+instead of the chiptune. The right-answer chime and the bed stay synthesised —
+the bed because it has to loop seamlessly for as long as a session runs.
 
 ## Custom questions
 
