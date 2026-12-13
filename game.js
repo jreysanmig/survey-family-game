@@ -66,6 +66,42 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Ano ang gagawin mo sa perang napanalunan mo sa lotto?",
+    answers: [
+      {t:"Mag-iipon o mag-iinvest", p:22, a:["ipon","save","bangko","invest","time deposit","stocks","savings","pondo"]},
+      {t:"Bibili ng bahay at lupa", p:19, a:["bahay","lupa","house","house and lot","sariling bahay","condo","bahay sa probinsya"]},
+      {t:"Magnenegosyo", p:17, a:["negosyo","business","puhunan","magtayo ng negosyo","franchise","tindahan"]},
+      {t:"Mag-aabroad o maglalakbay", p:14, a:["travel","abroad","bakasyon","ikot mundo","europe","japan","maglibot","world tour"]},
+      {t:"Tutulong sa pamilya", p:12, a:["pamilya","tulong","magulang","kapatid","ibibigay sa pamilya","sustento"]},
+      {t:"Mag-iiwan ng trabaho", p:9, a:["resign","iiwan ang trabaho","hindi na magtatrabaho","mag reresign","quit","retire"]},
+      {t:"Magbibigay sa simbahan o charity", p:7, a:["simbahan","charity","donate","kawanggawa","tithes","ibibigay sa mahihirap","donation"]}
+    ]
+  },
+  {
+    q: "Ano ang hindi nawawala sa grocery list mo?",
+    answers: [
+      {t:"Bigas", p:24, a:["bigas","rice","kanin","sako ng bigas"]},
+      {t:"Itlog", p:18, a:["itlog","egg","eggs","tray ng itlog"]},
+      {t:"Noodles at de lata", p:16, a:["noodles","pancit canton","lucky me","instant noodles","de lata","sardinas","corned beef","canned goods"]},
+      {t:"Kape at gatas", p:13, a:["kape","coffee","gatas","milk","3in1","creamer","condensada"]},
+      {t:"Sabon at shampoo", p:12, a:["sabon","shampoo","soap","panghugas","toiletries","sabong panlaba","detergent"]},
+      {t:"Tinapay", p:9, a:["tinapay","bread","pandesal","loaf","tasty"]},
+      {t:"Tissue at pampaligo", p:8, a:["tissue","toilet paper","papel","wet wipes","napkin","bimpo"]}
+    ]
+  },
+  {
+    q: "Ano ang ginagawa mo sa work from home na hindi mo gagawin sa opisina?",
+    answers: [
+      {t:"Nakapambahay o naka-pajama", p:24, a:["pambahay","pajama","sando","shorts","damit pantulog","walang pantalon","boxers","hindi nagbibihis"]},
+      {t:"Natutulog sa gitna ng araw", p:20, a:["tulog","matulog","idlip","nap","power nap","balik higa","natutulog sa trabaho"]},
+      {t:"Nagluluto o naglalaba", p:17, a:["luto","magluto","laba","maglaba","gawaing bahay","chores","naglilinis"]},
+      {t:"Hindi naliligo", p:14, a:["hindi naliligo","walang ligo","di naliligo","skip shower","hindi nagsshower"]},
+      {t:"Nanonood habang nagmi-meeting", p:13, a:["nanonood","netflix","youtube","tv","series","panonood","camera off"]},
+      {t:"Kumakain habang nagtatrabaho", p:7, a:["kumakain","kain","meryenda","snacks","chichirya","kain sa harap ng laptop"]},
+      {t:"Nag-aalaga ng anak o alaga", p:5, a:["anak","bata","baby","aso","pusa","alaga","pet","nag aalaga"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
