@@ -146,14 +146,23 @@ const $ = id => document.getElementById(id);
    message from the phone counts. So any press on the TV — remote, click, touch —
    unlocks it once, and from then on the phone is in charge. */
 let audioReady = false;
+let wantSound = true;        // what the phone last asked for, obeyed once unlocked
+
+function applySound(){
+  if(!audioReady) return;
+  if(Sound.enabled !== wantSound) Sound.toggle();
+  const hint = $('hint');
+  hint.textContent = wantSound
+    ? 'Sound is on. Control it from your phone.'
+    : 'Sound is muted from the phone.';
+}
 
 function unlockAudio(){
   if(audioReady) return;
   if(!Sound.start()) return;
   audioReady = true;
-  const hint = $('hint');
-  hint.textContent = 'Sound is on. Control it from your phone.';
-  hint.classList.add('done');
+  $('hint').classList.add('done');
+  applySound();
   room.send('audio', { ready: true });
 }
 
@@ -226,8 +235,8 @@ const room = joinRoom(code, msg => {
   }
   // the phone owns the sound switch; this page just obeys it
   if(msg.type === 'sound'){
-    if(!audioReady) return;                  // nothing to obey until unlocked
-    if(Sound.enabled !== msg.on) Sound.toggle();
+    wantSound = !!msg.on;
+    applySound();
     return;
   }
   if(msg.type === 'start'){

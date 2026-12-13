@@ -189,15 +189,15 @@ function paintSound(){
   const btn = $('snd');
   btn.classList.toggle('off', !soundOn);
   btn.setAttribute('aria-pressed', String(soundOn));
-  btn.disabled = !tvAudio;
-  $('sndnote').hidden = tvAudio;
+  $('sndnote').hidden = tvAudio || !soundOn;
 }
 
 $('snd').addEventListener('click', ()=>{
-  if(!tvAudio) return;
   soundOn = !soundOn;
   paintSound();
+  // always send it: the TV keeps the setting and applies it once it is unlocked
   room.send('sound', { on: soundOn });
+  if(!tvAudio) room.send('hello', {});        // ask the TV to report again
 });
 
 const room = joinRoom(code, msg => {
