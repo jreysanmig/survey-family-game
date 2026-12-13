@@ -99,23 +99,7 @@ textarea{resize:vertical;min-height:76px}
   <div class="btns">
     <button class="go" id="start">Start the round</button>
     <button id="another">Another question</button>
-    <button class="alt" id="writeOwn">Write your own</button>
   </div>
-</section>
-
-<!-- custom question -->
-<section id="custom" hidden>
-  <h2>Write your own</h2>
-  <p class="lead">Type the question. The board gets built for you and stays hidden, same as the ready-made ones.</p>
-  <label for="cq">Question</label>
-  <textarea id="cq" placeholder="Ano ang…"></textarea>
-  <label for="ccount">How many answers</label>
-  <input id="ccount" type="number" min="3" max="8" value="6">
-  <div class="btns">
-    <button class="go" id="buildCustom">Build the board</button>
-    <button id="cancelCustom">Back</button>
-  </div>
-  <div class="verdict note" id="customNote"></div>
 </section>
 
 <!-- in play -->
@@ -178,54 +162,10 @@ function showPick(q){
   current = q;
   $('qtext').textContent = q.q;
   $('pick').hidden = false;
-  $('custom').hidden = true;
   $('live').hidden = true;
 }
 
 $('another').addEventListener('click', ()=> showPick(randomQuestion()));
-
-$('writeOwn').addEventListener('click', ()=>{
-  $('pick').hidden = true;
-  $('custom').hidden = false;
-  $('customNote').textContent = '';
-  $('cq').focus();
-});
-
-$('cancelCustom').addEventListener('click', ()=>{
-  $('custom').hidden = true;
-  $('pick').hidden = false;
-});
-
-$('buildCustom').addEventListener('click', async ()=>{
-  const q = $('cq').value.trim();
-  if(!q){ $('customNote').textContent = 'Type a question first.'; return; }
-
-  const btn = $('buildCustom');
-  btn.disabled = true;
-  btn.textContent = 'Building…';
-  $('customNote').className = 'verdict note';
-  $('customNote').textContent = 'Surveying a hundred imaginary Filipinos…';
-
-  try {
-    const r = await fetch('api/question', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question: q, count: parseInt($('ccount').value, 10) || 6 })
-    });
-    const data = await r.json();
-    if(!r.ok) throw new Error(data.error || 'Request failed');
-
-    showPick({ q, answers: data.answers });
-    $('customNote').textContent = '';
-    $('cq').value = '';
-  } catch (err) {
-    $('customNote').className = 'verdict bad';
-    $('customNote').textContent = String(err.message || err);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Build the board';
-  }
-});
 
 /* ---- play ---- */
 
@@ -240,7 +180,6 @@ $('start').addEventListener('click', ()=>{
   say('Say it, then type it.', 'note');
   room.send('start', { q: current.q, count: current.answers.length });
   $('pick').hidden = true;
-  $('custom').hidden = true;
   $('live').hidden = false;
   $('guess').focus();
 });
@@ -275,10 +214,7 @@ $('guessForm').addEventListener('submit', e=>{
   if(!raw) return;
   $('guess').value = '';
 
-  let idx = -1;
-  for(let i=0;i<current.answers.length;i++){
-    if(hits(raw, current.answers[i])){ idx = i; break; }
-  }
+  const idx = bestMatch(raw, current.answers);
 
   if(idx === -1){
     const key = norm(raw);

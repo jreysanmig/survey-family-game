@@ -45,15 +45,12 @@ the bed because it has to loop seamlessly for as long as a session runs.
 
 ## Custom questions
 
-`api/question.js` takes a question the game master typed and asks a model for
-the answers a hundred Filipinos would give, with points and aliases, in the
-same shape as the built-in bank. The master never sees the result — the board
-goes straight to the TV, so writing your own question is as blind as picking a
-ready-made one.
-
-It needs `ANTHROPIC_API_KEY` set in the Vercel project's environment variables.
-Without it the endpoint returns a clear error and the built-in questions still
-work.
+Off for now. `api/question.js` still works — it takes a typed question and asks
+a model for the answers a hundred Filipinos would give, in the same shape as
+the built-in bank — but the button is gone from the phone, since the endpoint
+needs a paid `ANTHROPIC_API_KEY` and has no rate limit. To bring it back,
+restore the Write your own section in `play.html` and set that variable in
+Vercel.
 
 ## Realtime
 
@@ -82,6 +79,13 @@ Guesses are matched loosely so spelling and Taglish variants still count:
   `kandila` all reach the same tile
 - per-answer alias lists: `nanonood ng TV` should reach the Netflix answer
 - edit distance of 1 on longer words, for typos
+- filler words (`ako`, `may`, `lang`, `yung`) ignored, so two answers that only
+  share a filler are not confused for each other
+
+Matches are scored rather than first-wins, so a guess lands on the closest tile
+rather than whichever one sits higher on the board. `node -e` over `game.js`
+and `bestMatch` is enough to check a new board for tiles that steal each
+other's guesses.
 
 Each answer carries `t` (board text), `p` (points) and `a` (aliases). When a
 fair answer gets rejected, the fix is almost always another alias.
@@ -95,6 +99,6 @@ output settings empty.
 
 - Players joining on their own phones and taking turns, instead of one master
   typing for everyone
-- Questions generated on the fly rather than picked from this file
+- Questions generated on the fly rather than picked from the bank
 - Content ratings per question, so a classroom session can filter out the
   cheeky ones

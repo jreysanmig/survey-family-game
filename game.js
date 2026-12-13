@@ -11,10 +11,10 @@ const QUESTIONS = [
   {
     q: "Ano ang laman ng bag mo?",
     answers: [
-      {t:"Cellphone", p:32, a:["phone","telepono","mobile","smartphone","hp","iphone","android"]},
-      {t:"Wallet o pera", p:24, a:["pera","wallet","cash","pitaka","money","coins","barya"]},
+      {t:"Cellphone", p:32, a:["phone","telepono","mobile","smartphone","iphone","android"]},
+      {t:"Wallet o pera", p:24, a:["pera","wallet","cash","pitaka","money","barya","coins"]},
       {t:"Charger o powerbank", p:14, a:["charger","power bank","powerbank","cable","pansaksak"]},
-      {t:"Tumbler o bote ng tubig", p:11, a:["tubig","water","bote","tumbler","water bottle","bottled water"]},
+      {t:"Tumbler o bote ng tubig", p:11, a:["tubig","water","bote","tumbler","water bottle"]},
       {t:"Panyo", p:8, a:["handkerchief","panyolito","face towel","bimpo"]},
       {t:"Payong", p:6, a:["umbrella","kapote"]}
     ]
@@ -22,66 +22,296 @@ const QUESTIONS = [
   {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
-      {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi ng kandila"]},
-      {t:"Naghahanap ng flashlight", p:24, a:["flashlight","ilaw","torch","emergency light","cellphone flashlight"]},
-      {t:"Nagpapaypay", p:18, a:["paypay","abaniko","fan","pamaypay","init"]},
-      {t:"Lumalabas ng bahay", p:12, a:["labas","lumabas","nasa labas","sa labas","umalis sa bahay"]},
-      {t:"Kuwentong multo", p:9, a:["multo","ghost story","nakakatakot","horror story","takot"]},
+      {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
+      {t:"Naghahanap ng flashlight", p:24, a:["flashlight","ilaw","torch","emergency light"]},
+      {t:"Nagpapaypay", p:18, a:["paypay","abaniko","fan","pamaypay","init","mainit"]},
+      {t:"Lumalabas ng bahay", p:12, a:["labas","lumabas","nasa labas","sa labas","kanto"]},
+      {t:"Kuwentong multo", p:9, a:["multo","ghost story","nakakatakot","horror","takot"]},
       {t:"Natutulog na lang", p:7, a:["tulog","matulog","idlip","nagpapahinga","humihiga"]}
     ]
   },
   {
     q: "Ano ang unang ginagawa mo pagkagising?",
     answers: [
-      {t:"Nagche-check ng cellphone", p:28, a:["cellphone","phone","scroll","social media","facebook","tiktok","check phone"]},
+      {t:"Nagche-check ng cellphone", p:28, a:["cellphone","phone","scroll","social media","facebook","tiktok"]},
       {t:"Naghihilamos", p:22, a:["hilamos","maghilamos","wash face","mukha"]},
-      {t:"Nagsisipilyo", p:18, a:["sipilyo","toothbrush","brush teeth","magtoothbrush","nagtutoothbrush","magsipilyo","ngipin"]},
+      {t:"Nagsisipilyo", p:18, a:["sipilyo","toothbrush","brush teeth","magtoothbrush","ngipin"]},
       {t:"Pumunta sa CR", p:14, a:["cr","banyo","toilet","umihi","restroom","comfort room"]},
-      {t:"Nag-aalmusal", p:11, a:["almusal","breakfast","kumakain","agahan","nagkakape","kape","coffee"]},
-      {t:"Nagdadasal", p:7, a:["dasal","pray","prayer","magdasal","nagppray","orasyon"]}
+      {t:"Nag-aalmusal", p:11, a:["almusal","breakfast","kumakain","agahan","kape","coffee"]},
+      {t:"Nagdadasal", p:7, a:["dasal","pray","prayer","magdasal","orasyon"]}
     ]
   },
   {
     q: "Ano ang dahilan ng pagiging late sa trabaho o eskwela?",
     answers: [
-      {t:"Traffic", p:34, a:["trapik","matrapik","masikip ang daan","stuck sa traffic"]},
-      {t:"Nagising ng late", p:24, a:["late gising","overslept","nalate ng gising","hindi nagising","napuyat","alarm"]},
-      {t:"Walang masakyan", p:15, a:["walang sakay","mahabang pila","pila sa jeep","walang jeep","walang bus","commute"]},
-      {t:"Umuulan o baha", p:11, a:["ulan","baha","bagyo","rain","flood","masama ang panahon"]},
-      {t:"Nasiraan ng sasakyan", p:9, a:["nasiraan","sira ang sasakyan","breakdown","flat tire","sirang kotse"]},
-      {t:"May sakit", p:7, a:["sakit","nagkasakit","masama ang pakiramdam","lagnat","sick"]}
+      {t:"Traffic", p:34, a:["trapik","matrapik","masikip ang daan","edsa"]},
+      {t:"Nagising ng late", p:24, a:["late gising","overslept","nalate ng gising","napuyat","alarm"]},
+      {t:"Walang masakyan", p:15, a:["walang sakay","mahabang pila","pila sa jeep","commute"]},
+      {t:"Umuulan o baha", p:11, a:["ulan","baha","bagyo","rain","flood","panahon"]},
+      {t:"Nasiraan ng sasakyan", p:9, a:["nasiraan","breakdown","flat tire","sirang kotse"]},
+      {t:"May sakit", p:7, a:["sakit","nagkasakit","lagnat","sick","masama ang pakiramdam"]}
     ]
   },
   {
     q: "Ano ang ginagawa mo sa jeep habang biyahe?",
     answers: [
-      {t:"Naka-cellphone", p:30, a:["cellphone","phone","scroll","naglalaro","social media","tiktok","facebook"]},
+      {t:"Naka-cellphone", p:30, a:["cellphone","phone","scroll","naglalaro","tiktok","facebook"]},
       {t:"Pasa-pasa ng bayad", p:22, a:["bayad","nagbabayad","abot bayad","pasa bayad","pamasahe"]},
-      {t:"Natutulog", p:17, a:["tulog","idlip","nakaidlip","nakatulog","antok"]},
-      {t:"Nakatanaw sa labas", p:13, a:["tanaw","nakadungaw","tingin sa labas","dungaw","tulala"]},
-      {t:"Nakikinig ng music", p:10, a:["music","earphones","headset","kanta","spotify","nakikinig","musika"]},
-      {t:"Nakikipagkuwentuhan", p:8, a:["kwentuhan","kuwentuhan","usap","nakikipagusap","chikahan","kausap ang katabi"]}
+      {t:"Natutulog", p:17, a:["tulog","idlip","nakaidlip","antok"]},
+      {t:"Nakatanaw sa labas", p:13, a:["tanaw","nakadungaw","tingin sa labas","tulala"]},
+      {t:"Nakikinig ng music", p:10, a:["music","earphones","headset","kanta","spotify","musika"]},
+      {t:"Nakikipagkuwentuhan", p:8, a:["kwentuhan","kuwentuhan","usap","chikahan","katabi"]}
     ]
   },
   {
     q: "Ano ang pinakahihintay mo tuwing Pasko?",
     answers: [
-      {t:"Noche Buena", p:30, a:["noche buena","handa","pagkain","media noche","salo salo","bibingka","puto bumbong"]},
+      {t:"Noche Buena", p:28, a:["noche buena","handa","pagkain","media noche","salo salo","hamon"]},
       {t:"Regalo", p:25, a:["gift","pamasko","exchange gift","christmas gift","monito"]},
-      {t:"Pagsasama-sama ng pamilya", p:20, a:["pamilya","family","reunion","family reunion","magkakasama","uuwi ang pamilya","kamag anak"]},
-      {t:"Aguinaldo", p:14, a:["aguinaldo","pamasko na pera","ninong","ninang","pera sa ninong"]},
-      {t:"Simbang gabi", p:8, a:["simbang gabi","misa de gallo","simba","misa","dawn mass"]},
-      {t:"Bonus o 13th month", p:6, a:["bonus","13th month","trese","sahod","christmas bonus"]}
+      {t:"Pagsasama-sama ng pamilya", p:20, a:["pamilya","family","reunion","magkakasama","kamag anak"]},
+      {t:"Aguinaldo", p:14, a:["aguinaldo","ninong","ninang","pera sa ninong","pamasko na pera"]},
+      {t:"Simbang gabi", p:8, a:["simbang gabi","misa de gallo","simba","misa"]},
+      {t:"Bonus o 13th month", p:6, a:["bonus","13th month","trese","sahod"]}
     ]
   },
   {
     q: "Ano ang senyales na mayaman ang kaklase mo?",
     answers: [
-      {t:"Malaking baon", p:35, a:["baon","malaki ang baon","maraming pera","malaking allowance","allowance"]},
-      {t:"May driver na naghahatid-sundo", p:25, a:["driver","family driver","sinusundo","hinahatid","may kotse","sasakyan"]},
-      {t:"Bagong gadgets", p:20, a:["gadgets","latest iphone","bagong cellphone","laptop","ipad","branded gadget"]},
-      {t:"Bakasyon sa ibang bansa", p:15, a:["abroad","ibang bansa","travel","bakasyon","out of country","japan","disneyland"]},
-      {t:"English-ero magsalita", p:5, a:["english","conyo","nag iingles","slang","english speaking"]}
+      {t:"Malaking baon", p:32, a:["baon","maraming pera","allowance","malaking allowance"]},
+      {t:"May driver na naghahatid", p:24, a:["driver","family driver","sinusundo","hinahatid","may kotse"]},
+      {t:"Bagong gadgets", p:19, a:["gadgets","latest iphone","bagong cellphone","laptop","ipad"]},
+      {t:"Bakasyon sa ibang bansa", p:13, a:["abroad","ibang bansa","travel","bakasyon","disneyland"]},
+      {t:"Branded ang gamit", p:7, a:["branded","mamahalin","nike","jordan","sapatos","signature"]},
+      {t:"English-ero magsalita", p:5, a:["english","conyo","nag iingles","slang"]}
+    ]
+  },
+  {
+    q: "Paboritong ulam ng mga Pinoy",
+    answers: [
+      {t:"Adobo", p:30, a:["adobong manok","adobong baboy","adobo sa gata"]},
+      {t:"Sinigang", p:24, a:["sinigang na baboy","sinigang na hipon","sinigang na bangus"]},
+      {t:"Lechon", p:14, a:["litson","lechon baboy","lechon kawali","litson kawali"]},
+      {t:"Sisig", p:12, a:["sizzling sisig","sisig baboy"]},
+      {t:"Kare-kare", p:11, a:["karekare","kare kare","bagoong"]},
+      {t:"Crispy pata", p:6, a:["pata","crispy","pata tim"]}
+    ]
+  },
+  {
+    q: "Paboritong meryenda ng mga estudyante",
+    answers: [
+      {t:"Fishball", p:28, a:["fish ball","squid ball","kikiam","tusok tusok","street food"]},
+      {t:"Kwek-kwek", p:21, a:["kwek kwek","tokneneng","itlog ng pugo","orange na itlog"]},
+      {t:"Banana cue", p:16, a:["bananacue","banana q","kamote cue","maruya","saging"]},
+      {t:"Isaw", p:14, a:["barbecue","bbq","betamax","adidas","inihaw"]},
+      {t:"Turon", p:12, a:["turon na saging","lumpiang saging"]},
+      {t:"Sorbetes", p:7, a:["ice cream","dirty ice cream","mamang sorbetero","ice scramble"]}
+    ]
+  },
+  {
+    q: "Magbigay ng mga bansa kung saan nagma-migrate ang mga Pinoy",
+    answers: [
+      {t:"Amerika", p:30, a:["usa","america","united states","states","us"]},
+      {t:"Canada", p:22, a:["kanada","toronto","vancouver"]},
+      {t:"Saudi Arabia", p:16, a:["saudi","ksa","middle east","riyadh"]},
+      {t:"Australia", p:13, a:["aussie","sydney","melbourne","oz"]},
+      {t:"Dubai o UAE", p:11, a:["dubai","uae","emirates","abu dhabi","united arab emirates"]},
+      {t:"Japan", p:8, a:["hapon","nippon","tokyo"]}
+    ]
+  },
+  {
+    q: "Magbigay ng sikat na Pinoy sa mundo",
+    answers: [
+      {t:"Manny Pacquiao", p:34, a:["pacquiao","pacman","manny","boksingero"]},
+      {t:"Lea Salonga", p:20, a:["lea","salonga","miss saigon"]},
+      {t:"Bruno Mars", p:15, a:["bruno","mars"]},
+      {t:"Catriona Gray", p:13, a:["catriona","miss universe","beauty queen"]},
+      {t:"apl.de.ap", p:10, a:["apl","black eyed peas","apl de ap","allan pineda"]},
+      {t:"Hidilyn Diaz", p:7, a:["hidilyn","weightlifter","olympic gold","diaz"]}
+    ]
+  },
+  {
+    q: "Ano ang madalas nangyayari sa mga pelikulang Pilipino?",
+    answers: [
+      {t:"Umuulan kapag malungkot", p:26, a:["ulan","umuulan","iyak sa ulan","rain scene","emosyonal"]},
+      {t:"Huling dumating ang pulis", p:22, a:["pulis","late ang pulis","tapos na ang laban","police"]},
+      {t:"Mahirap laban mayaman", p:19, a:["mahirap","mayaman","matapobre","cinderella","hindi pantay"]},
+      {t:"Talunin ang marami mag-isa", p:14, a:["bida mag isa","maraming kalaban","kayang talunin","action"]},
+      {t:"Sampalan at kabit", p:11, a:["sampal","kabit","third party","nangangaliwa","confrontation"]},
+      {t:"Habulan sa airport", p:6, a:["airport","habol","pigilan sa airport","paalam"]}
+    ]
+  },
+  {
+    q: "Madalas na plataporma ng tumatakbong pulitiko",
+    answers: [
+      {t:"Trabaho at kahirapan", p:28, a:["trabaho","kahirapan","job","hanapbuhay","ahon sa kahirapan"]},
+      {t:"Wakasan ang korapsyon", p:23, a:["korapsyon","corruption","nakaw","malinis na gobyerno"]},
+      {t:"Mababang presyo ng bilihin", p:18, a:["presyo","bilihin","bigas","mura","gasolina","inflation"]},
+      {t:"Laban sa krimen at droga", p:14, a:["krimen","droga","drugs","kriminal","kapayapaan"]},
+      {t:"Libreng edukasyon", p:10, a:["edukasyon","eskwela","scholarship","libreng pag aaral"]},
+      {t:"Pabahay", p:7, a:["bahay","housing","relokasyon","lupa"]}
+    ]
+  },
+  {
+    q: "Ano ang laging sinasabi ng nanay mo?",
+    answers: [
+      {t:"Kumain ka na ba?", p:27, a:["kumain","kain ka na","nakakain ka na","pagkain"]},
+      {t:"Mag-ingat ka", p:21, a:["ingat","mag ingat","alalay","lagi kang mag ingat"]},
+      {t:"Anong oras ka uuwi?", p:17, a:["uuwi","anong oras","umuwi ka agad","curfew"]},
+      {t:"Ayusin mo ang kwarto mo", p:15, a:["kwarto","ligpitin","magligpit","kalat","linisin"]},
+      {t:"Bilisan mo, male-late ka", p:12, a:["bilisan","late ka na","dali","madali"]},
+      {t:"Wala akong pera", p:8, a:["walang pera","wala akong pambigay","ubos ang pera"]}
+    ]
+  },
+  {
+    q: "Ano ang gagawin mo kapag nakapulot ka ng isang milyon?",
+    answers: [
+      {t:"Isasauli sa may-ari", p:24, a:["isauli","ibalik","sauli","may ari","ireport"]},
+      {t:"Ise-save sa bangko", p:21, a:["save","bangko","ipon","ipunin","savings","bank"]},
+      {t:"Magnenegosyo", p:19, a:["negosyo","business","puhunan","magtayo ng tindahan"]},
+      {t:"Bibili ng bahay", p:15, a:["bahay","house","lupa","pabahay","sariling bahay"]},
+      {t:"Bibili ng kotse", p:12, a:["kotse","car","sasakyan","motor"]},
+      {t:"Ibibigay sa pamilya", p:8, a:["pamilya","family","magulang","ibigay sa nanay","tulong sa pamilya"]}
+    ]
+  },
+  {
+    q: "Nakasalubong mo ang ex mo sa mall. Ano ang gagawin mo?",
+    answers: [
+      {t:"Magdadaan na parang walang nakita", p:30, a:["deadma","wala lang","dedma","di papansinin","iwas"]},
+      {t:"Babatiin at kukumustahin", p:25, a:["bati","kumusta","hi","babatiin","kakausapin"]},
+      {t:"Magtatago o iiwas", p:20, a:["tago","magtago","iiba ng daan","lilihis","takbo"]},
+      {t:"Magpapanggap na masaya", p:15, a:["panggap","arte","move on na","flex","masayang masaya"]},
+      {t:"Aayusin ang sarili", p:10, a:["ayos sarili","ayusin ang buhok","lipstick","magpaganda","porma"]}
+    ]
+  },
+  {
+    q: "Ano ang unang hinahanap mo pagdating sa bagong bahay o kwarto?",
+    answers: [
+      {t:"CR o banyo", p:28, a:["cr","banyo","toilet","restroom","comfort room"]},
+      {t:"Saksakan o outlet", p:23, a:["saksakan","outlet","socket","charger","kuryente"]},
+      {t:"Wifi o signal", p:19, a:["wifi","signal","internet","password ng wifi","data"]},
+      {t:"Kama o tulugan", p:16, a:["kama","bed","tulugan","higaan","kutson"]},
+      {t:"Kusina", p:9, a:["kusina","kitchen","ref","lutuan"]},
+      {t:"Aircon o bentilador", p:6, a:["aircon","electric fan","bentilador","fan","lamig"]}
+    ]
+  },
+  {
+    q: "Ano ang dala mo kapag may handaan sa kapitbahay?",
+    answers: [
+      {t:"Pagkain o ulam", p:30, a:["pagkain","ulam","handa","luto","pancit","dessert"]},
+      {t:"Softdrinks", p:22, a:["soft drinks","coke","sarsi","inumin","juice","royal"]},
+      {t:"Pera o ambag", p:18, a:["pera","ambag","abuloy","cash","gift money"]},
+      {t:"Tupperware", p:15, a:["tupperware","lalagyan","baunan","container","uuwian"]},
+      {t:"Alak", p:9, a:["alak","beer","red horse","gin","emperador","tagay"]},
+      {t:"Regalo", p:6, a:["regalo","gift","pasalubong"]}
+    ]
+  },
+  {
+    q: "Ano ang kinatatakutan ng mga Pinoy?",
+    answers: [
+      {t:"Multo o aswang", p:28, a:["multo","aswang","kapre","tiyanak","white lady","ghost","malignos"]},
+      {t:"Ipis", p:21, a:["ipis","cockroach","lumilipad na ipis","insekto"]},
+      {t:"Lindol", p:17, a:["lindol","earthquake","the big one","pagyanig"]},
+      {t:"Ahas", p:15, a:["ahas","snake","sawa"]},
+      {t:"Mawalan ng trabaho", p:11, a:["walang trabaho","tanggalin sa trabaho","walang pera","kahirapan"]},
+      {t:"Doktor o dentista", p:8, a:["doktor","dentista","injection","iniksyon","bunot ng ngipin","ospital"]}
+    ]
+  },
+  {
+    q: "Ano ang ginagawa ng Pinoy kapag may bagyo?",
+    answers: [
+      {t:"Nag-iipon ng tubig", p:26, a:["tubig","mag igib","timba","drum","water supply"]},
+      {t:"Bumibili ng de lata at noodles", p:24, a:["de lata","noodles","instant","sardinas","corned beef","groceries","panic buying"]},
+      {t:"Nagcha-charge ng gadgets", p:18, a:["charge","charging","powerbank","baterya","full charge"]},
+      {t:"Nanonood ng balita", p:14, a:["balita","news","weather update","pagasa","signal number"]},
+      {t:"Natutulog", p:10, a:["tulog","matulog","kumot","tulugan","sarap matulog"]},
+      {t:"Nagluluto ng mainit", p:8, a:["lugaw","champorado","mainit na sabaw","kape","noodles na mainit","arroz caldo"]}
+    ]
+  },
+  {
+    q: "Ano ang ginagawa mo sa birthday mo?",
+    answers: [
+      {t:"Handaan sa bahay", p:28, a:["handa","handaan","salo salo","party","kainan","pancit"]},
+      {t:"Kasama ang pamilya", p:22, a:["pamilya","family","kasama ang mahal sa buhay","bonding"]},
+      {t:"Kain sa labas", p:18, a:["kain sa labas","restaurant","jollibee","mall","libre"]},
+      {t:"Nagsisimba", p:14, a:["simba","misa","church","pasasalamat","magpapasalamat"]},
+      {t:"Nagpi-picture at nagpopost", p:11, a:["picture","post","social media","facebook post","selfie","ig story"]},
+      {t:"Wala lang, normal na araw", p:7, a:["wala lang","normal","walang celebration","tulog lang","ordinary day"]}
+    ]
+  },
+  {
+    q: "Ano ang laman ng ref ng Pinoy?",
+    answers: [
+      {t:"Tirang ulam", p:27, a:["tira","tirang pagkain","leftover","ulam kahapon"]},
+      {t:"Itlog", p:21, a:["itlog","egg","itlog na pula"]},
+      {t:"Hotdog at tocino", p:17, a:["hotdog","tocino","longganisa","bacon","ham","processed"]},
+      {t:"Malamig na tubig", p:15, a:["tubig","malamig na tubig","bote ng tubig","water jug"]},
+      {t:"Ketchup at kondimento", p:12, a:["ketchup","banana ketchup","toyo","patis","sauce","mayonnaise","kondimento"]},
+      {t:"Gulay na nabubulok na", p:8, a:["gulay","vegetables","nabubulok","nalanta","nakakalimutang gulay"]}
+    ]
+  },
+  {
+    q: "Ano ang ginagawa ng Pinoy sa videoke?",
+    answers: [
+      {t:"Kumakanta kahit sintunado", p:30, a:["kanta","kumakanta","sintunado","sing","videoke","hindi marunong kumanta"]},
+      {t:"Nag-aabang ng turn", p:21, a:["abang","turn","pila","hawak ang mic","susunod"]},
+      {t:"Kumakain at umiinom", p:19, a:["kain","inom","pulutan","tagay","beer"]},
+      {t:"Nag-aaway sa My Way", p:14, a:["my way","away","gulo","basag ulo","inaagaw ang mic"]},
+      {t:"Nagpapapalakpak", p:9, a:["palakpak","clap","pumapalakpak","sumisigaw","hiyawan"]},
+      {t:"Hinahabol ang 100", p:7, a:["100","perfect score","score","mataas na score"]}
+    ]
+  },
+  {
+    q: "Ano ang sinasabi ng Pinoy kapag may bisita?",
+    answers: [
+      {t:"Kain tayo!", p:33, a:["kain tayo","kain muna","tara kain","halika kain","kumain ka na"]},
+      {t:"Tuloy kayo", p:24, a:["tuloy","pasok","halika","welcome","pasok kayo"]},
+      {t:"Pasensya na sa kalat", p:19, a:["pasensya","magulo","makalat","pasensya na sa bahay"]},
+      {t:"Upo kayo", p:13, a:["upo","maupo","upo muna","umupo kayo"]},
+      {t:"Ano'ng maiinom mo?", p:11, a:["inom","maiinom","tubig","kape","juice","drinks"]}
+    ]
+  },
+  {
+    q: "Ano ang tanong ng mga tita sa reunion?",
+    answers: [
+      {t:"May jowa ka na ba?", p:31, a:["jowa","boyfriend","girlfriend","may syota","kailan ka mag aasawa","single ka pa"]},
+      {t:"Tumaba ka yata", p:23, a:["tumaba","pumayat","laki mo na","ang taba mo","timbang"]},
+      {t:"Saan ka na nagtatrabaho?", p:19, a:["trabaho","work","saan ka na","magkano sahod","job"]},
+      {t:"Kailan ka magtatapos?", p:13, a:["graduate","magtapos","tapos ka na ba","aral","kelan grad"]},
+      {t:"Ang laki mo na!", p:9, a:["ang laki mo","lumaki ka","nung bata ka pa","dati maliit ka"]},
+      {t:"Kailan ka uuwi ulit?", p:6, a:["uuwi","balik","kailan ka babalik","bakasyon"]}
+    ]
+  },
+  {
+    q: "Ano ang ginagawa mo kapag na-stuck ka sa traffic?",
+    answers: [
+      {t:"Naka-cellphone", p:29, a:["cellphone","phone","scroll","tiktok","facebook","reels"]},
+      {t:"Nakikinig ng radyo o music", p:23, a:["radyo","music","kanta","spotify","podcast","dj"]},
+      {t:"Natutulog", p:17, a:["tulog","idlip","nakaidlip","antok"]},
+      {t:"Nagmumura", p:15, a:["mura","nagmumura","inis","badtrip","asar","galit"]},
+      {t:"Kumakain", p:9, a:["kain","chichirya","snacks","meryenda","tinda sa daan"]},
+      {t:"Nagre-reklamo sa social media", p:7, a:["reklamo","post","tweet","rant","nag popost"]}
+    ]
+  },
+  {
+    q: "Ano ang ipinapasalubong ng OFW?",
+    answers: [
+      {t:"Chocolate", p:30, a:["chocolate","tsokolate","toblerone","ferrero","candy","sweets"]},
+      {t:"Damit at sapatos", p:22, a:["damit","sapatos","tshirt","clothes","shoes","bag"]},
+      {t:"Pabango", p:17, a:["pabango","perfume","cologne","scent"]},
+      {t:"Corned beef at de lata", p:14, a:["corned beef","de lata","spam","canned goods","pagkain"]},
+      {t:"Gadgets", p:10, a:["gadgets","cellphone","phone","laptop","watch"]},
+      {t:"Balikbayan box", p:7, a:["balikbayan box","box","kahon","padala"]}
+    ]
+  },
+  {
+    q: "Ano ang excuse kapag ayaw mong pumunta sa lakad?",
+    answers: [
+      {t:"May lagnat o sakit ako", p:27, a:["sakit","lagnat","may sakit","masama ang pakiramdam","sumakit ulo","migraine"]},
+      {t:"Walang pera", p:23, a:["walang pera","wala akong budget","petsa de peligro","ipon","sahod pa lang"]},
+      {t:"May lakad na ako", p:19, a:["may lakad","may pupuntahan","may gagawin","may appointment","double booked"]},
+      {t:"May pasok o trabaho", p:16, a:["pasok","trabaho","overtime","work","duty","deadline"]},
+      {t:"May bisita sa bahay", p:9, a:["bisita","may dumating","may kamag anak","may bisita kami"]},
+      {t:"Pagod ako", p:6, a:["pagod","tamad","gusto ko lang magpahinga","antok"]}
     ]
   }
 ];
@@ -115,30 +345,67 @@ function lev(a,b){
   return d[m][n];
 }
 
-function tokens(s){ return norm(s).split(' ').filter(w=>w.length>2).map(root); }
+/* Words that carry no meaning on their own. Without this list, "Pagod ako" and
+   "May sakit ako" look like the same answer because they share "ako". */
+const STOP = new Set([
+  'ako','ikaw','siya','kami','kayo','sila','tayo','akin','iyo','kanya','amin','atin','kanila',
+  'ang','ng','nang','sa','mo','ko','niya','namin','natin','nila','mga','may','meron','mayroon',
+  'ba','pa','na','din','rin','lang','naman','yung','ang','ito','iyan','yan','iyon','yun',
+  'kung','kapag','para','ano','sino','saan','kailan','bakit','paano','hindi','wala','walang',
+  'isa','isang','nga','daw','raw','pero','tapos','talaga','kasi','tuwing','habang','pagka',
+  'mas','rin','lahat','iba','ibang'
+]);
 
-function hits(guess, ans){
+function tokens(s){
+  return norm(s).split(' ')
+    .filter(w => w.length > 2)
+    .map(root)
+    .filter(w => w.length > 2 && !STOP.has(w));
+}
+
+/* How strongly a guess matches one answer. 0 means no match.
+   Scored rather than first-wins, so a guess lands on the closest tile
+   instead of whichever one happens to come first on the board. */
+function matchScore(guess, ans){
   const g = norm(guess);
-  if(!g) return false;
+  if(!g) return 0;
   const keys = [ans.t, ...(ans.a||[])].map(norm);
   const inside = (hay, needle) =>
     new RegExp('(^|\\s)' + needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '($|\\s)').test(hay);
+
+  let best = 0;
   for(const k of keys){
-    if(g === k) return true;
-    if(k.length >= 4 && inside(g,k)) return true;
-    if(g.length >= 5 && inside(k,g)) return true;
+    if(g === k) return 1000;
+    // short keys count too, as whole words — "cr" in "nag cr" is the answer
+    if(k.length >= 2 && inside(g, k)) best = Math.max(best, 500 + k.length);
+    if(g.length >= 5 && inside(k, g)) best = Math.max(best, 400 + g.length);
   }
+  if(best) return best;
+
   const gt = tokens(guess);
-  if(!gt.length) return false;
+  if(!gt.length) return 0;
   for(const k of keys){
     const kt = tokens(k);
     for(const a of gt) for(const b of kt){
-      if(a === b) return true;
-      if(a.length >= 5 && b.length >= 5 && lev(a,b) <= 1) return true;
+      if(a === b) best = Math.max(best, 200 + a.length);
+      else if(a.length >= 5 && b.length >= 5 && lev(a,b) <= 1) best = Math.max(best, 100 + a.length);
     }
   }
-  return false;
+  return best;
 }
+
+// which answer a guess belongs to, or -1
+function bestMatch(guess, answers){
+  let idx = -1, top = 0;
+  answers.forEach((ans, i) => {
+    const s = matchScore(guess, ans);
+    if(s > top){ top = s; idx = i; }
+  });
+  return idx;
+}
+
+// kept for anything still asking a yes/no question
+function hits(guess, ans){ return matchScore(guess, ans) > 0; }
 
 /* ---- room codes ---- */
 
