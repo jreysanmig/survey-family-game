@@ -53,6 +53,19 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Anong ginagawa mo kapag mainit ang panahon?",
+    answers: [
+      {t:"Nagbubukas ng electric fan", p:22, a:["electric fan","fan","bentilador","stand fan","bukas ng fan","hanging"]},
+      {t:"Naliligo", p:18, a:["ligo","maligo","naliligo","shower","banyo","malamig na ligo","paulit ulit maligo"]},
+      {t:"Nagbubukas ng aircon", p:16, a:["aircon","air con","ac","aircondition","nagpapalamig","nag aircon"]},
+      {t:"Umiinom ng malamig", p:14, a:["malamig na tubig","tubig","juice","softdrinks","iced tea","inumin","yelo"]},
+      {t:"Kumakain ng ice cream o halo-halo", p:12, a:["ice cream","halo halo","sorbetes","mais con yelo","ice candy","dirty ice cream"]},
+      {t:"Nagpapaypay", p:8, a:["paypay","abaniko","pamaypay","nagpapaypay","diyaryo na pamaypay"]},
+      {t:"Nag-aalis ng damit", p:6, a:["hubad","walang damit","sando lang","nag sasando","tanggal damit","shorts lang"]},
+      {t:"Pumupunta sa mall", p:4, a:["mall","mamamall","malling","aircon sa mall","sa mall nagpapalamig","grocery"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
