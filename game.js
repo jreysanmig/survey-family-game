@@ -251,13 +251,13 @@ const QUESTIONS = [
   {
     q: "Ano ang makikita mo sa beach?",
     answers: [
-      {t:"Buhangin", p:24, a:["buhangin","sand","white sand","puting buhangin"]},
-      {t:"Dagat at alon", p:21, a:["dagat","alon","tubig","sea","ocean","waves","tubig alat"]},
-      {t:"Puno ng niyog", p:16, a:["niyog","coconut","puno","palm tree","buko"]},
-      {t:"Mga naliligo", p:14, a:["tao","naliligo","swimmers","bakasyonista","turista","bikini","nagsusunbathe"]},
-      {t:"Bangka", p:11, a:["bangka","boat","banca","yate","jet ski","barko"]},
-      {t:"Basura", p:8, a:["basura","trash","plastic","kalat","garbage","dumi"]},
-      {t:"Kubo o cottage", p:6, a:["kubo","cottage","payag","resort","tent","beach chair","umbrella"]}
+      {t:"Buhangin", p:24, a:["buhangin","sand","white sand","puting buhangin","beach sand"]},
+      {t:"Dagat at alon", p:21, a:["dagat","alon","tubig","sea","ocean","waves","tubig alat","water","wave","sea water"]},
+      {t:"Puno ng niyog", p:16, a:["niyog","coconut","puno","palm tree","buko","tree","trees","mga puno","coconut tree","halaman","palm"]},
+      {t:"Mga naliligo", p:14, a:["tao","naliligo","swimmers","bakasyonista","turista","bikini","nagsusunbathe","people","swimmer","tourist","bathers","langoy","lumalangoy"]},
+      {t:"Bangka", p:11, a:["bangka","boat","banca","yate","jet ski","barko","boats","ship","yacht"]},
+      {t:"Basura", p:8, a:["basura","trash","plastic","kalat","garbage","dumi","litter","rubbish","bottles","bote"]},
+      {t:"Kubo o cottage", p:6, a:["kubo","cottage","payag","resort","tent","beach chair","umbrella","hut","nipa hut","cottages","payong sa beach"]}
     ]
   },
   {
@@ -606,6 +606,10 @@ function root(w){
   let x = w;
   x = x.replace(/^(nagpapa|magpapa|nagsisi|nagka|nagpa|magpa|nakaka|naka|nag|mag|nang|pag|um|in|ni)/,'');
   x = x.replace(/(han|hin|ng|an|in)$/,'');
+  // English plurals, so "trees" reaches "tree" and "gadgets" reaches "gadget".
+  // Both the guess and the answer go through this, so Tagalog words ending in
+  // s are stemmed the same way on each side and still agree.
+  if(x.length >= 4 && /s$/.test(x) && !/ss$/.test(x)) x = x.replace(/e?s$/,'');
   return x.length >= 3 ? x : w;
 }
 
