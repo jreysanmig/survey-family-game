@@ -83,14 +83,23 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .meter strong{display:block;font-family:var(--font-display);font-weight:400;line-height:1.05;
   font-size:clamp(18px,2vw,32px);color:#241a00;font-variant-numeric:tabular-nums}
 
+.sound{margin-top:1em;font-family:var(--font-display);font-size:clamp(13px,1.1vw,19px);
+  border:0;padding:clamp(10px,1.1vh,15px) clamp(16px,1.5vw,26px);background:var(--violet);color:#fff;cursor:pointer}
+.sound.off{background:var(--slot);color:var(--ink-soft)}
+.sound:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
 .banner{flex:none;text-align:center;font-size:clamp(14px,1.3vw,24px);font-weight:800;min-height:1.6em;color:var(--ink-soft)}
 
 /* full-screen strike flash */
 .flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
 .flash b{font-family:var(--font-display);font-size:min(46vh,40vw);color:var(--red);opacity:0}
-.flash.go b{animation:bigx .75s ease-out}
-@keyframes bigx{0%{opacity:0;transform:scale(2.6) rotate(-12deg)}25%{opacity:.92;transform:scale(1) rotate(-4deg)}
-  70%{opacity:.92}100%{opacity:0;transform:scale(1.05)}}
+.flash.go b{animation:bigx 5s ease-out}
+@keyframes bigx{
+  0%{opacity:0;transform:scale(2.6) rotate(-12deg)}
+  4%{opacity:.9;transform:scale(1) rotate(-4deg)}
+  12%{opacity:.5;transform:scale(1) rotate(-4deg)}   /* drops back so the board stays readable */
+  90%{opacity:.42;transform:scale(1) rotate(-4deg)}
+  100%{opacity:0;transform:scale(1.06) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.flash.go b{animation:none}}
 </style>
 </head>
@@ -109,6 +118,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
       <p style="font-size:clamp(12px,1.1vw,18px);margin-top:.9em">
         <span class="dot" id="dot"></span><span id="status">Connecting…</span>
       </p>
+      <button id="sound" class="sound">♪ Turn on sound</button>
     </div>
   </div>
 
@@ -131,8 +141,23 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
+<script src="audio.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+
+// audio needs a real interaction before a browser will let it play
+$('sound').addEventListener('click', () => {
+  const btn = $('sound');
+  if(!Sound.started){
+    Sound.start();
+    btn.textContent = '♪ Sound on';
+    btn.classList.remove('off');
+    return;
+  }
+  const on = Sound.toggle();
+  btn.textContent = on ? '♪ Sound on' : '♪ Sound off';
+  btn.classList.toggle('off', !on);
+});
 
 const code = newRoomCode();
 $('code').textContent = code;
@@ -211,15 +236,18 @@ const room = joinRoom(code, msg => {
   if(msg.type === 'reveal'){
     reveal(msg.i, msg.t, msg.p);
     $('score').textContent = msg.score;
+    Sound.correct();
     return;
   }
   if(msg.type === 'strike'){
     strikeTo(msg.strikes);
+    Sound.wrong();
     return;
   }
   if(msg.type === 'roundover'){
     (msg.answers || []).forEach(a => reveal(a.i, a.t, a.p, true));
     $('banner').textContent = msg.title + ' — ' + msg.sub;
+    Sound.roundEnd();
     return;
   }
   if(msg.type === 'lobby'){

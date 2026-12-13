@@ -22,9 +22,21 @@ the round from their phone.
 | `index.html` | The TV board. Lobby with QR, then the playing board. Pure display. |
 | `play.html` | The game master's phone screen. Owns the questions and the scoring. |
 | `game.js` | Question bank, answer matcher, room codes, realtime helper. |
+| `audio.js` | Synthesised music bed and effects. No audio files. |
 
 The TV is deliberately dumb: it is told what to reveal, so the answer bank never
 reaches it. All game logic runs on the master's phone.
+
+## Sound
+
+Everything is generated with Web Audio, so there are no audio files and nothing
+to license. `audio.js` holds a looping D-minor vamp at 104bpm for the bed, three
+rising bells for a right answer, a two-tone buzzer for a wrong one, and a chime
+at the end of a round. The bed ducks while an effect plays.
+
+Browsers refuse to play audio until someone interacts with the page, so the TV
+lobby carries a sound button that has to be tapped once. After that the bed
+loops and effects fire on their own.
 
 ## Realtime
 
