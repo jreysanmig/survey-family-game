@@ -96,10 +96,9 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .flash.go b{animation:bigx 5s ease-out}
 @keyframes bigx{
   0%{opacity:0;transform:scale(2.6) rotate(-12deg)}
-  4%{opacity:.9;transform:scale(1) rotate(-4deg)}
-  12%{opacity:.5;transform:scale(1) rotate(-4deg)}   /* drops back so the board stays readable */
-  90%{opacity:.42;transform:scale(1) rotate(-4deg)}
-  100%{opacity:0;transform:scale(1.06) rotate(-4deg)}}
+  5%{opacity:1;transform:scale(1) rotate(-4deg)}
+  55%{opacity:1;transform:scale(1) rotate(-4deg)}    /* holds solid, then fades out */
+  100%{opacity:0;transform:scale(1.08) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.flash.go b{animation:none}}
 </style>
 </head>
