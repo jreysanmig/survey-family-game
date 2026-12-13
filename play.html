@@ -60,8 +60,10 @@ textarea{resize:vertical;min-height:76px}
 .rowline input.a{flex:1;min-width:0}
 .rowline input.p{width:76px;flex:none;text-align:center}
 
-.mic{width:auto;flex:none;padding:0 16px;background:var(--slot);font-size:21px}
-.mic.live{background:var(--red);color:#fff;animation:pulse 1.1s ease-in-out infinite}
+.mic{width:auto;flex:none;padding:0 16px;background:var(--slot);display:grid;place-items:center}
+.mic svg{width:24px;height:24px;display:block;fill:var(--ink);stroke:var(--ink)}
+.mic.live{background:var(--red);animation:pulse 1.1s ease-in-out infinite}
+.mic.live svg{fill:#fff;stroke:#fff}
 @keyframes pulse{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.mic.live{animation:none}}
 .miclang{display:flex;align-items:center;gap:9px;margin-top:9px}
@@ -119,15 +121,22 @@ textarea{resize:vertical;min-height:76px}
   </div>
   <form class="guess" id="guessForm" autocomplete="off">
     <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false">
-    <button type="button" id="mic" class="mic" aria-label="Speak the answer" title="Speak the answer">🎤</button>
+    <button type="button" id="mic" class="mic" aria-label="Speak the answer" title="Speak the answer">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="2" width="6" height="11" rx="3"/>
+        <path d="M5 10v1a7 7 0 0 0 14 0v-1" fill="none" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="19" x2="12" y2="22" stroke-width="2" stroke-linecap="round"/>
+        <line x1="8" y1="22" x2="16" y2="22" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
     <button type="submit">Go</button>
   </form>
   <div class="miclang" id="miclang" hidden>
     <label for="lang">Mic language</label>
     <select id="lang">
-      <option value="">Phone default</option>
       <option value="en-PH">English</option>
       <option value="en-AU">English (AU)</option>
+      <option value="">Phone default</option>
       <option value="fil-PH">Filipino</option>
     </select>
   </div>
@@ -296,9 +305,27 @@ $('next').addEventListener('click', ()=>{
   $('miclang').hidden = false;
 
   let rec = null, listening = false, heard = false, usedDefaultLang = false;
+  let watchdog = null, retried = false;
+
+  function idle(){
+    clearTimeout(watchdog);
+    watchdog = null;
+    listening = false;
+    mic.classList.remove('live');
+  }
+
+  // Safari leaves a used recogniser in a state where start() does nothing,
+  // so each attempt gets a fresh one and the old is cut loose
+  function discard(){
+    if(!rec) return;
+    rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
+    try { rec.abort(); } catch (err) { /* already gone */ }
+    rec = null;
+  }
 
   function listen(lang){
     heard = false;
+    discard();
     rec = new SR();
     // an empty lang leaves it to the device, which is the only thing
     // Safari reliably accepts — fil-PH it often refuses outright
@@ -308,7 +335,10 @@ $('next').addEventListener('click', ()=>{
     rec.continuous = false;
 
     rec.onstart = ()=>{
+      clearTimeout(watchdog);
+      watchdog = null;
       listening = true;
+      retried = false;
       mic.classList.add('live');
       say('Listening…', 'note');
     };
@@ -336,22 +366,52 @@ $('next').addEventListener('click', ()=>{
         'language-not-supported': 'This phone cannot do that language. Type it instead.',
         'aborted': ''
       }[e.error];
+      idle();
       if(why === '') return;                       // stopped on purpose
       say(why || ('Mic error: ' + e.error), 'note');
     };
 
     rec.onend = ()=>{
-      listening = false;
-      mic.classList.remove('live');
+      idle();
       if(heard) $('guess').focus();                // check it, then hit Go
     };
 
     try { rec.start(); }
-    catch (err) { say('Mic is busy — try again.', 'note'); }
+    catch (err) {
+      // "already started" on a stale instance — bin it and go once more
+      if(!retried){
+        retried = true;
+        discard();
+        setTimeout(()=>listen(lang), 120);
+        return;
+      }
+      idle();
+      say('Mic would not start. Reload the page.', 'note');
+      return;
+    }
+
+    // if it never comes alive, assume Safari swallowed it and try once more
+    clearTimeout(watchdog);
+    watchdog = setTimeout(()=>{
+      if(listening) return;
+      if(!retried){
+        retried = true;
+        discard();
+        listen(lang);
+      } else {
+        idle();
+        say('Mic did not open. Tap again, or type it.', 'note');
+      }
+    }, 1200);
   }
 
   mic.addEventListener('click', ()=>{
-    if(listening){ rec && rec.stop(); return; }
+    if(listening){
+      try { rec && rec.stop(); } catch (err) { /* ignore */ }
+      idle();
+      return;
+    }
+    retried = false;
     usedDefaultLang = false;
     listen($('lang').value);
   });
