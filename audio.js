@@ -6,6 +6,35 @@ const Sound = (() => {
   let ctx = null, master = null, musicGain = null, timer = null, step = 0, nextTime = 0;
   let on = true, started = false;
 
+  /* Recorded effects, when they exist. Drop an mp3 at either path and it is used
+     instead of the synthesised version; miss one and the synth covers it. */
+  const CLIPS = { correct: 'sfx/correct.mp3', wrong: 'sfx/wrong.mp3' };
+  const buffers = {};
+
+  async function loadClips(){
+    await Promise.all(Object.entries(CLIPS).map(async ([name, path]) => {
+      try {
+        const r = await fetch(path);
+        if(!r.ok) return;                      // not added yet — synth stays
+        const bytes = await r.arrayBuffer();
+        buffers[name] = await ctx.decodeAudioData(bytes);
+      } catch (err) { /* fall through to the synth */ }
+    }));
+  }
+
+  function playClip(name, duckFor){
+    const buf = buffers[name];
+    if(!buf) return false;
+    duck(duckFor);
+    const src = ctx.createBufferSource();
+    const g = ctx.createGain();
+    g.gain.value = 0.9;
+    src.buffer = buf;
+    src.connect(g); g.connect(master);
+    src.start();
+    return true;
+  }
+
   const BPM = 104;
   const BEAT = 60 / BPM;
   const STEP = BEAT / 2;          // eighth notes
@@ -109,6 +138,7 @@ const Sound = (() => {
       if(!ensure()) return false;
       if(ctx.state === 'suspended') ctx.resume();
       started = true;
+      loadClips();
       if(on) startMusic();
       return true;
     },
@@ -121,9 +151,10 @@ const Sound = (() => {
       return on;
     },
 
-    // three rising bells
+    // recorded sting if one is installed, otherwise three rising bells
     correct(){
       if(!ctx || !on) return;
+      if(playClip('correct', 2.2)) return;
       duck(1.1);
       const t = ctx.currentTime;
       [0, 0.14, 0.28].forEach((d,i) => {
@@ -133,22 +164,27 @@ const Sound = (() => {
       });
     },
 
-    // flat two-tone buzzer
+    // recorded clip if installed, otherwise a chiptune "lost a life" slide
     wrong(){
       if(!ctx || !on) return;
-      duck(1.4);
+      if(playClip('wrong', 1.8)) return;
+      duck(1.5);
       const t = ctx.currentTime;
-      [110, 104].forEach(f => {
+      const notes = [392.00, 349.23, 293.66, 196.00];   // G F D G, falling
+      notes.forEach((f, i) => {
+        const at = t + i * 0.11;
         const o = ctx.createOscillator();
         const g = ctx.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(0.32, t + 0.02);
-        g.gain.setValueAtTime(0.32, t + 0.75);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+        o.type = 'square';
+        o.frequency.setValueAtTime(f, at);
+        // slide down into the last note, the way an NES death jingle does
+        if(i === notes.length - 1) o.frequency.exponentialRampToValueAtTime(f * 0.6, at + 0.45);
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(0.22, at + 0.01);
+        g.gain.setValueAtTime(0.22, at + (i === notes.length - 1 ? 0.3 : 0.08));
+        g.gain.exponentialRampToValueAtTime(0.0001, at + (i === notes.length - 1 ? 0.55 : 0.1));
         o.connect(g); g.connect(master);
-        o.start(t); o.stop(t + 1);
+        o.start(at); o.stop(at + 0.7);
       });
     },
 

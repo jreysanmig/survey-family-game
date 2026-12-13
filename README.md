@@ -22,7 +22,8 @@ the round from their phone.
 | `index.html` | The TV board. Lobby with QR, then the playing board. Pure display. |
 | `play.html` | The game master's phone screen. Owns the questions and the scoring. |
 | `game.js` | Question bank, answer matcher, room codes, realtime helper. |
-| `audio.js` | Synthesised music bed and effects. No audio files. |
+| `audio.js` | Music bed and effects. Uses `sfx/*.mp3` if present, synth otherwise. |
+| `api/question.js` | Builds an answer board from a typed question. |
 
 The TV is deliberately dumb: it is told what to reveal, so the answer bank never
 reaches it. All game logic runs on the master's phone.
@@ -37,6 +38,23 @@ at the end of a round. The bed ducks while an effect plays.
 Browsers refuse to play audio until someone interacts with the page, so the TV
 lobby carries a sound button that has to be tapped once. After that the bed
 loops and effects fire on their own.
+
+Recorded effects take priority when they exist. Put `correct.mp3` or
+`wrong.mp3` in `sfx/` and that sound is used in place of the synthesised one;
+leave either out and the synth covers it. The bed stays synthesised, since it
+has to loop seamlessly for as long as a session runs.
+
+## Custom questions
+
+`api/question.js` takes a question the game master typed and asks a model for
+the answers a hundred Filipinos would give, with points and aliases, in the
+same shape as the built-in bank. The master never sees the result — the board
+goes straight to the TV, so writing your own question is as blind as picking a
+ready-made one.
+
+It needs `ANTHROPIC_API_KEY` set in the Vercel project's environment variables.
+Without it the endpoint returns a clear error and the built-in questions still
+work.
 
 ## Realtime
 
