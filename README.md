@@ -78,6 +78,7 @@ Guesses are matched loosely so spelling and Taglish variants still count:
 - common Tagalog verb affixes removed, so `nagsisindi`, `magsindi` and
   `kandila` all reach the same tile
 - per-answer alias lists: `nanonood ng TV` should reach the Netflix answer
+- English plurals stemmed too, so `trees` reaches `tree`
 - edit distance of 1 on longer words, for typos
 - filler words (`ako`, `may`, `lang`, `yung`) ignored, so two answers that only
   share a filler are not confused for each other
@@ -89,6 +90,15 @@ other's guesses.
 
 Each answer carries `t` (board text), `p` (points) and `a` (aliases). When a
 fair answer gets rejected, the fix is almost always another alias.
+
+**Every tile carries English aliases**, whatever language the board is written
+in. Filipinos answer in English as readily as in Tagalog, and English is the
+baseline for any other culture pack added later. A new board is not finished
+until someone could clear it answering only in English.
+
+An alias belongs to one tile per board. When the same word fits two tiles —
+`fan` for both the electric fan and the hand fan — it goes on the one players
+mean and comes off the other, so a guess is never routed somewhere surprising.
 
 ## Deploying
 
