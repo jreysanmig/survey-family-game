@@ -98,6 +98,22 @@ textarea{resize:vertical;min-height:76px}
 .found li{background:var(--blue);color:#fff;padding:11px 14px;font-weight:800;font-size:16px;
   display:flex;justify-content:space-between;gap:10px}
 .found li.late{background:var(--slot);color:var(--ink-soft)}
+.found li.hidden-ans{background:var(--paper);border:2px dashed var(--line);color:var(--ink);
+  align-items:center;padding:7px 7px 7px 14px}
+.found li .rev{width:auto;flex:none;padding:9px 12px;background:var(--blue);display:grid;place-items:center}
+.found li .rev svg{width:19px;height:19px;display:block;fill:none;stroke:#fff;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.found li .pts{margin-left:auto;margin-right:10px;font-variant-numeric:tabular-nums}
+.found li.done .rev{background:var(--slot)}
+.found li.done .rev svg{stroke:var(--ink-soft)}
+
+.peek{margin-top:14px;background:var(--paper);border:2px solid var(--line);font-family:var(--font-body);
+  font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding:10px}
+.peek.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.peeklist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.peeklist li{display:flex;justify-content:space-between;gap:10px;background:var(--paper);
+  border:1px solid var(--line);padding:9px 12px;font-size:15px;font-weight:700}
+.peeklist li span:last-child{color:var(--ink-soft);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -119,9 +135,11 @@ textarea{resize:vertical;min-height:76px}
 <!-- pick a question -->
 <section id="pick">
   <h2>Pick a question</h2>
-  <p class="lead">The board stays hidden from you. Tap start when the room is ready.</p>
+  <p class="lead">Answers stay hidden unless you ask for them. Tap start when the room is ready.</p>
   <div class="qbox">
     <p id="qtext">—</p>
+    <button type="button" class="peek" id="peek">Show the answers</button>
+    <ol class="peeklist" id="peeklist" hidden></ol>
   </div>
   <div class="btns">
     <button class="go" id="start">Start the round</button>
@@ -164,6 +182,7 @@ textarea{resize:vertical;min-height:76px}
   </div>
   <ul class="found" id="found"></ul>
   <div class="btns">
+    <button id="revealAll" hidden>Reveal all on the TV</button>
     <button class="go" id="next" hidden>Next question</button>
   </div>
 </section>
@@ -239,11 +258,34 @@ function randomQuestion(){
 function showPick(q){
   current = q;
   $('qtext').textContent = q.q;
+  peeking = false;
+  paintPeek();
   $('pick').hidden = false;
   $('live').hidden = true;
 }
 
 $('another').addEventListener('click', ()=> showPick(randomQuestion()));
+
+/* ---- peeking at the board before you start ---- */
+let peeking = false;
+
+function paintPeek(){
+  const btn = $('peek'), list = $('peeklist');
+  btn.classList.toggle('on', peeking);
+  btn.textContent = peeking ? 'Hide the answers' : 'Show the answers';
+  list.hidden = !peeking;
+  if(!peeking || !current) return;
+  list.innerHTML = '';
+  current.answers.forEach(a => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span></span><span></span>';
+    li.children[0].textContent = a.t;
+    li.children[1].textContent = a.p;
+    list.appendChild(li);
+  });
+}
+
+$('peek').addEventListener('click', ()=>{ peeking = !peeking; paintPeek(); });
 
 /* ---- play ---- */
 
@@ -251,6 +293,7 @@ $('start').addEventListener('click', ()=>{
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
   $('found').innerHTML = '';
   $('next').hidden = true;
+  $('revealAll').hidden = true;
   $('liveQ').textContent = current.q;
   $('mFound').textContent = 0;
   $('mStrikes').textContent = 0;
@@ -264,23 +307,61 @@ $('start').addEventListener('click', ()=>{
 
 function say(t, kind){ $('verdict').textContent = t; $('verdict').className = 'verdict ' + (kind||'note'); }
 
-function addFound(text, points, late){
+function addFound(text, points){
   const li = document.createElement('li');
-  if(late) li.className = 'late';
   li.innerHTML = '<span></span><span></span>';
   li.children[0].textContent = text;
   li.children[1].textContent = points;
   $('found').appendChild(li);
 }
 
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>' +
+  '<circle cx="12" cy="12" r="3"/></svg>';
+
+// one row per answer still face down, each with its own reveal button
+function listUnrevealed(){
+  current.answers.forEach((a, i) => {
+    if(revealed.includes(i)) return;
+    const li = document.createElement('li');
+    li.className = 'hidden-ans';
+    li.id = 'hid' + i;
+    li.innerHTML = '<span class="label"></span><span class="pts"></span>' +
+      '<button type="button" class="rev" aria-label="Reveal on the TV">' + EYE + '</button>';
+    li.querySelector('.label').textContent = a.t;
+    li.querySelector('.pts').textContent = a.p;
+    li.querySelector('.rev').addEventListener('click', ()=> revealOne(i));
+    $('found').appendChild(li);
+  });
+}
+
+function revealOne(i){
+  const li = document.getElementById('hid' + i);
+  if(!li || li.classList.contains('done')) return;
+  li.classList.add('done');
+  const a = current.answers[i];
+  room.send('show', { i, t: a.t, p: a.p });
+  if(current.answers.every((_, n) => revealed.includes(n) || document.getElementById('hid'+n).classList.contains('done')))
+    $('revealAll').hidden = true;
+}
+
+$('revealAll').addEventListener('click', ()=>{
+  const left = current.answers
+    .map((a, i) => ({ i, t: a.t, p: a.p }))
+    .filter(a => !revealed.includes(a.i) && !document.getElementById('hid'+a.i).classList.contains('done'));
+  if(!left.length) return;
+  left.forEach(a => document.getElementById('hid'+a.i).classList.add('done'));
+  room.send('showall', { answers: left });
+  $('revealAll').hidden = true;
+});
+
 function endRound(title, sub){
   roundOver = true;
-  const left = current.answers
-    .map((a,i)=>({ i, t:a.t, p:a.p }))
-    .filter(a => !revealed.includes(a.i));
-  left.forEach(a => addFound(a.t, a.p, true));
-  room.send('roundover', { answers: left, title, sub });
+  room.send('roundover', { title, sub });
   say(title, 'note');
+  listUnrevealed();
+  const anyLeft = current.answers.some((_, i) => !revealed.includes(i));
+  $('revealAll').hidden = !anyLeft;
   $('next').hidden = false;
   $('guess').blur();
 }
@@ -303,7 +384,7 @@ $('guessForm').addEventListener('submit', e=>{
     room.send('strike', { strikes });
     say('✕  "' + raw + '" is not up there.', 'bad');
     if(strikes >= STRIKE_LIMIT){
-      endRound('Three strikes — round over',
+      endRound(STRIKE_LIMIT + ' strikes — round over',
                'Found ' + revealed.length + ' of ' + current.answers.length + '.');
     }
     return;
@@ -316,7 +397,7 @@ $('guessForm').addEventListener('submit', e=>{
     room.send('strike', { strikes });
     say('✕  Nasabi na — that one is already up.', 'bad');
     if(strikes >= STRIKE_LIMIT){
-      endRound('Three strikes — round over',
+      endRound(STRIKE_LIMIT + ' strikes — round over',
                'Found ' + revealed.length + ' of ' + current.answers.length + '.');
     }
     return;

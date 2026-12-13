@@ -10,10 +10,14 @@ the round from their phone.
 2. The game master scans it, which opens `play.html#CODE` on their phone.
 3. The phone offers a random question, another one, or a custom one. The answer
    board is not shown to the master.
-4. Tapping start puts the question on the TV with blank numbered tiles.
-5. The master types what players shout. Right answers flip the tile open; wrong
-   ones stamp a strike. Three strikes ends the round and the rest of the board
-   is revealed.
+4. Before starting, the master can tap Show the answers to see the board, or
+   leave it hidden and play along with everyone else.
+5. Tapping start puts the question on the TV with blank numbered tiles.
+6. The master types what players shout. Right answers flip the tile open; wrong
+   ones stamp a strike. Four strikes ends the round.
+7. The board stays as it was. Each unopened answer gets an eye button on the
+   phone, so the master reveals them one at a time for effect, or taps Reveal
+   all to run them out in sequence. These flips carry no sound.
 
 ## Files
 
@@ -72,7 +76,9 @@ Messages, all phone to TV except the first:
 | `start` | question text and how many tiles to draw |
 | `reveal` | tile index, answer text, points, running score |
 | `strike` | strike count |
-| `roundover` | the tiles still unopened, plus a closing line |
+| `roundover` | the closing line; the board is left as it stands |
+| `show` | one tile the master opens afterwards, flipped silently |
+| `showall` | the remaining tiles, flipped one after another, silently |
 | `lobby` | back to the QR screen |
 
 ## Answer matching

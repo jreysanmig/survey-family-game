@@ -5,7 +5,7 @@
 const SUPABASE_URL = 'https://yzlvhbeqylcthrxyeakl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GSZvIQy0S7SVlBxuW49gxg_EHOwKyr8';
 
-const STRIKE_LIMIT = 3;
+const STRIKE_LIMIT = 4;
 
 const QUESTIONS = [
   {
