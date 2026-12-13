@@ -20,6 +20,17 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Anong gamit sa bahay ang laging nawawala?",
+    answers: [
+      {t:"Gunting", p:26, a:["gunting","scissors","pangupit"]},
+      {t:"Remote ng TV", p:23, a:["remote","remote control","tv remote","aircon remote"]},
+      {t:"Ballpen", p:18, a:["pen","bolpen","ballpen","panulat","pentel pen"]},
+      {t:"Susi", p:15, a:["susi","keys","key","susi ng bahay","susi ng kotse"]},
+      {t:"Charger", p:10, a:["charger","cable","usb","pansaksak","charger ng phone"]},
+      {t:"Kabilang tsinelas", p:8, a:["tsinelas","slipper","slippers","sandals","kabilang paa","isang tsinelas"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
