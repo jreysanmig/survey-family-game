@@ -137,6 +137,50 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Magbigay ng bagay na ginagawa ng tao kapag akala niya walang nakakakita",
+    answers: [
+      {t:"Kumakanta o sumasayaw", p:24, a:["kanta","kumakanta","sayaw","sumasayaw","videoke sa banyo","nagkakanta","dancing","nag aarte"]},
+      {t:"Nagsasalita mag-isa", p:20, a:["kausap sarili","nagsasalita mag isa","self talk","nakikipag usap sa sarili","nagmamadula","praktis magsalita"]},
+      {t:"Nakatingin sa salamin", p:17, a:["salamin","mirror","tinitingnan ang sarili","nagpopose","nag aayos ng buhok","posing"]},
+      {t:"Kumukutkot ng ilong", p:15, a:["ilong","kutkot","nose","nangungutkot","dinudukot ang ilong","booger"]},
+      {t:"Nag-aamoy ng damit", p:12, a:["amoy","inaamoy","damit","sinisinghot","amoy kilikili","inaamoy ang damit"]},
+      {t:"Kumakain ng nalaglag", p:12, a:["nalaglag","five second rule","pinulot","kinakain ang nahulog","nahulog na pagkain"]}
+    ]
+  },
+  {
+    q: "Magbigay ng bagay na nakakahiya kapag nabuking ka",
+    answers: [
+      {t:"Pag-stalk sa social media", p:26, a:["stalk","stalking","nag iistalk","facebook stalking","tinitingnan ang profile","naka like sa lumang post","nagkalike"]},
+      {t:"Pagsisinungaling tungkol sa oras", p:21, a:["sinungaling","nagsinungaling","palusot","excuse","nagkwento ng hindi totoo","alibi"]},
+      {t:"Pagkain ng nakatagong pagkain", p:18, a:["kinain","nakatago na pagkain","tinira ng iba","ninakaw na pagkain","kumain ng hindi sa kanya","chichirya"]},
+      {t:"Panonood ng kung ano-ano", p:16, a:["nanonood","panonood","kdrama","youtube","netflix","video","pinapanood"]},
+      {t:"Pag-iyak nang tago", p:11, a:["iyak","umiiyak","nag iiyak","luha","tahimik na umiiyak","naiyak"]},
+      {t:"Pag-check sa cellphone ng iba", p:8, a:["cellphone ng iba","tinitingnan ang phone","snooping","binasa ang messages","chismis sa phone","nagbasa ng text"]}
+    ]
+  },
+  {
+    q: "Magbigay ng bagay na mas masarap kapag mainit",
+    answers: [
+      {t:"Kape", p:24, a:["kape","coffee","3in1","barako","kapeng mainit"]},
+      {t:"Sabaw o sopas", p:21, a:["sabaw","sopas","soup","nilaga","bulalo","tinola","sinigang"]},
+      {t:"Kanin", p:17, a:["kanin","rice","bagong saing","mainit na kanin","sinaing"]},
+      {t:"Tinapay o pandesal", p:15, a:["pandesal","tinapay","bread","bagong luto na tinapay","hot pandesal"]},
+      {t:"Tsokolate o champorado", p:12, a:["tsokolate","chocolate","champorado","hot choco","sikwate","milo"]},
+      {t:"Tubig sa paliligo", p:11, a:["ligo","tubig","mainit na tubig","shower","hot bath","maligamgam"]}
+    ]
+  },
+  {
+    q: "Magbigay ng dahilan kung bakit natutulog ang asawa sa sofa",
+    answers: [
+      {t:"Nag-away sila", p:30, a:["away","nag away","galit","basag ang trip","hindi magkasundo","tampo","nagtampo"]},
+      {t:"Humihilik siya", p:23, a:["hilik","humihilik","snoring","maingay matulog","nakakagising ang hilik"]},
+      {t:"Umuwing lasing", p:19, a:["lasing","inom","umuwing lasing","inuman","amoy alak","nag inuman"]},
+      {t:"Nakatulugan ang TV", p:14, a:["tv","nakatulugan ang tv","nanonood","nakatulog sa panonood","netflix","cellphone"]},
+      {t:"May sakit o sipon", p:8, a:["sakit","sipon","ubo","may sakit","lagnat","nahahawa"]},
+      {t:"May baby sa kwarto", p:6, a:["baby","anak","may bata","nagpapasuso","kasama ang bata sa kama"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
