@@ -114,6 +114,29 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Magbigay ng bagay na hinihipan bago gamitin",
+    answers: [
+      {t:"Mainit na pagkain o inumin", p:25, a:["mainit","sabaw","kape","mainit na pagkain","sopas","lugaw","tsaa","mainit na inumin","hinihipan ang sabaw"]},
+      {t:"Lobo", p:19, a:["lobo","balloon","baloon","globo"]},
+      {t:"Pito", p:16, a:["pito","whistle","pipito"]},
+      {t:"Cartridge ng Family Computer", p:13, a:["cartridge","family computer","famicom","nintendo","game cartridge","casette ng game","fc"]},
+      {t:"Plauta o trumpeta", p:11, a:["plauta","flute","trumpeta","trumpet","instrumento","harmonica","saxophone"]},
+      {t:"Maalikabok na gamit", p:9, a:["alikabok","maalikabok","libro","dust","hinihipan ang alikabok","lumang gamit"]},
+      {t:"Kamay kapag malamig", p:7, a:["kamay","palad","malamig na kamay","hinihipan ang kamay","pampainit ng kamay"]}
+    ]
+  },
+  {
+    q: "Anong palusot kapag nahuli kang may kasamang iba?",
+    answers: [
+      {t:"Kaibigan ko lang siya", p:28, a:["kaibigan","friend","barkada","kaibigan lang","matalik na kaibigan","tropa"]},
+      {t:"Katrabaho o kliyente", p:22, a:["katrabaho","kaopisina","officemate","client","kliyente","meeting","boss","work"]},
+      {t:"Kamag-anak ko siya", p:18, a:["pinsan","kamag anak","kapatid","cousin","tita","relative","kapamilya"]},
+      {t:"Nagkataon lang na nagkita kami", p:14, a:["nagkataon","nagkita lang","coincidence","nabangga ko lang","chance meeting","hindi sinasadya"]},
+      {t:"Tinutulungan ko lang siya", p:10, a:["tulong","tinutulungan","may problema siya","nagpapayo","hinatid ko lang","inihatid"]},
+      {t:"Hindi ako yun", p:8, a:["hindi ako","mali ka","kamukha ko lang","hindi ako yan","namamalikmata ka","iba yun"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
