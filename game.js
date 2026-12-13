@@ -31,6 +31,28 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Anong gawaing bahay ang ayaw gawin ng mga lalaki?",
+    answers: [
+      {t:"Maglaba", p:27, a:["laba","maglaba","labahan","damit","washing","paglalaba"]},
+      {t:"Maghugas ng pinggan", p:24, a:["hugas","pinggan","maghugas","dishwashing","platito","kaldero"]},
+      {t:"Magluto", p:17, a:["luto","magluto","cooking","kusina","pagluluto"]},
+      {t:"Mamalantsa", p:14, a:["plantsa","mamalantsa","ironing","magplantsa","pamamalantsa"]},
+      {t:"Maglinis ng CR", p:11, a:["cr","banyo","toilet","maglinis ng banyo","inidoro","kubeta"]},
+      {t:"Magwalis at magbunot", p:7, a:["walis","magwalis","bunot","mop","magmop","sahig","maglinis ng sahig"]}
+    ]
+  },
+  {
+    q: "Paano mo malalaman na galit ang asawa mo?",
+    answers: [
+      {t:"Tahimik, hindi kumikibo", p:28, a:["tahimik","hindi kumikibo","silent treatment","walang imik","hindi nagsasalita","dedma"]},
+      {t:"Maiksi ang sagot", p:21, a:["maiksi","isang salita","oo lang","wala lang","matipid sumagot","short answers"]},
+      {t:"Masama ang tingin", p:18, a:["tingin","irap","masama ang tingin","nanlilisik","titig","sulyap"]},
+      {t:"Malakas magsara ng pinto", p:14, a:["pinto","sinasara ng malakas","bagsak","maingay","kalampag","malakas ang kilos"]},
+      {t:"Hindi nagluto o walang handa", p:11, a:["walang luto","hindi nagluto","walang pagkain","walang handa","walang baon"]},
+      {t:"Tumatalikod sa pagtulog", p:8, a:["talikod","tumatalikod","hindi niyayakap","sa gilid natutulog","malayo sa kama"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi"]},
