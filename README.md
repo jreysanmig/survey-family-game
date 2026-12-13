@@ -35,9 +35,12 @@ to license. `audio.js` holds a looping D-minor vamp at 104bpm for the bed, three
 rising bells for a right answer, a two-tone buzzer for a wrong one, and a chime
 at the end of a round. The bed ducks while an effect plays.
 
-Browsers refuse to play audio until someone interacts with the page, so the TV
-lobby carries a sound button that has to be tapped once. After that the bed
-loops and effects fire on their own.
+Browsers refuse to play audio until someone interacts with the page, and a
+message from the phone does not count. So the TV unlocks on its first press of
+any kind — OK on the remote, a click, a tap — and the lobby says so. From then
+on the game master's phone owns the switch: the top bar carries a speaker
+button that mutes and unmutes the TV, greyed out until the TV reports it is
+unlocked.
 
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
 instead of the chiptune. The right-answer chime and the bed stay synthesised —
@@ -63,7 +66,9 @@ Messages, all phone to TV except the first:
 
 | Message | Carries |
 | --- | --- |
-| `hello` / `tv-here` | pairing handshake |
+| `hello` / `tv-here` | pairing handshake, and whether the TV's audio is unlocked |
+| `audio` | TV telling the phone it has just been unlocked |
+| `sound` | phone muting or unmuting the TV |
 | `start` | question text and how many tiles to draw |
 | `reveal` | tile index, answer text, points, running score |
 | `strike` | strike count |

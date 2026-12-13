@@ -32,7 +32,15 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
   letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
 .dot{width:9px;height:9px;background:var(--ink-soft);flex:none}
 .dot.live{background:var(--green)}
-.room{margin-left:auto;background:var(--slot);padding:4px 9px;letter-spacing:.16em;color:var(--ink)}
+.snd{margin-left:auto;width:auto;flex:none;padding:6px 10px;background:var(--slot);display:grid;place-items:center}
+.snd svg{width:20px;height:20px;display:block;fill:var(--ink);stroke:var(--ink)}
+.snd .slash{display:none;stroke:var(--ink)}
+.snd.off svg{fill:var(--ink-soft);stroke:var(--ink-soft)}
+.snd.off .wave{display:none}
+.snd.off .slash{display:block}
+.snd[disabled]{opacity:.4}
+.room{background:var(--slot);padding:4px 9px;letter-spacing:.16em;color:var(--ink)}
+.sndnote{margin:9px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
 
 h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2;margin:18px 0 0}
 .lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px;font-weight:600}
@@ -96,15 +104,23 @@ textarea{resize:vertical;min-height:76px}
 
 <div class="bar">
   <span class="dot" id="dot"></span><span id="status">Connecting…</span>
+  <button type="button" id="snd" class="snd" aria-pressed="true" aria-label="Sound on the TV">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <line class="slash" x1="3" y1="21" x2="21" y2="3" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </button>
   <span class="room" id="room">····</span>
 </div>
+<p class="sndnote" id="sndnote" hidden>Press OK on the TV remote once to turn sound on.</p>
 
 <!-- pick a question -->
 <section id="pick">
   <h2>Pick a question</h2>
   <p class="lead">The board stays hidden from you. Tap start when the room is ready.</p>
   <div class="qbox">
-    <small>We surveyed 100 Filipinos</small>
     <p id="qtext">—</p>
   </div>
   <div class="btns">
@@ -164,9 +180,43 @@ const wrongs = new Set();
 
 function setStatus(t, live){ $('status').textContent = t; $('dot').classList.toggle('live', !!live); }
 
-const room = joinRoom(code, msg => {
-  if(msg.type === 'tv-here') setStatus('TV connected', true);
+/* ---- sound, controlled from here ---- */
+/* The TV cannot start audio on its own — browsers need a press on that page —
+   so the switch stays greyed out until the TV says it has been unlocked. */
+let soundOn = true, tvAudio = false;
+
+function paintSound(){
+  const btn = $('snd');
+  btn.classList.toggle('off', !soundOn);
+  btn.setAttribute('aria-pressed', String(soundOn));
+  btn.disabled = !tvAudio;
+  $('sndnote').hidden = tvAudio;
+}
+
+$('snd').addEventListener('click', ()=>{
+  if(!tvAudio) return;
+  soundOn = !soundOn;
+  paintSound();
+  room.send('sound', { on: soundOn });
 });
+
+const room = joinRoom(code, msg => {
+  if(msg.type === 'tv-here'){
+    setStatus('TV connected', true);
+    tvAudio = !!msg.audio;
+    paintSound();
+    if(tvAudio) room.send('sound', { on: soundOn });   // match the TV to this switch
+    return;
+  }
+  if(msg.type === 'audio'){                            // TV just got unlocked
+    tvAudio = !!msg.ready;
+    paintSound();
+    room.send('sound', { on: soundOn });
+    return;
+  }
+});
+
+paintSound();
 
 room.subscribe(status => {
   if(status === 'SUBSCRIBED'){

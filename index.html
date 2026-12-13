@@ -16,6 +16,7 @@
   --red:#ff3b47;
   --blue:#1f6fe0;
   --gold:#ffc400;
+  --green:#15b864;
   --violet:#7c3aed;
   --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,sans-serif;
@@ -83,10 +84,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .meter strong{display:block;font-family:var(--font-display);font-weight:400;line-height:1.05;
   font-size:clamp(18px,2vw,32px);color:#241a00;font-variant-numeric:tabular-nums}
 
-.sound{margin-top:1em;font-family:var(--font-display);font-size:clamp(13px,1.1vw,19px);
-  border:0;padding:clamp(10px,1.1vh,15px) clamp(16px,1.5vw,26px);background:var(--violet);color:#fff;cursor:pointer}
-.sound.off{background:var(--slot);color:var(--ink-soft)}
-.sound:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{margin-top:1em;font-size:clamp(11px,1vw,16px);color:var(--ink-soft);font-weight:600}
+.hint.done{color:var(--green)}
 
 .banner{flex:none;text-align:center;font-size:clamp(14px,1.3vw,24px);font-weight:800;min-height:1.6em;color:var(--ink-soft)}
 
@@ -117,13 +116,12 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
       <p style="font-size:clamp(12px,1.1vw,18px);margin-top:.9em">
         <span class="dot" id="dot"></span><span id="status">Connecting…</span>
       </p>
-      <button id="sound" class="sound">♪ Turn on sound</button>
+      <p class="hint" id="hint">Press OK on the remote once to turn on sound.</p>
     </div>
   </div>
 
   <div id="stage" hidden style="display:flex;flex-direction:column;gap:inherit;flex:1;min-height:0">
     <div class="ask">
-      <p>We surveyed 100 Filipinos</p>
       <h1 id="question">—</h1>
     </div>
     <ol class="board" id="board"></ol>
@@ -144,19 +142,23 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 <script>
 const $ = id => document.getElementById(id);
 
-// audio needs a real interaction before a browser will let it play
-$('sound').addEventListener('click', () => {
-  const btn = $('sound');
-  if(!Sound.started){
-    Sound.start();
-    btn.textContent = '♪ Sound on';
-    btn.classList.remove('off');
-    return;
-  }
-  const on = Sound.toggle();
-  btn.textContent = on ? '♪ Sound on' : '♪ Sound off';
-  btn.classList.toggle('off', !on);
-});
+/* Browsers refuse to play audio until someone interacts with this page, and no
+   message from the phone counts. So any press on the TV — remote, click, touch —
+   unlocks it once, and from then on the phone is in charge. */
+let audioReady = false;
+
+function unlockAudio(){
+  if(audioReady) return;
+  if(!Sound.start()) return;
+  audioReady = true;
+  const hint = $('hint');
+  hint.textContent = 'Sound is on. Control it from your phone.';
+  hint.classList.add('done');
+  room.send('audio', { ready: true });
+}
+
+['pointerdown','keydown','touchstart'].forEach(ev =>
+  window.addEventListener(ev, unlockAudio, { passive: true }));
 
 const code = newRoomCode();
 $('code').textContent = code;
@@ -219,7 +221,13 @@ function strikeTo(n){
 const room = joinRoom(code, msg => {
   if(msg.type === 'hello'){
     setStatus('Game master connected', true);
-    room.send('tv-here', {});
+    room.send('tv-here', { audio: audioReady });
+    return;
+  }
+  // the phone owns the sound switch; this page just obeys it
+  if(msg.type === 'sound'){
+    if(!audioReady) return;                  // nothing to obey until unlocked
+    if(Sound.enabled !== msg.on) Sound.toggle();
     return;
   }
   if(msg.type === 'start'){
