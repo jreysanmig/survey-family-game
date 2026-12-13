@@ -315,9 +315,16 @@ $('next').addEventListener('click', ()=>{
       $('guess').value = text.trim();
     };
     rec.onerror = e => {
-      say(e.error === 'not-allowed'
-        ? 'Mic blocked — allow it in your browser settings.'
-        : 'Could not hear that. Type it instead.', 'note');
+      const why = {
+        'no-speech': 'Heard nothing — tap and speak straight away.',
+        'not-allowed': 'Mic blocked. Safari: aA icon → Website Settings → Microphone → Allow.',
+        'service-not-allowed': 'Dictation is off. iPhone: Settings → General → Keyboard → Enable Dictation.',
+        'network': 'Speech service unreachable — needs a connection.',
+        'audio-capture': 'No microphone found.',
+        'aborted': ''
+      }[e.error];
+      if(why === '') return;                       // stopped on purpose
+      say(why || ('Mic error: ' + e.error), 'note');
     };
     rec.onend = ()=>{
       listening = false;
