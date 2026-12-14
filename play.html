@@ -84,6 +84,14 @@ textarea{resize:vertical;min-height:76px}
 .guess button{width:auto;flex:none;padding:0 22px;background:var(--blue);color:#fff}
 
 .verdict{margin-top:14px;font-size:17px;font-weight:800;min-height:1.5em;text-align:center}
+.fixit{margin-top:10px}
+.fixit>button{background:var(--slot);color:var(--ink);font-size:15px}
+.fixup{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fixup li button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:var(--paper);border:2px solid var(--line);color:var(--ink);
+  font-size:16px;font-weight:800;padding:12px 14px}
+.fixup li button .pts{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.fixnote{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
 .verdict.good{color:var(--green)}
 .verdict.bad{color:var(--red)}
 .verdict.note{color:var(--ink-soft);font-weight:600}
@@ -204,6 +212,11 @@ textarea{resize:vertical;min-height:76px}
     </select>
   </div>
   <div class="verdict note" id="verdict">Say it, then type it.</div>
+  <div class="fixit" id="fixit" hidden>
+    <button type="button" id="fixBtn">That one was right</button>
+    <ul class="fixup" id="fixup" hidden></ul>
+    <p class="fixnote" id="fixnote" hidden>Pick the tile it belongs to. The wording gets saved, so it counts next time.</p>
+  </div>
   <div class="tally score">
     <div><span>Found</span><strong id="mFound">0</strong></div>
     <div><span>Strikes</span><strong id="mStrikes">0</strong></div>
@@ -224,6 +237,7 @@ const code = (location.hash || '').replace('#','').toUpperCase();
 $('room').textContent = code || '????';
 
 let current = null, revealed = [], strikes = 0, score = 0, roundOver = false;
+let lastWrong = null, endedByStrike = false;
 const wrongs = new Set();
 
 function setStatus(t, live){ $('status').textContent = t; $('dot').classList.toggle('live', !!live); }
@@ -400,6 +414,7 @@ $('peek').addEventListener('click', ()=>{ peeking = !peeking; paintPeek(); });
 
 $('start').addEventListener('click', ()=>{
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
+  endedByStrike = false; clearFix();
   $('found').innerHTML = '';
   $('next').hidden = true;
   $('revealAll').hidden = true;
@@ -476,6 +491,114 @@ function endRound(title, sub){
   $('guess').blur();
 }
 
+/* ---- host override ---- */
+/* The matcher only compares words, so an answer phrased a way nobody wrote down
+   gets rejected even when the room knows it is right. The host can overrule it:
+   the tile opens, the strike comes back off, and the wording is remembered so
+   the board is a little better the next time anyone plays it. */
+const ALIAS_KEY = 'sfg-aliases-v1';
+
+function loadAliases(){
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(ALIAS_KEY) || '{}'); }
+  catch (err) { return; }                      // private window, blocked storage
+  QUESTIONS.forEach(q => {
+    const forQ = saved[q.q];
+    if(!forQ) return;
+    q.answers.forEach(a => {
+      const extra = forQ[a.t];
+      if(!Array.isArray(extra)) return;
+      a.a = (a.a || []).concat(extra.filter(x => !(a.a || []).includes(x)));
+    });
+  });
+}
+
+function saveAlias(question, tile, phrase){
+  try {
+    const saved = JSON.parse(localStorage.getItem(ALIAS_KEY) || '{}');
+    const forQ = saved[question] || (saved[question] = {});
+    const list = forQ[tile] || (forQ[tile] = []);
+    if(!list.includes(phrase)) list.push(phrase);
+    localStorage.setItem(ALIAS_KEY, JSON.stringify(saved));
+  } catch (err) { /* the override still worked, it just will not outlive the tab */ }
+}
+
+loadAliases();
+
+function offerFix(phrase){
+  lastWrong = phrase;
+  $('fixBtn').textContent = 'Was "' + phrase + '" right?';
+  $('fixit').hidden = false;
+  $('fixup').hidden = true;
+  $('fixnote').hidden = true;
+}
+
+function clearFix(){
+  lastWrong = null;
+  $('fixit').hidden = true;
+  $('fixup').hidden = true;
+  $('fixnote').hidden = true;
+  $('fixup').innerHTML = '';
+}
+
+// the list only appears once the host asks for it, so it does not spoil the board
+$('fixBtn').addEventListener('click', ()=>{
+  const list = $('fixup');
+  list.innerHTML = '';
+  current.answers.forEach((a, i) => {
+    if(revealed.includes(i)) return;
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<span></span><span class="pts"></span>';
+    b.children[0].textContent = a.t;
+    b.children[1].textContent = a.p;
+    b.addEventListener('click', ()=> acceptFix(i));
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  list.hidden = false;
+  $('fixnote').hidden = false;
+});
+
+function acceptFix(i){
+  const phrase = lastWrong;
+  if(phrase === null || !current) return;
+
+  if(strikes > 0){
+    strikes--;
+    $('mStrikes').textContent = strikes;
+    room.send('strike', { strikes });
+  }
+  wrongs.delete(norm(phrase));
+
+  // if that strike had just ended the round, put the round back
+  if(roundOver && endedByStrike){
+    roundOver = false;
+    endedByStrike = false;
+    [...$('found').querySelectorAll('.hidden-ans')].forEach(el => el.remove());
+    $('revealAll').hidden = true;
+    $('next').hidden = true;
+    room.send('resume', {});
+  }
+
+  const ans = current.answers[i];
+  revealed.push(i);
+  score += ans.p;
+  $('mFound').textContent = revealed.length;
+  $('mScore').textContent = score;
+  addFound(ans.t, ans.p);
+  room.send('reveal', { i, t: ans.t, p: ans.p, score });
+
+  saveAlias(current.q, ans.t, phrase);
+  ans.a = (ans.a || []).concat(phrase);        // counts for the rest of tonight too
+  say('\u2714  ' + ans.t + ' \u2014 ' + ans.p + '  (saved "' + phrase + '")', 'good');
+  clearFix();
+
+  if(revealed.length === current.answers.length)
+    endRound('Board cleared', (STRIKE_LIMIT - strikes) + ' strike(s) to spare.');
+}
+
 $('guessForm').addEventListener('submit', e=>{
   e.preventDefault();
   if(roundOver || !current) return;
@@ -494,14 +617,17 @@ $('guessForm').addEventListener('submit', e=>{
     room.send('strike', { strikes });
     say('✕  "' + raw + '" is not up there.', 'bad');
     if(strikes >= STRIKE_LIMIT){
+      endedByStrike = true;
       endRound(STRIKE_LIMIT + ' strikes — round over',
                'Found ' + revealed.length + ' of ' + current.answers.length + '.');
     }
+    offerFix(raw);
     return;
   }
 
   // a repeat of something already on the board is a strike, same as the show
   if(revealed.includes(idx)){
+    clearFix();
     strikes++;
     $('mStrikes').textContent = strikes;
     room.send('strike', { strikes });
@@ -513,6 +639,7 @@ $('guessForm').addEventListener('submit', e=>{
     return;
   }
 
+  clearFix();
   const ans = current.answers[idx];
   revealed.push(idx);
   score += ans.p;

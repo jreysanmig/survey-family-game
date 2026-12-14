@@ -363,6 +363,11 @@ const room = joinRoom(code, msg => {
     Sound.roundEnd();
     return;
   }
+  // the game master took a strike back and the round is live again
+  if(msg.type === 'resume'){
+    $('banner').textContent = '';
+    return;
+  }
   if(msg.type === 'lobby'){
     $('stage').hidden = true;
     $('lobby').hidden = false;

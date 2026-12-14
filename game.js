@@ -467,12 +467,12 @@ const QUESTIONS = [
   {
     q: "Magbigay ng sikat na Pinoy sa mundo", c: "culture",
     answers: [
-      {t:"Manny Pacquiao", p:34, a:["pacquiao","pacman","manny","boksingero","boxer","boxing","the boxer"]},
-      {t:"Lea Salonga", p:20, a:["lea","salonga","miss saigon","singer","broadway","theatre singer"]},
-      {t:"Bruno Mars", p:15, a:["bruno","mars","musician","pop star"]},
-      {t:"Olivia Rodrigo", p:13, a:["olivia","rodrigo","olivia rodrigo","olivia r","sour","guts","drivers license"]},
+      {t:"Manny Pacquiao", p:34, a:["pacquiao","pacman","manny","boksingero"]},
+      {t:"Lea Salonga", p:20, a:["lea","salonga","miss saigon","broadway"]},
+      {t:"Bruno Mars", p:15, a:["bruno","mars"]},
+      {t:"Olivia Rodrigo", p:13, a:["olivia","rodrigo","olivia rodrigo","olivia r"]},
       {t:"apl.de.ap", p:10, a:["apl","black eyed peas","apl de ap","allan pineda","rapper","band member"]},
-      {t:"Alex Eala", p:7, a:["alex","eala","alex eala","alexandra eala","alexandra","tennis","tennis player"]}
+      {t:"Alex Eala", p:7, a:["alex","eala","alex eala","alexandra eala","alexandra"]}
     ]
   },
   {
