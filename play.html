@@ -39,7 +39,26 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .snd.off .wave{display:none}
 .snd.off .slash{display:block}
 .snd[disabled]{opacity:.4}
-.room{background:var(--slot);padding:4px 9px;letter-spacing:.16em;color:var(--ink)}
+.room{background:var(--slot);padding:5px 10px;letter-spacing:.16em;color:var(--ink);
+  width:auto;flex:none;font-family:var(--font-body);font-size:12px;font-weight:700;border:0}
+.room:active{background:var(--line)}
+.join{margin-top:16px;background:var(--slot);padding:18px}
+.join h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:18px}
+.join p{margin:7px 0 0;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.join .row{display:flex;gap:9px;margin-top:14px}
+.join input{flex:1;min-width:0;font-family:var(--font-display);font-size:26px;
+  letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.join .row button{width:auto;flex:none;padding:0 22px;background:var(--blue);color:#fff}
+.join .scan{margin-top:9px;background:var(--paper);border:2px solid var(--line);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;gap:9px}
+.join .scan svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.join .err{color:var(--red);font-weight:700}
+.cam{margin-top:12px;position:relative;background:#000;aspect-ratio:1;display:grid;place-items:center}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:16%;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.cam .stop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:auto;
+  padding:9px 18px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
 .sndnote{margin:9px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
 
 h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2;margin:18px 0 0}
@@ -153,9 +172,32 @@ textarea{resize:vertical;min-height:76px}
       <line class="slash" x1="3" y1="21" x2="21" y2="3" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
   </button>
-  <span class="room" id="room">····</span>
+  <button type="button" class="room" id="room" aria-label="Change the room code">····</button>
 </div>
 <p class="sndnote" id="sndnote" hidden>Press OK on the TV remote once to turn sound on.</p>
+
+<!-- joining a different TV -->
+<section class="join" id="join" hidden>
+  <h3>Connect to a TV</h3>
+  <p id="joinHint">Type the code shown on the TV, or scan its QR.</p>
+  <div class="row">
+    <input id="joinCode" inputmode="latin" autocapitalize="characters" autocomplete="off"
+           spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
+    <button type="button" id="joinGo">Join</button>
+  </div>
+  <button type="button" class="scan" id="scanBtn" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>
+      <rect x="8" y="8" width="8" height="8" rx="1"/>
+    </svg>
+    Scan the QR on the TV
+  </button>
+  <div class="cam" id="cam" hidden>
+    <video id="camView" playsinline muted></video>
+    <div class="frame"></div>
+    <button type="button" class="stop" id="camStop">Stop</button>
+  </div>
+</section>
 
 <!-- pick a question -->
 <section id="pick">
@@ -234,7 +276,131 @@ textarea{resize:vertical;min-height:76px}
 <script>
 const $ = id => document.getElementById(id);
 const code = (location.hash || '').replace('#','').toUpperCase();
-$('room').textContent = code || '????';
+$('room').textContent = code || 'NO TV';
+
+/* ---- joining a TV ---- */
+/* The code normally arrives in the link from the QR. This panel covers the rest:
+   a phone that opened the page cold, a code that needs re-typing, or swapping to
+   a different TV. Switching reloads the page so no state from the old room is
+   left behind. */
+
+function showJoin(reason){
+  $('join').hidden = false;
+  if(reason) { $('joinHint').textContent = reason; $('joinHint').className = 'err'; }
+  $('joinCode').value = '';
+  $('joinCode').focus();
+}
+
+function hideJoin(){
+  stopCamera();
+  $('join').hidden = true;
+  $('joinHint').className = '';
+  $('joinHint').textContent = 'Type the code shown on the TV, or scan its QR.';
+}
+
+$('room').addEventListener('click', ()=>{
+  if($('join').hidden) showJoin();
+  else hideJoin();
+});
+
+// accept a bare code or the whole join link the QR carries
+function codeFrom(text){
+  const t = String(text || '').trim().toUpperCase();
+  const hash = t.includes('#') ? t.slice(t.lastIndexOf('#') + 1) : t;
+  const clean = hash.replace(/[^A-Z0-9]/g, '');
+  return clean.length === 4 && [...clean].every(c => ALPHABET.includes(c)) ? clean : null;
+}
+
+function connectTo(text){
+  const next = codeFrom(text);
+  if(!next){
+    $('joinHint').textContent = 'That is not a 4-character code. Check the TV.';
+    $('joinHint').className = 'err';
+    return false;
+  }
+  if(next === code){ hideJoin(); return true; }
+  stopCamera();
+  location.hash = next;
+  location.reload();
+  return true;
+}
+
+$('joinGo').addEventListener('click', ()=> connectTo($('joinCode').value));
+$('joinCode').addEventListener('keydown', e => { if(e.key === 'Enter') connectTo($('joinCode').value); });
+$('joinCode').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+});
+
+/* ---- reading the QR with the camera ---- */
+/* jsQR is kept in the repo rather than loaded from a CDN, and only fetched when
+   the button is tapped, so it costs nothing on a normal join. */
+let camStream = null, camRaf = null, qrLib = null;
+
+function stopCamera(){
+  cancelAnimationFrame(camRaf); camRaf = null;
+  if(camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  $('cam').hidden = true;
+}
+$('camStop').addEventListener('click', stopCamera);
+
+function loadQrLib(){
+  if(qrLib) return Promise.resolve(qrLib);
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'vendor/jsqr.min.js';
+    sc.onload = ()=>{ qrLib = window.jsQR; qrLib ? resolve(qrLib) : reject(); };
+    sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+}
+
+if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('scanBtn').hidden = false;
+
+$('scanBtn').addEventListener('click', async ()=>{
+  try { await loadQrLib(); }
+  catch (err) {
+    $('joinHint').textContent = 'Could not load the scanner. Type the code instead.';
+    $('joinHint').className = 'err';
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (err) {
+    $('joinHint').textContent = err && err.name === 'NotAllowedError'
+      ? 'Camera access was declined. Type the code instead.'
+      : 'No camera available. Type the code instead.';
+    $('joinHint').className = 'err';
+    return;
+  }
+  const video = $('camView');
+  video.srcObject = camStream;
+  await video.play().catch(()=>{});
+  $('cam').hidden = false;
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const tick = ()=>{
+    if(!camStream) return;
+    if(video.readyState === video.HAVE_ENOUGH_DATA){
+      // a quarter-size frame is plenty for a QR and keeps an old phone smooth
+      const w = canvas.width = Math.min(480, video.videoWidth);
+      const h = canvas.height = Math.round(video.videoHeight * (w / video.videoWidth));
+      ctx.drawImage(video, 0, 0, w, h);
+      const found = qrLib(ctx.getImageData(0, 0, w, h).data, w, h,
+        { inversionAttempts: 'dontInvert' });
+      if(found && found.data && connectTo(found.data)) return;
+    }
+    camRaf = requestAnimationFrame(tick);
+  };
+  camRaf = requestAnimationFrame(tick);
+});
+
+// a phone that arrived without a code has nothing to control yet
+if(!code){
+  $('pick').hidden = true;
+  showJoin('No TV yet. Scan the QR on the screen, or type its code.');
+}
 
 let current = null, revealed = [], strikes = 0, score = 0, roundOver = false;
 let lastWrong = null, endedByStrike = false;
@@ -785,7 +951,8 @@ $('next').addEventListener('click', ()=>{
   });
 })();
 
-showPick(randomQuestion());
+// a phone with no TV yet gets the join panel instead of a question
+if(code) showPick(randomQuestion());
 </script>
 </body>
 </html>
