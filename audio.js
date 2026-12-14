@@ -64,6 +64,54 @@ const Sound = (() => {
     return ctx;
   }
 
+
+  /* A room full of people, built once into a single buffer rather than as
+     hundreds of live nodes, so an old TV browser can play it without choking.
+     Claps are short noise transients scattered at random; the cheer underneath
+     is a noise bed that swells and falls with them. */
+  let crowdBuf = null;
+  function crowd(){
+    if(crowdBuf || !ctx) return crowdBuf;
+    const sr = ctx.sampleRate, secs = 5.6, len = Math.floor(sr * secs);
+    const buf = ctx.createBuffer(2, len, sr);
+    const env = i => {
+      const t = i / sr;
+      if(t < 0.5) return Math.pow(t / 0.5, 1.5);          // the room catches on
+      if(t < 3.6) return 1;                               // full roar
+      return Math.max(0, 1 - (t - 3.6) / 2);              // and dies away
+    };
+
+    for(let ch = 0; ch < 2; ch++){
+      const d = buf.getChannelData(ch);
+
+      // the cheer: noise that wanders, so it reads as voices and not as hiss
+      let lp = 0, hp = 0, prev = 0;
+      for(let i = 0; i < len; i++){
+        const n = Math.random() * 2 - 1;
+        lp += (n - lp) * 0.22;                            // soften the top
+        hp = 0.92 * (hp + lp - prev); prev = lp;          // lose the rumble
+        const wobble = 1 + 0.18 * Math.sin(i / sr * 7.3 + ch);
+        d[i] = hp * 0.42 * env(i) * wobble;
+      }
+
+      // the claps, denser and louder once the room is up
+      const claps = 1700;
+      for(let c = 0; c < claps; c++){
+        const at = Math.floor(Math.random() * (len - 900));
+        const strength = env(at) * (0.25 + Math.random() * 0.75);
+        if(strength < 0.05) continue;
+        const dur = 40 + Math.floor(Math.random() * 120);  // ~1-3ms crack
+        const amp = strength * (0.16 + Math.random() * 0.6);
+        for(let i = 0; i < dur; i++){
+          const k = 1 - i / dur;
+          d[at + i] += (Math.random() * 2 - 1) * amp * k * k;
+        }
+      }
+    }
+    crowdBuf = buf;
+    return buf;
+  }
+
   function blip(freq, at, dur, type, gain, dest){
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -189,53 +237,97 @@ const Sound = (() => {
       });
     },
 
-    /* Every tile up, found by the room: a proper fanfare rather than the
-       round-end chime. Two bars — a rising run, then a held major chord with
-       a sparkle over the top. */
+    /* Every tile up. A cymbal crash, a brass fanfare over a held chord, and
+       a room full of people clapping and cheering on top of it. */
     fanfare(){
       if(!ctx || !on) return;
-      if(playClip('fanfare', 3.4)) return;
-      duck(3.2);
+      if(playClip('fanfare', 5.6)) return;
+      duck(5.6);
       const t = ctx.currentTime;
 
-      // the run up
-      const run = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-      run.forEach((f, i) => {
-        const at = t + i * 0.085;
-        blip(f, at, 0.3, 'triangle', 0.42);
-        blip(f * 2, at, 0.22, 'sine', 0.12);
-      });
+      /* Everything goes through one compressor so the crowd can sit loud under
+         the brass without the pair of them clipping on a TV speaker. */
+      const bus = ctx.createGain();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 24;
+      comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
+      const out = ctx.createGain();
+      out.gain.value = 0.72;                 // headroom: the render peaks near 1 without it
+      bus.connect(comp); comp.connect(out); out.connect(master);
 
-      // the chord it lands on, held
-      const land = t + run.length * 0.085;
-      [523.25, 659.25, 783.99, 1046.50].forEach(f => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(f, land);
-        g.gain.setValueAtTime(0, land);
-        g.gain.linearRampToValueAtTime(0.2, land + 0.03);
-        g.gain.setValueAtTime(0.2, land + 0.75);
-        g.gain.exponentialRampToValueAtTime(0.0001, land + 1.7);
-        o.connect(g); g.connect(master);
-        o.start(land); o.stop(land + 1.8);
-      });
+      // the crash that starts it
+      const crashLen = Math.floor(ctx.sampleRate * 1.8);
+      const crash = ctx.createBuffer(1, crashLen, ctx.sampleRate);
+      const cd = crash.getChannelData(0);
+      for(let i = 0; i < crashLen; i++)
+        cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / crashLen, 2.2);
+      const cs = ctx.createBufferSource(), chp = ctx.createBiquadFilter(), cg = ctx.createGain();
+      cs.buffer = crash;
+      chp.type = 'highpass'; chp.frequency.value = 2600;
+      cg.gain.setValueAtTime(0.34, t);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      cs.connect(chp); chp.connect(cg); cg.connect(bus);
+      cs.start(t);
 
-      // a little glitter falling over the chord
-      for(let i = 0; i < 14; i++){
-        const at = land + 0.1 + i * 0.055;
-        const f = 1568 + Math.random() * 1400;
-        blip(f, at, 0.16, 'sine', 0.085);
+      // the drum under it
+      const k = ctx.createOscillator(), kg = ctx.createGain();
+      k.type = 'sine';
+      k.frequency.setValueAtTime(140, t);
+      k.frequency.exponentialRampToValueAtTime(48, t + 0.5);
+      kg.gain.setValueAtTime(0.42, t);
+      kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      k.connect(kg); kg.connect(bus);
+      k.start(t); k.stop(t + 1);
+
+      // brass: two detuned saws through a lowpass, so it has bite without screeching
+      const brass = (freq, at, dur, gain) => {
+        const g = ctx.createGain(), f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(900, at);
+        f.frequency.linearRampToValueAtTime(3400, at + 0.09);
+        f.frequency.linearRampToValueAtTime(1800, at + dur);
+        f.Q.value = 1.1;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(gain, at + 0.035);
+        g.gain.setValueAtTime(gain, at + dur * 0.72);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        [-7, 7].forEach(cents => {
+          const o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(freq, at);
+          o.detune.setValueAtTime(cents, at);
+          o.connect(f);
+          o.start(at); o.stop(at + dur + 0.05);
+        });
+        f.connect(g); g.connect(bus);
+      };
+
+      // the run up, then the chord it lands on
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) =>
+        brass(f, t + i * 0.13, 0.2, 0.17));
+      const land = t + 0.52;
+      [261.63, 392.00, 523.25, 659.25, 783.99, 1046.50].forEach(f =>
+        brass(f, land, 2.4, 0.13));
+      // a bell on top so it sparkles over the crowd
+      [1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) =>
+        blip(f, land + 0.3 + i * 0.1, 1.4, 'sine', 0.16, bus));
+
+      // and the room
+      const room = crowd();
+      if(room){
+        // a wide band rather than a narrow one, so it keeps its body
+        const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(),
+              lp = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = room;
+        hp.type = 'highpass'; hp.frequency.value = 320;
+        lp.type = 'lowpass';  lp.frequency.value = 6000;
+        g.gain.setValueAtTime(0.0001, t + 0.12);
+        g.gain.exponentialRampToValueAtTime(2.1, t + 0.7);
+        g.gain.setValueAtTime(2.1, t + 4.1);
+        g.gain.linearRampToValueAtTime(0, t + 5.5);
+        src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(bus);
+        src.start(t + 0.12);
       }
-
-      // and a low thump underneath so it has some weight on a TV speaker
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(130.81, land);
-      o.frequency.exponentialRampToValueAtTime(65.41, land + 0.5);
-      g.gain.setValueAtTime(0.3, land);
-      g.gain.exponentialRampToValueAtTime(0.0001, land + 0.9);
-      o.connect(g); g.connect(master);
-      o.start(land); o.stop(land + 1);
     },
 
     // soft chime when a round ends without the board being cleared
