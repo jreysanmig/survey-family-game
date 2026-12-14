@@ -5,105 +5,144 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Survey Family Game</title>
 <style>
-/* Layout: full-height landscape board. Lobby shows the QR; in play it is
-   question banner, two columns of tiles, strikes and score on the floor. */
+/* Flat comic board. Every object shares one ink outline, one corner radius and
+   one solid offset shadow — that repetition is what keeps it from looking like
+   clip art. Colours mean fixed things: cream is a closed tile, blue an opened
+   one, yellow anything to do with points, coral a strike. */
 :root{
   color-scheme: light;
-  --paper:#ffffff;
-  --ink:#141b2e;
-  --ink-soft:#6b7490;
-  --slot:#f1f3f9;
-  --red:#ff3b47;
-  --blue:#1f6fe0;
-  --gold:#ffc400;
-  --green:#15b864;
-  --violet:#7c3aed;
+  --ink:#1A1033;
+  --ground:#2E1C63;
+  --ground-lift:#422A8C;
+  --cream:#FFF6E6;
+  --sun:#FFC93C;
+  --sky:#38A8FF;
+  --coral:#FF5C6E;
+  --mint:#2FD6A4;
+  --rose:#FF57B4;
+  --green:#19C37D;
   --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,sans-serif;
+  --line:6px;
+  --drop:10px;
+  --tile-h:138px;          /* set per board in JS; tiles never stretch */
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 [hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);overflow:hidden}
+body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
+  background:radial-gradient(74% 58% at 50% 34%, var(--ground-lift) 0%, var(--ground) 56%, #1D1142 100%)}
 
-.shell{height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.3vh,16px);
+.dots{position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.14) 2.4px, transparent 2.6px);
+  background-size:19px 19px;
+  -webkit-mask-image:radial-gradient(70% 55% at 50% 42%, transparent 55%, #000 100%);
+  mask-image:radial-gradient(70% 55% at 50% 42%, transparent 55%, #000 100%)}
+
+.shell{position:relative;height:100%;display:flex;flex-direction:column;gap:clamp(12px,2vh,22px);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:clamp(10px,1.8vh,22px);max-width:1680px;margin:0 auto;width:100%;overflow:hidden}
+  padding-block:clamp(14px,3vh,34px);max-width:1860px;margin:0 auto;width:100%;overflow:hidden}
+
+/* the one object style everything borrows */
+.card{border:var(--line) solid var(--ink);border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink)}
 
 /* lobby */
-.lobby{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,80px);flex-wrap:wrap}
-.lobby .qr{background:#fff;padding:clamp(10px,1.4vw,20px);border:4px solid var(--ink);flex:none}
-.lobby .qr img,.lobby .qr canvas{display:block;width:clamp(150px,22vw,300px);height:auto}
-.lobby .words{max-width:34ch}
-.lobby h1{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(26px,4vw,64px);line-height:1.05}
-.lobby p{margin:.6em 0 0;font-size:clamp(14px,1.4vw,24px);color:var(--ink-soft);font-weight:600}
-.code{margin-top:.7em;display:inline-block;background:var(--gold);padding:.25em .5em;
-  font-family:var(--font-display);font-size:clamp(28px,4.4vw,68px);letter-spacing:.14em;line-height:1}
-.dot{display:inline-block;width:.6em;height:.6em;background:var(--ink-soft);margin-right:.5em;vertical-align:middle}
-.dot.live{background:#15b864}
+.lobby{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,72px);flex-wrap:wrap}
+.lobby .qr{background:#fff;padding:clamp(10px,1.4vw,18px);border:var(--line) solid var(--ink);
+  border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink);flex:none}
+.lobby .qr img,.lobby .qr canvas{display:block;width:clamp(150px,21vw,290px);height:auto;border-radius:6px}
+.lobby .words{max-width:34ch;color:var(--cream)}
+.lobby h1{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(26px,4vw,62px);line-height:1.05}
+.lobby p{margin:.6em 0 0;font-size:clamp(14px,1.4vw,22px);font-weight:600;color:rgba(255,246,230,.72)}
+.code{margin-top:.7em;display:inline-block;background:var(--sun);color:var(--ink);padding:.18em .42em;
+  border:var(--line) solid var(--ink);border-radius:18px;box-shadow:var(--drop) var(--drop) 0 var(--ink);
+  font-family:var(--font-display);font-size:clamp(28px,4.2vw,64px);letter-spacing:.12em;line-height:1.1}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:rgba(255,246,230,.45);
+  margin-right:.5em;vertical-align:middle}
+.dot.live{background:var(--green)}
+.hint{margin-top:1em;font-size:clamp(11px,1vw,16px);font-weight:600}
+.hint.done{color:var(--mint)}
 
 /* question */
-.ask{flex:none;background:var(--slot);padding:clamp(12px,2.1vh,26px) clamp(16px,2.6vw,42px);text-align:center}
-.ask p{margin:0;font-size:clamp(8px,.72vw,12px);letter-spacing:.2em;text-transform:uppercase;color:var(--violet);font-weight:800}
-.ask h1{margin:.35em 0 0;font-family:var(--font-display);font-weight:400;font-size:clamp(18px,2.6vw,40px);
-  line-height:1.15;text-wrap:balance;color:var(--ink)}
+.ask{flex:none;position:relative;background:var(--cream);
+  padding:clamp(14px,2.2vh,24px) clamp(20px,3vw,56px);text-align:center}
+.ask h1{margin:0;font-family:var(--font-display);font-weight:400;
+  font-size:clamp(20px,2.7vw,46px);line-height:1.14;text-wrap:balance;color:var(--ink)}
+.tag{position:absolute;left:clamp(16px,2.2vw,38px);top:-19px;background:var(--sun);
+  border:var(--line) solid var(--ink);border-radius:999px;padding:4px 20px;
+  font-family:var(--font-display);font-size:clamp(12px,1vw,17px);color:var(--ink);transform:rotate(-3deg)}
 
 /* board */
-.board{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:clamp(6px,1vh,12px)}
-@media (min-width:760px){.board.split{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,3),1fr)}}
-.slot{perspective:1200px;min-width:0}
-.card{position:relative;height:100%;width:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
-.slot.open .card{transform:rotateX(180deg)}
+.board{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;
+  grid-template-columns:1fr;grid-auto-rows:var(--tile-h);align-content:center;gap:clamp(10px,1.7vh,18px)}
+@media (min-width:760px){
+  .board.split{grid-template-columns:1fr 1fr;grid-auto-flow:column;
+    grid-template-rows:repeat(var(--rows,3), var(--tile-h))}
+}
+.slot{perspective:1400px;min-width:0}
+.flip{position:relative;height:100%;width:100%;transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.slot.open .flip{transform:rotateX(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;
-  gap:clamp(10px,1.2vw,20px);padding:clamp(7px,1.1vh,16px) clamp(13px,1.4vw,24px)}
-.front{background:var(--slot)}
-.back{background:var(--blue);transform:rotateX(180deg)}
-.num{flex:none;font-family:var(--font-display);font-size:clamp(13px,1.15vw,22px);width:1.3em}
-.front .num{color:var(--ink-soft)}
-.back .num{color:rgba(255,255,255,.7)}
-.txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,2.1vw,40px);font-weight:800;line-height:1.1}
-.front .txt{letter-spacing:.25em;color:#aeb5c9}
-.back .txt{color:#fff}
-.pt{flex:none;font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(17px,2.1vw,40px);color:#fff}
-.slot.late .back{background:#e7eaf3}
-.slot.late .back .txt,.slot.late .back .pt{color:#8c94ab}
-.slot.late .back .num{color:#8c94ab}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+  gap:clamp(12px,1.3vw,22px);padding:0 clamp(16px,1.8vw,30px);
+  border:var(--line) solid var(--ink);border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink)}
+.front{background:var(--cream);justify-content:center}
+.front .num{font-family:var(--font-display);font-size:clamp(26px,3.2vw,58px);color:var(--ink);opacity:.34}
+.back{background:var(--sky);transform:rotateX(180deg)}
+.back .txt{flex:1;min-width:0;font-size:clamp(18px,2.4vw,44px);font-weight:800;line-height:1.05;color:#fff;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-shadow:0 4px 0 rgba(26,16,51,.45)}
+.back .pt{flex:none;font-family:var(--font-display);font-size:clamp(16px,2vw,38px);color:var(--ink);
+  background:var(--sun);border:5px solid var(--ink);border-radius:14px;
+  min-width:clamp(56px,6vw,98px);text-align:center;padding:8px 0;font-variant-numeric:tabular-nums}
+/* a tile the game master opened after the round: no celebration */
+.slot.late .back{background:#9FB0D6}
+.slot.late .back .pt{background:#E4D9BE}
+@media (prefers-reduced-motion:reduce){.flip{transition:none}}
 
-/* floor */
-.floor{flex:none;display:flex;align-items:stretch;gap:clamp(9px,1.3vw,20px)}
-.strikes{display:flex;align-items:stretch;gap:7px;flex:none}
-.strikes i{width:clamp(34px,3vw,56px);height:clamp(34px,3vw,56px);display:grid;place-items:center;font-style:normal;
-  font-family:var(--font-display);font-size:clamp(16px,1.5vw,28px);background:var(--slot);color:#c3cad9}
-.strikes i.hit{background:var(--red);color:#fff;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
-@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(2deg);opacity:1}100%{transform:none}}
-.spacer{flex:1}
-.meter{background:var(--gold);padding:0 clamp(14px,1.4vw,26px);text-align:center;min-width:clamp(80px,7vw,130px);
-  display:flex;flex-direction:column;justify-content:center;gap:.15em;flex:none}
-.meter span{display:block;font-size:clamp(8px,.66vw,11px);letter-spacing:.16em;text-transform:uppercase;color:#6b5000;font-weight:700}
-.meter strong{display:block;font-family:var(--font-display);font-weight:400;line-height:1.05;
-  font-size:clamp(18px,2vw,32px);color:#241a00;font-variant-numeric:tabular-nums}
+/* floor: team, round pot, team */
+.floor{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:clamp(14px,1.6vw,26px)}
+.team{display:flex;flex-direction:column;gap:clamp(7px,1vh,12px)}
+.team.a{justify-self:start;align-items:flex-start}
+.team.b{justify-self:end;align-items:flex-end}
+.team .who{background:var(--mint);border:5px solid var(--ink);border-radius:999px;
+  box-shadow:6px 6px 0 var(--ink);padding:clamp(5px,.8vh,9px) clamp(14px,1.6vw,26px);
+  font-family:var(--font-display);font-size:clamp(13px,1.4vw,24px);color:var(--ink);
+  white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.team.b .who{background:var(--rose)}
+.team .box{background:var(--cream);display:grid;place-items:center;
+  padding:clamp(5px,.8vh,9px) clamp(16px,1.9vw,30px);min-width:clamp(86px,8vw,150px);
+  border:var(--line) solid var(--ink);border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink)}
+.team .num{font-family:var(--font-display);font-size:clamp(22px,2.6vw,46px);line-height:1;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.meter{justify-self:center;display:flex;align-items:center;background:var(--sun);
+  padding:clamp(6px,.9vh,10px) clamp(22px,2.6vw,42px);
+  border:var(--line) solid var(--ink);border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink)}
+.meter strong{font-family:var(--font-display);font-weight:400;font-size:clamp(22px,2.6vw,46px);
+  line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 
-.hint{margin-top:1em;font-size:clamp(11px,1vw,16px);color:var(--ink-soft);font-weight:600}
-.hint.done{color:var(--green)}
+.banner{flex:none;text-align:center;min-height:1.6em;font-weight:800;
+  font-size:clamp(13px,1.3vw,22px);color:rgba(255,246,230,.8)}
 
-.banner{flex:none;text-align:center;font-size:clamp(14px,1.3vw,24px);font-weight:800;min-height:1.6em;color:var(--ink-soft)}
-
-/* full-screen strike flash */
-.flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
-.flash b{font-family:var(--font-display);font-size:min(46vh,40vw);color:var(--red);opacity:0}
-.flash.go b{animation:bigx 5s ease-out}
-@keyframes bigx{
-  0%{opacity:0;transform:scale(2.6) rotate(-12deg)}
-  5%{opacity:1;transform:scale(1) rotate(-4deg)}
-  55%{opacity:1;transform:scale(1) rotate(-4deg)}    /* holds solid, then fades out */
-  100%{opacity:0;transform:scale(1.08) rotate(-4deg)}}
-@media (prefers-reduced-motion:reduce){.flash.go b{animation:none}}
+/* strikes: the strike tile blown up, one per strike so far */
+.flash{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
+  gap:clamp(18px,3vw,48px);pointer-events:none;background:rgba(22,13,46,.62)}
+.flash.go{display:flex;animation:flashOut 5s ease-out forwards}
+.flash i{width:clamp(110px,17vw,244px);height:clamp(110px,17vw,244px);display:grid;place-items:center;
+  font-style:normal;font-family:var(--font-display);font-size:clamp(76px,12vw,170px);color:#fff;
+  background:var(--coral);border:9px solid var(--ink);border-radius:38px;box-shadow:16px 16px 0 var(--ink);
+  animation:stamp .45s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes stamp{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:none}}
+@keyframes flashOut{0%,74%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .flash.go{animation:none}
+  .flash i{animation:none}
+}
 </style>
 </head>
 <body>
 
-<div class="flash" id="flash" aria-hidden="true"><b>✕</b></div>
+<div class="dots" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
 
 <div class="shell">
 
@@ -121,14 +160,21 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
   </div>
 
   <div id="stage" hidden style="display:flex;flex-direction:column;gap:inherit;flex:1;min-height:0">
-    <div class="ask">
+    <div class="ask card">
+      <span class="tag" id="tag">ROUND 1</span>
       <h1 id="question">—</h1>
     </div>
     <ol class="board" id="board"></ol>
     <div class="floor">
-      <div class="strikes" id="strikes"><i>✕</i><i>✕</i><i>✕</i><i>✕</i></div>
-      <div class="spacer"></div>
-      <div class="meter"><span>Score</span><strong id="score">0</strong></div>
+      <div class="team a" id="teamA" hidden>
+        <span class="who" id="nameA">TEAM 1</span>
+        <div class="box"><span class="num" id="scoreA">0</span></div>
+      </div>
+      <div class="meter"><strong id="score">0</strong></div>
+      <div class="team b" id="teamB" hidden>
+        <span class="who" id="nameB">TEAM 2</span>
+        <div class="box"><span class="num" id="scoreB">0</span></div>
+      </div>
     </div>
     <div class="banner" id="banner"></div>
   </div>
@@ -187,8 +233,33 @@ function setStatus(text, live){
   $('dot').classList.toggle('live', !!live);
 }
 
+/* Tiles keep one height rather than stretching to fill, so a six-answer board
+   and a ten-answer board look like the same game. The height is capped so a
+   short board doesn't get giant tiles, and squeezed when a long board would
+   otherwise run off the bottom. */
+function sizeTiles(rows){
+  const board = $('board');
+  const gap = parseFloat(getComputedStyle(board).rowGap) || 0;
+  const room = board.clientHeight - gap * (rows - 1);
+  const h = Math.max(54, Math.min(138, Math.floor(room / rows)));
+  board.style.setProperty('--tile-h', h + 'px');
+}
+
+// each answer takes the biggest size that still fits its tile on one line
+function fitText(el){
+  const max = parseFloat(getComputedStyle(el).fontSize);
+  let size = max;
+  while(el.scrollWidth > el.clientWidth && size > max * 0.5){
+    size -= 1;
+    el.style.fontSize = size + 'px';
+  }
+}
+
+let roundNo = 0;
+
 function buildBoard(n){
   const board = $('board');
+  const rows = n > 4 ? Math.ceil(n / 2) : n;
   board.className = 'board' + (n > 4 ? ' split' : '');
   board.style.setProperty('--rows', Math.ceil(n / 2));
   board.innerHTML = '';
@@ -197,34 +268,38 @@ function buildBoard(n){
     li.className = 'slot';
     li.id = 'slot' + i;
     li.innerHTML =
-      '<div class="card">' +
-        '<div class="face front"><span class="num">'+(i+1)+'</span><span class="txt">••••••</span></div>' +
-        '<div class="face back"><span class="num">'+(i+1)+'</span><span class="txt"></span><span class="pt"></span></div>' +
+      '<div class="flip">' +
+        '<div class="face front"><span class="num">'+(i+1)+'</span></div>' +
+        '<div class="face back"><span class="txt"></span><span class="pt"></span></div>' +
       '</div>';
     board.appendChild(li);
   }
+  requestAnimationFrame(()=>sizeTiles(rows));
 }
 
 function reveal(i, text, points, late){
   const slot = document.getElementById('slot' + i);
   if(!slot) return;
-  slot.querySelector('.back .txt').textContent = text;
+  const txt = slot.querySelector('.back .txt');
+  txt.style.fontSize = '';
+  txt.textContent = text;
   slot.querySelector('.back .pt').textContent = points;
   if(late) slot.classList.add('late');
-  requestAnimationFrame(()=>slot.classList.add('open'));
+  requestAnimationFrame(()=>{
+    fitText(txt);
+    slot.classList.add('open');
+  });
 }
 
+/* One big tile per strike so far. Nothing shows between flashes, same as the
+   real show — the host is the one who says the count out loud. */
 function strikeTo(n){
-  [...$('strikes').children].forEach((el,i)=>{
-    if(i < n && !el.classList.contains('hit')) el.classList.add('hit');
-    if(i >= n) el.classList.remove('hit');
-  });
-  if(n > 0){
-    const f = $('flash');
-    f.classList.remove('go');
-    void f.offsetWidth;
-    f.classList.add('go');
-  }
+  const f = $('flash');
+  f.classList.remove('go');
+  void f.offsetWidth;
+  if(n <= 0){ f.innerHTML = ''; return; }
+  f.innerHTML = '<i>✕</i>'.repeat(n);
+  f.classList.add('go');
 }
 
 const room = joinRoom(code, msg => {
@@ -239,10 +314,23 @@ const room = joinRoom(code, msg => {
     applySound();
     return;
   }
+  // teams are optional: without them the pot sits alone in the middle
+  if(msg.type === 'teams'){
+    const show = (box, name, score, nameEl, scoreEl) => {
+      if(!name){ $(box).hidden = true; return; }
+      $(box).hidden = false;
+      $(nameEl).textContent = name;
+      $(scoreEl).textContent = score || 0;
+    };
+    show('teamA', msg.a && msg.a.name, msg.a && msg.a.score, 'nameA', 'scoreA');
+    show('teamB', msg.b && msg.b.name, msg.b && msg.b.score, 'nameB', 'scoreB');
+    return;
+  }
   if(msg.type === 'start'){
     $('lobby').hidden = true;
     $('stage').hidden = false;
     $('question').textContent = msg.q;
+    $('tag').textContent = 'ROUND ' + (++roundNo);
     $('score').textContent = 0;
     $('banner').textContent = '';
     strikeTo(0);
@@ -285,6 +373,11 @@ const room = joinRoom(code, msg => {
 room.subscribe(status => {
   if(status === 'SUBSCRIBED') setStatus('Waiting for the game master…', false);
   else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setStatus('Connection lost — reload the page', false);
+});
+
+addEventListener('resize', () => {
+  const n = $('board').children.length;
+  if(n) sizeTiles(n > 4 ? Math.ceil(n / 2) : n);
 });
 </script>
 </body>
