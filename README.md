@@ -8,8 +8,8 @@ the round from their phone.
 1. Open the site on a TV browser. It shows a QR code and a four-character room
    code.
 2. The game master scans it, which opens `play.html#CODE` on their phone.
-3. The phone offers a random question, another one, or a custom one. The answer
-   board is not shown to the master.
+3. The phone offers a random question, or Browse all questions to pick by
+   category, search the bank, and skip ones already played this session.
 4. Before starting, the master can tap Show the answers to see the board, or
    leave it hidden and play along with everyone else.
 5. Tapping start puts the question on the TV with blank numbered tiles.
@@ -99,7 +99,9 @@ rather than whichever one sits higher on the board. `node -e` over `game.js`
 and `bestMatch` is enough to check a new board for tiles that steal each
 other's guesses.
 
-Each answer carries `t` (board text), `p` (points) and `a` (aliases). When a
+Each question carries `q` (the text), `c` (its category, from `CATEGORIES`),
+`adult: true` on the cheeky ones, and `answers`. Each answer carries `t` (board
+text), `p` (points) and `a` (aliases). When a
 fair answer gets rejected, the fix is almost always another alias.
 
 **Every tile carries English aliases**, whatever language the board is written
@@ -116,10 +118,20 @@ mean and comes off the other, so a guess is never routed somewhere surprising.
 Static files, no build step. Vercel detects no framework; leave the build and
 output settings empty.
 
+## Categories
+
+Questions are grouped into Araw-araw, Pagkain, Pamilya, Pinoy, Labas, Trabaho,
+Pera and Biruan. The browser on the phone filters by category, searches the
+text, and marks what has already been played so a session does not repeat
+itself. Random picks prefer unplayed questions too.
+
+Nine questions carry `adult: true` — fine at a party, wrong in a classroom.
+Hide the cheeky ones in the browser filters them out.
+
 ## Still to build
 
 - Players joining on their own phones and taking turns, instead of one master
   typing for everyone
 - Questions generated on the fly rather than picked from the bank
-- Content ratings per question, so a classroom session can filter out the
-  cheeky ones
+- A simultaneous mode where everyone answers at once against a timer, instead
+  of one master typing for the room

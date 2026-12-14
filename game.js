@@ -7,9 +7,21 @@ const SUPABASE_KEY = 'sb_publishable_GSZvIQy0S7SVlBxuW49gxg_EHOwKyr8';
 
 const STRIKE_LIMIT = 4;
 
+const CATEGORIES = [
+  { id: 'all',     label: 'Lahat' },
+  { id: 'araw',    label: 'Araw-araw' },
+  { id: 'pagkain', label: 'Pagkain' },
+  { id: 'pamilya', label: 'Pamilya' },
+  { id: 'pinoy',   label: 'Pinoy' },
+  { id: 'labas',   label: 'Labas' },
+  { id: 'trabaho', label: 'Trabaho' },
+  { id: 'pera',    label: 'Pera' },
+  { id: 'biro',    label: 'Biruan' }
+];
+
 const QUESTIONS = [
   {
-    q: "Ano ang laman ng bag mo?",
+    q: "Ano ang laman ng bag mo?", c: "araw",
     answers: [
       {t:"Cellphone", p:32, a:["phone","telepono","mobile","smartphone","iphone","android"]},
       {t:"Wallet o pera", p:24, a:["pera","wallet","cash","pitaka","money","barya","coins"]},
@@ -20,7 +32,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong gamit sa bahay ang laging nawawala?",
+    q: "Anong gamit sa bahay ang laging nawawala?", c: "araw",
     answers: [
       {t:"Gunting", p:26, a:["gunting","scissors","pangupit"]},
       {t:"Remote ng TV", p:23, a:["remote","remote control","tv remote","aircon remote"]},
@@ -31,7 +43,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong gawaing bahay ang ayaw gawin ng mga lalaki?",
+    q: "Anong gawaing bahay ang ayaw gawin ng mga lalaki?", c: "pamilya",
     answers: [
       {t:"Maglaba", p:27, a:["laba","maglaba","labahan","damit","washing","paglalaba","laundry","washing clothes","wash clothes","do the laundry"]},
       {t:"Maghugas ng pinggan", p:24, a:["hugas","pinggan","maghugas","dishwashing","platito","kaldero","dishes","wash the dishes","washing up","do the dishes"]},
@@ -42,7 +54,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Paano mo malalaman na galit ang asawa mo?",
+    q: "Paano mo malalaman na galit ang asawa mo?", c: "pamilya",
     answers: [
       {t:"Tahimik, hindi kumikibo", p:28, a:["tahimik","hindi kumikibo","silent treatment","walang imik","hindi nagsasalita","dedma","quiet","silence","not talking","ignoring me","gives me the silent treatment"]},
       {t:"Maiksi ang sagot", p:21, a:["maiksi","isang salita","oo lang","wala lang","matipid sumagot","short answers","one word answers","short replies","curt","short answer"]},
@@ -53,7 +65,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong ginagawa mo kapag mainit ang panahon?",
+    q: "Anong ginagawa mo kapag mainit ang panahon?", c: "labas",
     answers: [
       {t:"Nagbubukas ng electric fan", p:22, a:["electric fan","fan","bentilador","stand fan","bukas ng fan","hanging"]},
       {t:"Naliligo", p:18, a:["ligo","maligo","naliligo","shower","banyo","malamig na ligo","paulit ulit maligo","bath","take a shower","bathe","cold shower"]},
@@ -66,7 +78,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang gagawin mo sa perang napanalunan mo sa lotto?",
+    q: "Ano ang gagawin mo sa perang napanalunan mo sa lotto?", c: "pera",
     answers: [
       {t:"Mag-iipon o mag-iinvest", p:22, a:["ipon","save","bangko","invest","time deposit","stocks","savings","pondo"]},
       {t:"Bibili ng bahay at lupa", p:19, a:["bahay","lupa","house","house and lot","sariling bahay","condo","bahay sa probinsya","buy a house","property","land","real estate"]},
@@ -78,7 +90,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang hindi nawawala sa grocery list mo?",
+    q: "Ano ang hindi nawawala sa grocery list mo?", c: "pera",
     answers: [
       {t:"Bigas", p:24, a:["bigas","rice","kanin","sako ng bigas"]},
       {t:"Itlog", p:18, a:["itlog","egg","eggs","tray ng itlog"]},
@@ -90,7 +102,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo sa work from home na hindi mo gagawin sa opisina?",
+    q: "Ano ang ginagawa mo sa work from home na hindi mo gagawin sa opisina?", c: "trabaho",
     answers: [
       {t:"Nakapambahay o naka-pajama", p:24, a:["pambahay","pajama","sando","shorts","damit pantulog","walang pantalon","boxers","hindi nagbibihis","pyjamas","no pants","not dressed","house clothes","comfy clothes","underwear"]},
       {t:"Natutulog sa gitna ng araw", p:20, a:["tulog","matulog","idlip","nap","power nap","balik higa","natutulog sa trabaho","sleep","sleeping","sleep during the day","afternoon nap","doze off"]},
@@ -102,7 +114,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong bagay ang isinusubo pero hindi nilulunok?",
+    q: "Anong bagay ang isinusubo pero hindi nilulunok?", c: "biro", adult: true,
     answers: [
       {t:"Bubble gum", p:24, a:["gum","chewing gum","bubblegum","bubble gum","chiclets","nginunguya"]},
       {t:"Sipilyo", p:19, a:["sipilyo","toothbrush","brush","ngipin","tothbrush"]},
@@ -114,7 +126,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng bagay na hinihipan bago gamitin",
+    q: "Magbigay ng bagay na hinihipan bago gamitin", c: "biro", adult: true,
     answers: [
       {t:"Mainit na pagkain o inumin", p:25, a:["mainit","sabaw","kape","mainit na pagkain","sopas","lugaw","tsaa","mainit na inumin","hinihipan ang sabaw","hot food","hot drink","soup","hot coffee","tea","hot soup"]},
       {t:"Lobo", p:19, a:["lobo","balloon","baloon","globo"]},
@@ -126,7 +138,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong palusot kapag nahuli kang may kasamang iba?",
+    q: "Anong palusot kapag nahuli kang may kasamang iba?", c: "biro", adult: true,
     answers: [
       {t:"Kaibigan ko lang siya", p:28, a:["kaibigan","friend","barkada","kaibigan lang","matalik na kaibigan","tropa"]},
       {t:"Katrabaho o kliyente", p:22, a:["katrabaho","kaopisina","officemate","client","kliyente","meeting","boss","work","colleague","workmate","co worker","from work","a client"]},
@@ -137,7 +149,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng bagay na ginagawa ng tao kapag akala niya walang nakakakita",
+    q: "Magbigay ng bagay na ginagawa ng tao kapag akala niya walang nakakakita", c: "biro", adult: true,
     answers: [
       {t:"Kumakanta o sumasayaw", p:24, a:["kanta","kumakanta","sayaw","sumasayaw","videoke sa banyo","nagkakanta","dancing","nag aarte","sing","singing","dance","dancing in the mirror"]},
       {t:"Nagsasalita mag-isa", p:20, a:["kausap sarili","nagsasalita mag isa","self talk","nakikipag usap sa sarili","nagmamadula","praktis magsalita","talk to myself","talking to myself","practise a speech"]},
@@ -148,7 +160,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng bagay na nakakahiya kapag nabuking ka",
+    q: "Magbigay ng bagay na nakakahiya kapag nabuking ka", c: "biro", adult: true,
     answers: [
       {t:"Pag-stalk sa social media", p:26, a:["stalk","stalking","nag iistalk","facebook stalking","tinitingnan ang profile","naka like sa lumang post","nagkalike","stalking someone","checking their profile","liking an old post"]},
       {t:"Pagsisinungaling tungkol sa oras", p:21, a:["sinungaling","nagsinungaling","palusot","excuse","nagkwento ng hindi totoo","alibi","lying","telling a lie","lie","made up an excuse"]},
@@ -159,7 +171,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng bagay na mas masarap kapag mainit",
+    q: "Magbigay ng bagay na mas masarap kapag mainit", c: "pagkain",
     answers: [
       {t:"Kape", p:24, a:["kape","coffee","3in1","barako","kapeng mainit"]},
       {t:"Sabaw o sopas", p:21, a:["sabaw","sopas","soup","nilaga","bulalo","tinola","sinigang","broth","hot soup"]},
@@ -170,7 +182,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng dahilan kung bakit natutulog ang asawa sa sofa",
+    q: "Magbigay ng dahilan kung bakit natutulog ang asawa sa sofa", c: "pamilya",
     answers: [
       {t:"Nag-away sila", p:30, a:["away","nag away","galit","basag ang trip","hindi magkasundo","tampo","nagtampo","fight","argument","they fought","argued","had a row"]},
       {t:"Humihilik siya", p:23, a:["hilik","humihilik","snoring","maingay matulog","nakakagising ang hilik","snores","he snores","loud snoring"]},
@@ -181,7 +193,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng bagay na humahaba",
+    q: "Magbigay ng bagay na humahaba", c: "biro", adult: true,
     answers: [
       {t:"Buhok", p:26, a:["buhok","hair","bangs","balbas","bigote","buhok sa ulo"]},
       {t:"Kuko", p:21, a:["kuko","nails","fingernails","kuko sa paa","daliri"]},
@@ -193,7 +205,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong pagkain ang makalat kainin?",
+    q: "Anong pagkain ang makalat kainin?", c: "pagkain",
     answers: [
       {t:"Crab o alimango", p:22, a:["crab","alimango","alimasag","talangka","curacha","pating ng crab"]},
       {t:"Mangga o prutas na madulas", p:19, a:["mangga","mango","prutas","chico","lansones","rambutan","durian","katas ng prutas","mangoes","fruit","juicy fruit","messy fruit"]},
@@ -205,7 +217,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Bukod sa pagligo, ano pa ang ginagawa mo sa banyo?",
+    q: "Bukod sa pagligo, ano pa ang ginagawa mo sa banyo?", c: "araw",
     answers: [
       {t:"Naka-cellphone", p:26, a:["cellphone","phone","scroll","facebook","tiktok","youtube","naglalaro","nagbabasa sa phone"]},
       {t:"Kumakanta", p:21, a:["kanta","kumakanta","videoke sa banyo","singing","nagkakanta","concert sa banyo","sing","karaoke","singing in the shower"]},
@@ -216,7 +228,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng lugar na bawal mag-ingay",
+    q: "Magbigay ng lugar na bawal mag-ingay", c: "labas",
     answers: [
       {t:"Simbahan", p:26, a:["simbahan","church","misa","kapilya","chapel","mosque"]},
       {t:"Library", p:22, a:["library","aklatan","silid aklatan"]},
@@ -227,7 +239,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ayaw mong makita ng boss mo sa computer mo?",
+    q: "Ano ang ayaw mong makita ng boss mo sa computer mo?", c: "trabaho",
     answers: [
       {t:"Social media", p:27, a:["facebook","social media","tiktok","instagram","twitter","fb","nag sscroll"]},
       {t:"Online shopping", p:22, a:["shopping","shopee","lazada","online shopping","cart","namimili","tiktok shop"]},
@@ -238,7 +250,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ingay na gumigising sa'yo sa umaga",
+    q: "Ingay na gumigising sa'yo sa umaga", c: "araw",
     answers: [
       {t:"Alarm ng cellphone", p:28, a:["alarm","alarm clock","cellphone","orasan","tunog ng alarm","snooze"]},
       {t:"Tandang o manok", p:21, a:["manok","tandang","rooster","tilaok","kumukokak","chicken","cock","crowing","rooster crowing"]},
@@ -249,7 +261,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang makikita mo sa beach?",
+    q: "Ano ang makikita mo sa beach?", c: "labas",
     answers: [
       {t:"Buhangin", p:24, a:["buhangin","sand","white sand","puting buhangin","beach sand"]},
       {t:"Dagat at alon", p:21, a:["dagat","alon","tubig","sea","ocean","waves","tubig alat","water","wave","sea water"]},
@@ -261,7 +273,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo tuwing bagong taon?",
+    q: "Ano ang ginagawa mo tuwing bagong taon?", c: "pinoy",
     answers: [
       {t:"Nagpapaputok at nag-iingay", p:26, a:["paputok","firecracker","nag iingay","torotot","fireworks","nagpapaingay","kaldero","nagpapaputok","noise","making noise","horns","banging pots","crackers"]},
       {t:"Media Noche", p:22, a:["media noche","handa","salo salo","kainan","hapag","pagkain","hatinggabi na kainan","midnight meal","feast","dinner","food","midnight dinner"]},
@@ -272,7 +284,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Anong ginagawa mo habang nanonood ng TV?",
+    q: "Anong ginagawa mo habang nanonood ng TV?", c: "araw",
     answers: [
       {t:"Kumakain o nagmemeryenda", p:28, a:["kumakain","kain","meryenda","chichirya","snacks","chips","popcorn","inom","eating","eat","snacking"]},
       {t:"Naka-cellphone", p:24, a:["cellphone","phone","scroll","dalawang screen","facebook","tiktok","double screen","second screen","on my phone","scrolling","double screening"]},
@@ -283,7 +295,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Bagay na madalas malimutan kapag nag-eempake",
+    q: "Bagay na madalas malimutan kapag nag-eempake", c: "labas",
     answers: [
       {t:"Charger", p:26, a:["charger","cable","powerbank","pansaksak","charger ng phone","adapter"]},
       {t:"Toothbrush at toothpaste", p:21, a:["toothbrush","sipilyo","toothpaste","colgate","panlinis ng ngipin"]},
@@ -294,7 +306,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo para mawala ang antok?",
+    q: "Ano ang ginagawa mo para mawala ang antok?", c: "araw",
     answers: [
       {t:"Umiinom ng kape", p:28, a:["kape","coffee","3in1","barako","energy drink","kopiko","cold brew","caffeine","drink coffee"]},
       {t:"Naghihilamos", p:21, a:["hilamos","maghilamos","wash face","malamig na tubig","mukha","splash water","nagmumumog","washing my face"]},
@@ -306,7 +318,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Madalas orderin sa Japanese restaurant?",
+    q: "Madalas orderin sa Japanese restaurant?", c: "pagkain",
     answers: [
       {t:"Ramen", p:26, a:["ramen","miso ramen","tonkotsu","noodle soup","mami na hapon"]},
       {t:"Sushi", p:23, a:["sushi","maki","california maki","sashimi","raw fish","nigiri","roll"]},
@@ -318,7 +330,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang madalas na sabihin ng lasing?",
+    q: "Ano ang madalas na sabihin ng lasing?", c: "biro", adult: true,
     answers: [
       {t:"Hindi ako lasing", p:30, a:["hindi ako lasing","im not drunk","di ako lasing","kaya ko pa","hindi pa ako lasing","sober pa ako"]},
       {t:"Isa pa, isang tagay pa", p:22, a:["isa pa","isang tagay pa","one more","another round","tagay","konti pa","last shot","isang shot pa"]},
@@ -330,7 +342,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Bagay na nilalagay sa garapon",
+    q: "Bagay na nilalagay sa garapon", c: "pagkain",
     answers: [
       {t:"Kendi o tsokolate", p:24, a:["kendi","candy","tsokolate","chocolate","sweets","lollipop","candies","bubble gum"]},
       {t:"Asukal", p:19, a:["asukal","sugar","brown sugar","white sugar"]},
@@ -342,7 +354,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Place o event na hindi ka dapat umutot",
+    q: "Place o event na hindi ka dapat umutot", c: "labas", adult: true,
     answers: [
       {t:"Sa simbahan", p:26, a:["simbahan","church","misa","mass","kasal","wedding","binyag","chapel","funeral","burol"]},
       {t:"Sa elevator", p:22, a:["elevator","lift","escalator","maliit na espasyo","sarado na lugar"]},
@@ -354,7 +366,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo kapag brownout?",
+    q: "Ano ang ginagawa mo kapag brownout?", c: "araw",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi","candles","light a candle","lighting candles"]},
       {t:"Naghahanap ng flashlight", p:24, a:["flashlight","ilaw","torch","emergency light","phone light","light","torch light","look for a torch"]},
@@ -365,7 +377,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang unang ginagawa mo pagkagising?",
+    q: "Ano ang unang ginagawa mo pagkagising?", c: "araw",
     answers: [
       {t:"Nagche-check ng cellphone", p:28, a:["cellphone","phone","scroll","social media","facebook","tiktok","check my phone","scrolling","on my phone"]},
       {t:"Naghihilamos", p:22, a:["hilamos","maghilamos","wash face","mukha","washing my face","face wash","wash my face"]},
@@ -376,7 +388,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang dahilan ng pagiging late sa trabaho o eskwela?",
+    q: "Ano ang dahilan ng pagiging late sa trabaho o eskwela?", c: "trabaho",
     answers: [
       {t:"Traffic", p:34, a:["trapik","matrapik","masikip ang daan","edsa"]},
       {t:"Nagising ng late", p:24, a:["late gising","overslept","nalate ng gising","napuyat","alarm","woke up late","slept in","late waking up","alarm didnt go off"]},
@@ -387,7 +399,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo sa jeep habang biyahe?",
+    q: "Ano ang ginagawa mo sa jeep habang biyahe?", c: "labas",
     answers: [
       {t:"Naka-cellphone", p:30, a:["cellphone","phone","scroll","naglalaro","tiktok","facebook","on my phone","scrolling","playing games"]},
       {t:"Pasa-pasa ng bayad", p:22, a:["bayad","nagbabayad","abot bayad","pasa bayad","pamasahe","passing the fare","paying","pass the payment","fare","hand over the fare"]},
@@ -398,7 +410,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang pinakahihintay mo tuwing Pasko?",
+    q: "Ano ang pinakahihintay mo tuwing Pasko?", c: "pinoy",
     answers: [
       {t:"Noche Buena", p:28, a:["noche buena","handa","pagkain","media noche","salo salo","hamon","christmas eve dinner","midnight meal","feast","the food","christmas dinner"]},
       {t:"Regalo", p:25, a:["gift","pamasko","exchange gift","christmas gift","monito","gifts","presents","present","christmas presents"]},
@@ -409,7 +421,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang senyales na mayaman ang kaklase mo?",
+    q: "Ano ang senyales na mayaman ang kaklase mo?", c: "trabaho",
     answers: [
       {t:"Malaking baon", p:32, a:["baon","maraming pera","allowance","malaking allowance","big allowance","lots of money","pocket money","money","rich allowance"]},
       {t:"May driver na naghahatid", p:24, a:["driver","family driver","sinusundo","hinahatid","may kotse","has a driver","chauffeur","dropped off","picked up","driven to school"]},
@@ -420,7 +432,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Paboritong ulam ng mga Pinoy",
+    q: "Paboritong ulam ng mga Pinoy", c: "pagkain",
     answers: [
       {t:"Adobo", p:30, a:["adobong manok","adobong baboy","adobo sa gata","pork adobo","chicken adobo"]},
       {t:"Sinigang", p:24, a:["sinigang na baboy","sinigang na hipon","sinigang na bangus","sour soup","tamarind soup"]},
@@ -431,7 +443,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Paboritong meryenda ng mga estudyante",
+    q: "Paboritong meryenda ng mga estudyante", c: "pagkain",
     answers: [
       {t:"Fishball", p:28, a:["fish ball","squid ball","kikiam","tusok tusok","street food"]},
       {t:"Kwek-kwek", p:21, a:["kwek kwek","tokneneng","itlog ng pugo","orange na itlog","quail egg","quail eggs","battered egg","orange egg"]},
@@ -442,7 +454,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng mga bansa kung saan nagma-migrate ang mga Pinoy",
+    q: "Magbigay ng mga bansa kung saan nagma-migrate ang mga Pinoy", c: "pinoy",
     answers: [
       {t:"Amerika", p:30, a:["usa","america","united states","states","us"]},
       {t:"Canada", p:22, a:["kanada","toronto","vancouver"]},
@@ -453,7 +465,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Magbigay ng sikat na Pinoy sa mundo",
+    q: "Magbigay ng sikat na Pinoy sa mundo", c: "pinoy",
     answers: [
       {t:"Manny Pacquiao", p:34, a:["pacquiao","pacman","manny","boksingero","boxer","boxing","the boxer"]},
       {t:"Lea Salonga", p:20, a:["lea","salonga","miss saigon","singer","broadway","theatre singer"]},
@@ -464,7 +476,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang madalas nangyayari sa mga pelikulang Pilipino?",
+    q: "Ano ang madalas nangyayari sa mga pelikulang Pilipino?", c: "pinoy",
     answers: [
       {t:"Umuulan kapag malungkot", p:26, a:["ulan","umuulan","iyak sa ulan","rain scene","emosyonal","rain","raining","crying in the rain","sad scene","rain when sad"]},
       {t:"Huling dumating ang pulis", p:22, a:["pulis","late ang pulis","tapos na ang laban","police","police arrive late","cops","police come after","police are always late"]},
@@ -475,7 +487,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Madalas na plataporma ng tumatakbong pulitiko",
+    q: "Madalas na plataporma ng tumatakbong pulitiko", c: "pinoy",
     answers: [
       {t:"Trabaho at kahirapan", p:28, a:["trabaho","kahirapan","job","hanapbuhay","ahon sa kahirapan","jobs","employment","end poverty","more work","livelihood"]},
       {t:"Wakasan ang korapsyon", p:23, a:["korapsyon","corruption","nakaw","malinis na gobyerno","stop corruption","end corruption","clean government","anti corruption"]},
@@ -486,7 +498,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang laging sinasabi ng nanay mo?",
+    q: "Ano ang laging sinasabi ng nanay mo?", c: "pamilya",
     answers: [
       {t:"Kumain ka na ba?", p:27, a:["kumain","kain ka na","nakakain ka na","pagkain","have you eaten","did you eat","eat already","are you hungry"]},
       {t:"Mag-ingat ka", p:21, a:["ingat","mag ingat","alalay","lagi kang mag ingat","be careful","take care","watch out","look after yourself"]},
@@ -497,7 +509,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang gagawin mo kapag nakapulot ka ng isang milyon?",
+    q: "Ano ang gagawin mo kapag nakapulot ka ng isang milyon?", c: "pera",
     answers: [
       {t:"Isasauli sa may-ari", p:24, a:["isauli","ibalik","sauli","may ari","ireport","return it","give it back","find the owner","hand it in","report it"]},
       {t:"Ise-save sa bangko", p:21, a:["save","bangko","ipon","ipunin","savings","bank","put it in the bank","deposit it","keep it in the bank"]},
@@ -508,7 +520,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Nakasalubong mo ang ex mo sa mall. Ano ang gagawin mo?",
+    q: "Nakasalubong mo ang ex mo sa mall. Ano ang gagawin mo?", c: "biro", adult: true,
     answers: [
       {t:"Magdadaan na parang walang nakita", p:30, a:["deadma","wala lang","dedma","di papansinin","iwas","ignore","pretend not to see","act like i didnt see","avoid eye contact","ignore them"]},
       {t:"Babatiin at kukumustahin", p:25, a:["bati","kumusta","hi","babatiin","kakausapin","say hi","greet them","talk to them","say hello","catch up"]},
@@ -518,7 +530,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang unang hinahanap mo pagdating sa bagong bahay o kwarto?",
+    q: "Ano ang unang hinahanap mo pagdating sa bagong bahay o kwarto?", c: "araw",
     answers: [
       {t:"CR o banyo", p:28, a:["cr","banyo","toilet","restroom","comfort room","bathroom","the toilet","where the toilet is"]},
       {t:"Saksakan o outlet", p:23, a:["saksakan","outlet","socket","charger","kuryente","power point","plug","power outlet","powerpoint","where to plug in"]},
@@ -529,7 +541,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang dala mo kapag may handaan sa kapitbahay?",
+    q: "Ano ang dala mo kapag may handaan sa kapitbahay?", c: "pagkain",
     answers: [
       {t:"Pagkain o ulam", p:30, a:["pagkain","ulam","handa","luto","pancit","dessert","food","a dish","something to eat","cooked food","bring food"]},
       {t:"Softdrinks", p:22, a:["soft drinks","coke","sarsi","inumin","juice","royal","soda","drinks","soft drink","cola"]},
@@ -540,7 +552,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang kinatatakutan ng mga Pinoy?",
+    q: "Ano ang kinatatakutan ng mga Pinoy?", c: "pinoy",
     answers: [
       {t:"Multo o aswang", p:28, a:["multo","aswang","kapre","tiyanak","white lady","ghost","malignos","ghosts","monsters","spirits","supernatural","the dark"]},
       {t:"Ipis", p:21, a:["ipis","cockroach","lumilipad na ipis","insekto","cockroaches","roach","insects","bugs","flying cockroach"]},
@@ -551,7 +563,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa ng Pinoy kapag may bagyo?",
+    q: "Ano ang ginagawa ng Pinoy kapag may bagyo?", c: "pinoy",
     answers: [
       {t:"Nag-iipon ng tubig", p:26, a:["tubig","mag igib","timba","drum","water supply","store water","fill buckets","water","save water","fill the drums"]},
       {t:"Bumibili ng de lata at noodles", p:24, a:["de lata","noodles","instant","sardinas","corned beef","groceries","panic buying","canned goods","buy food","stock up","instant noodles","sardines","panic buy"]},
@@ -562,7 +574,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo sa birthday mo?",
+    q: "Ano ang ginagawa mo sa birthday mo?", c: "pamilya",
     answers: [
       {t:"Handaan sa bahay", p:28, a:["handa","handaan","salo salo","party","kainan","pancit","have a party","celebrate at home","house party","celebration"]},
       {t:"Kasama ang pamilya", p:22, a:["pamilya","family","kasama ang mahal sa buhay","bonding","with family","spend time with family","family time"]},
@@ -573,7 +585,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang laman ng ref ng Pinoy?",
+    q: "Ano ang laman ng ref ng Pinoy?", c: "araw",
     answers: [
       {t:"Tirang ulam", p:27, a:["tira","tirang pagkain","leftover","ulam kahapon","leftovers","yesterdays food","old food","last nights dinner"]},
       {t:"Itlog", p:21, a:["itlog","egg","itlog na pula","eggs"]},
@@ -584,7 +596,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa ng Pinoy sa videoke?",
+    q: "Ano ang ginagawa ng Pinoy sa videoke?", c: "pinoy",
     answers: [
       {t:"Kumakanta kahit sintunado", p:30, a:["kanta","kumakanta","sintunado","sing","videoke","hindi marunong kumanta","singing","singing badly","out of tune","karaoke","off key"]},
       {t:"Nag-aabang ng turn", p:21, a:["abang","turn","pila","hawak ang mic","susunod","waiting for a turn","waiting","holding the mic","next in line"]},
@@ -595,7 +607,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang sinasabi ng Pinoy kapag may bisita?",
+    q: "Ano ang sinasabi ng Pinoy kapag may bisita?", c: "pamilya",
     answers: [
       {t:"Kain tayo!", p:33, a:["kain tayo","kain muna","tara kain","halika kain","kumain ka na","lets eat","have you eaten","join us","come eat","eat with us"]},
       {t:"Tuloy kayo", p:24, a:["tuloy","pasok","halika","welcome","pasok kayo","come in","please come in","come inside"]},
@@ -605,7 +617,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang tanong ng mga tita sa reunion?",
+    q: "Ano ang tanong ng mga tita sa reunion?", c: "pamilya",
     answers: [
       {t:"May jowa ka na ba?", p:31, a:["jowa","boyfriend","girlfriend","may syota","kailan ka mag aasawa","single ka pa","do you have a partner","are you single","when are you getting married","partner"]},
       {t:"Tumaba ka yata", p:23, a:["tumaba","pumayat","laki mo na","ang taba mo","timbang","you gained weight","youve gotten fat","you lost weight","weight"]},
@@ -616,7 +628,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ginagawa mo kapag na-stuck ka sa traffic?",
+    q: "Ano ang ginagawa mo kapag na-stuck ka sa traffic?", c: "labas",
     answers: [
       {t:"Naka-cellphone", p:29, a:["cellphone","phone","scroll","tiktok","facebook","reels","on my phone","scrolling","social media"]},
       {t:"Nakikinig ng radyo o music", p:23, a:["radyo","music","kanta","spotify","podcast","dj","listen to music","radio","listening to songs"]},
@@ -627,7 +639,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang ipinapasalubong ng OFW?",
+    q: "Ano ang ipinapasalubong ng OFW?", c: "pera",
     answers: [
       {t:"Chocolate", p:30, a:["chocolate","tsokolate","toblerone","ferrero","candy","sweets","chocolates","candy bars"]},
       {t:"Damit at sapatos", p:22, a:["damit","sapatos","tshirt","clothes","shoes","bag","clothing","tshirts","shirts","new clothes"]},
@@ -638,7 +650,7 @@ const QUESTIONS = [
     ]
   },
   {
-    q: "Ano ang excuse kapag ayaw mong pumunta sa lakad?",
+    q: "Ano ang excuse kapag ayaw mong pumunta sa lakad?", c: "trabaho",
     answers: [
       {t:"May lagnat o sakit ako", p:27, a:["sakit","lagnat","may sakit","masama ang pakiramdam","sumakit ulo","migraine","im sick","i have a fever","not feeling well","headache","sick"]},
       {t:"Walang pera", p:23, a:["walang pera","wala akong budget","petsa de peligro","ipon","sahod pa lang","no money","im broke","cant afford it","no budget"]},

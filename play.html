@@ -107,6 +107,23 @@ textarea{resize:vertical;min-height:76px}
 .found li.done .rev{background:var(--slot)}
 .found li.done .rev svg{stroke:var(--ink-soft)}
 
+.chips{display:flex;gap:7px;overflow-x:auto;margin-top:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips button{width:auto;flex:none;padding:9px 14px;background:var(--slot);color:var(--ink-soft);
+  font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.chips button.on{background:var(--ink);color:#fff}
+.cleanline{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:13px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.cleanline input{width:18px;height:18px;flex:none;padding:0}
+.qlist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.qlist li button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+  background:var(--slot);font-family:var(--font-body);font-size:15px;font-weight:700;
+  line-height:1.3;padding:14px;color:var(--ink)}
+.qlist li button .tag{flex:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-soft);font-weight:700}
+.qlist li.played button{background:var(--paper);border:2px dashed var(--line);color:var(--ink-soft)}
+.qlist .none{color:var(--ink-soft);font-weight:600;font-size:15px;padding:14px 0}
+#search{margin-top:14px}
+
 .peek{margin-top:14px;background:var(--paper);border:2px solid var(--line);font-family:var(--font-body);
   font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding:10px}
 .peek.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -144,6 +161,18 @@ textarea{resize:vertical;min-height:76px}
   <div class="btns">
     <button class="go" id="start">Start the round</button>
     <button id="another">Another question</button>
+    <button id="browse">Browse all questions</button>
+  </div>
+</section>
+
+<section id="list" hidden>
+  <h2>Pick a question</h2>
+  <input id="search" placeholder="Search…" aria-label="Search questions" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <label class="cleanline"><input type="checkbox" id="cleanOnly"> Hide the cheeky ones</label>
+  <ol class="qlist" id="qlist"></ol>
+  <div class="btns">
+    <button id="closeList">Back</button>
   </div>
 </section>
 
@@ -248,11 +277,14 @@ room.subscribe(status => {
 
 /* ---- picking ---- */
 
+const played = new Set();          // questions already used this session
+
 function randomQuestion(){
-  let q;
-  do { q = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)]; }
-  while(QUESTIONS.length > 1 && current && q.q === current.q);
-  return q;
+  // prefer ones nobody has seen yet; start over once they run out
+  let pool = QUESTIONS.filter(q => !played.has(q.q) && q.q !== (current && current.q));
+  if(!pool.length) pool = QUESTIONS.filter(q => q.q !== (current && current.q));
+  if(!pool.length) pool = QUESTIONS;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function showPick(q){
@@ -261,10 +293,87 @@ function showPick(q){
   peeking = false;
   paintPeek();
   $('pick').hidden = false;
+  $('list').hidden = true;
   $('live').hidden = true;
 }
 
 $('another').addEventListener('click', ()=> showPick(randomQuestion()));
+
+/* ---- browsing the whole bank ---- */
+let chosenCat = 'all';
+
+function catLabel(id){
+  const c = CATEGORIES.find(x => x.id === id);
+  return c ? c.label : id;
+}
+
+function paintChips(){
+  const box = $('chips');
+  box.innerHTML = '';
+  CATEGORIES.forEach(c => {
+    const n = c.id === 'all' ? QUESTIONS.length : QUESTIONS.filter(q => q.c === c.id).length;
+    if(!n) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c.label + ' ' + n;
+    b.className = c.id === chosenCat ? 'on' : '';
+    b.addEventListener('click', ()=>{ chosenCat = c.id; paintChips(); paintList(); });
+    box.appendChild(b);
+  });
+}
+
+function paintList(){
+  const term = norm($('search').value);
+  const cleanOnly = $('cleanOnly').checked;
+  const list = $('qlist');
+  list.innerHTML = '';
+
+  const shown = QUESTIONS.filter(q =>
+    (chosenCat === 'all' || q.c === chosenCat) &&
+    (!cleanOnly || !q.adult) &&
+    (!term || norm(q.q).includes(term)));
+
+  if(!shown.length){
+    const li = document.createElement('li');
+    li.className = 'none';
+    li.textContent = 'Nothing matches that.';
+    list.appendChild(li);
+    return;
+  }
+
+  shown.forEach(q => {
+    const li = document.createElement('li');
+    if(played.has(q.q)) li.className = 'played';
+    const b = document.createElement('button');
+    b.type = 'button';
+    const label = document.createElement('span');
+    label.textContent = q.q;
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = played.has(q.q) ? 'played' : catLabel(q.c);
+    b.appendChild(label);
+    b.appendChild(tag);
+    b.addEventListener('click', ()=> showPick(q));
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+}
+
+$('browse').addEventListener('click', ()=>{
+  $('pick').hidden = true;
+  $('live').hidden = true;
+  $('list').hidden = false;
+  paintChips();
+  paintList();
+});
+
+$('closeList').addEventListener('click', ()=>{
+  $('list').hidden = true;
+  $('pick').hidden = false;
+});
+
+$('search').addEventListener('input', paintList);
+$('cleanOnly').addEventListener('change', paintList);
 
 /* ---- peeking at the board before you start ---- */
 let peeking = false;
@@ -298,6 +407,7 @@ $('start').addEventListener('click', ()=>{
   $('mFound').textContent = 0;
   $('mStrikes').textContent = 0;
   $('mScore').textContent = 0;
+  played.add(current.q);
   say('Say it, then type it.', 'note');
   room.send('start', { q: current.q, count: current.answers.length });
   $('pick').hidden = true;
