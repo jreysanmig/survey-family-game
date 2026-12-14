@@ -21,6 +21,19 @@ const CATEGORIES = [
 
 const QUESTIONS = [
   {
+    q: "Ginagawa ng tao kapag mahaba ang flight", c: "outdoors",
+    answers: [
+      {t:"Matulog", p:36, a:["tulog","sleep","sleeping","nap","umidlip","idlip","humiga","snooze","matutulog","pagtulog"]},
+      {t:"Manood ng movie", p:23, a:["movie","movies","sine","pelikula","manood","nood","panoorin","watch","watch movie","film","in-flight movie","series","netflix","panonood"]},
+      {t:"Mag-video games", p:14, a:["games","game","laro","maglaro","naglalaro","video games","gaming","mobile games","phone games","mobile legends"]},
+      {t:"Kumain", p:9, a:["kain","eat","eating","food","pagkain","kumakain","meryenda","snack","airline food"]},
+      {t:"Makinig ng music", p:8, a:["music","musika","kanta","makinig","nakikinig","listen","listening","songs","spotify","podcast","earphones","headphones","pakinggan"]},
+      {t:"Magbasa", p:5, a:["basa","nagbabasa","read","reading","book","libro","magazine","newspaper","diyaryo","ebook"]},
+      {t:"Kausapin ang katabi", p:3, a:["kausap","kausapin","katabi","seatmate","chikahan","kwentuhan","usap","mag-usap","talk","chat","chikka"]},
+      {t:"Pumunta sa CR", p:2, a:["cr","banyo","toilet","bathroom","restroom","lavatory","umihi","ihi","mag-cr","punta sa cr"]}
+    ]
+  },
+  {
     q: "Ano ang laman ng bag mo?", c: "everyday",
     answers: [
       {t:"Cellphone", p:32, a:["phone","telepono","mobile","smartphone","iphone","android"]},
