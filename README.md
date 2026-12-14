@@ -120,10 +120,16 @@ output settings empty.
 
 ## Categories
 
-Questions are grouped into Araw-araw, Pagkain, Pamilya, Pinoy, Labas, Trabaho,
-Pera and Biruan. The browser on the phone filters by category, searches the
+Questions are grouped into Everyday, Food, Family, Culture, Out & about, Work,
+Money and Cheeky. The browser on the phone filters by category, searches the
 text, and marks what has already been played so a session does not repeat
 itself. Random picks prefer unplayed questions too.
+
+Category ids and labels are English on purpose. The questions are Taglish
+because this is the Filipino pack; the categories are the shell, and a Korean
+or Indian pack drops into the same ones without renaming anything. Only
+`CATEGORIES` in `game.js` needs translating if a pack ever wants local
+labels.
 
 Nine questions carry `adult: true` — fine at a party, wrong in a classroom.
 Hide the cheeky ones in the browser filters them out.
