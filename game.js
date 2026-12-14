@@ -294,6 +294,66 @@ const QUESTIONS = [
     ]
   },
   {
+    q: "Ano ang ginagawa mo para mawala ang antok?",
+    answers: [
+      {t:"Umiinom ng kape", p:28, a:["kape","coffee","3in1","barako","energy drink","kopiko","cold brew","caffeine","drink coffee"]},
+      {t:"Naghihilamos", p:21, a:["hilamos","maghilamos","wash face","malamig na tubig","mukha","splash water","nagmumumog","washing my face"]},
+      {t:"Naliligo", p:16, a:["ligo","maligo","shower","bath","malamig na ligo","cold shower","take a shower"]},
+      {t:"Nag-uunat o kumikilos", p:13, a:["unat","stretching","nag eexercise","exercise","naglalakad","walking","kumikilos","move around","stand up","jumping jacks"]},
+      {t:"Naka-cellphone", p:11, a:["cellphone","phone","scroll","tiktok","social media","on my phone","scrolling","facebook"]},
+      {t:"Kumakain ng meryenda", p:7, a:["kain","meryenda","snacks","chichirya","chips","candy","kendi","eating","snacking","matamis"]},
+      {t:"Nakikinig ng malakas na music", p:4, a:["music","malakas na music","kanta","loud music","nakikinig","spotify","songs","earphones"]}
+    ]
+  },
+  {
+    q: "Madalas orderin sa Japanese restaurant?",
+    answers: [
+      {t:"Ramen", p:26, a:["ramen","miso ramen","tonkotsu","noodle soup","mami na hapon"]},
+      {t:"Sushi", p:23, a:["sushi","maki","california maki","sashimi","raw fish","nigiri","roll"]},
+      {t:"Tempura", p:18, a:["tempura","ebi tempura","fried prawn","hipon na pinirito","batter prawn"]},
+      {t:"Katsudon o donburi", p:13, a:["katsudon","donburi","rice bowl","gyudon","oyakodon","chicken katsu","tonkatsu","katsu"]},
+      {t:"Gyoza", p:10, a:["gyoza","dumpling","dumplings","pot sticker","siomai na hapon"]},
+      {t:"Teriyaki", p:6, a:["teriyaki","chicken teriyaki","beef teriyaki","yakitori","grilled chicken"]},
+      {t:"Green tea o matcha", p:4, a:["green tea","matcha","tsaa","ocha","tea","matcha latte","ice cream na matcha"]}
+    ]
+  },
+  {
+    q: "Ano ang madalas na sabihin ng lasing?",
+    answers: [
+      {t:"Hindi ako lasing", p:30, a:["hindi ako lasing","im not drunk","di ako lasing","kaya ko pa","hindi pa ako lasing","sober pa ako"]},
+      {t:"Isa pa, isang tagay pa", p:22, a:["isa pa","isang tagay pa","one more","another round","tagay","konti pa","last shot","isang shot pa"]},
+      {t:"Mahal kita", p:17, a:["mahal kita","i love you","love na love kita","mahal ko kayo","love you"]},
+      {t:"Uuwi na ako", p:13, a:["uuwi na ako","im going home","alis na ako","uwi na","last na to"]},
+      {t:"Kwento tungkol sa ex", p:10, a:["ex","dating jowa","kwento sa ex","naalala ko si","tungkol sa ex","heartbreak","hugot"]},
+      {t:"Kaya ko pang magmaneho", p:5, a:["kaya ko pang magmaneho","i can drive","kaya ko pa magdrive","ako na magdadrive","drive"]},
+      {t:"Best friend kita", p:3, a:["best friend kita","best friend","kapatid na kita","tropa kita","mahal kita bro","brother kita"]}
+    ]
+  },
+  {
+    q: "Bagay na nilalagay sa garapon",
+    answers: [
+      {t:"Kendi o tsokolate", p:24, a:["kendi","candy","tsokolate","chocolate","sweets","lollipop","candies","bubble gum"]},
+      {t:"Asukal", p:19, a:["asukal","sugar","brown sugar","white sugar"]},
+      {t:"Biskwit", p:16, a:["biskwit","biscuit","cookies","crackers","skyflakes","galletas","biscuits"]},
+      {t:"Barya o ipon", p:14, a:["barya","coins","pera","ipon","piggy bank","savings","loose change","alkansya"]},
+      {t:"Atsara o adobong gulay", p:11, a:["atsara","pickles","burong mangga","adobong gulay","pickled","buro","achara"]},
+      {t:"Bigas o harina", p:9, a:["bigas","rice","harina","flour","munggo","beans","pasta","oats"]},
+      {t:"Asin at pampalasa", p:7, a:["asin","salt","paminta","pepper","pampalasa","spices","seasoning","vetsin"]}
+    ]
+  },
+  {
+    q: "Place o event na hindi ka dapat umutot",
+    answers: [
+      {t:"Sa simbahan", p:26, a:["simbahan","church","misa","mass","kasal","wedding","binyag","chapel","funeral","burol"]},
+      {t:"Sa elevator", p:22, a:["elevator","lift","escalator","maliit na espasyo","sarado na lugar"]},
+      {t:"Sa klase o meeting", p:17, a:["klase","classroom","meeting","exam","school","presentation","interview","job interview","office"]},
+      {t:"Sa sinehan", p:13, a:["sinehan","cinema","sine","movie house","theater","concert","palabas"]},
+      {t:"Sa first date", p:11, a:["date","first date","kadate","kasama ang crush","harap ng crush","ligawan"]},
+      {t:"Sa pampublikong sasakyan", p:7, a:["jeep","bus","mrt","lrt","taxi","grab","sasakyan","public transport","train","eroplano","plane"]},
+      {t:"Sa harap ng biyenan", p:4, a:["biyenan","in laws","pamilya ng jowa","harap ng magulang","nanay ng jowa","first meeting sa pamilya"]}
+    ]
+  },
+  {
     q: "Ano ang ginagawa mo kapag brownout?",
     answers: [
       {t:"Nagsisindi ng kandila", p:30, a:["kandila","candle","sindi kandila","magsindi","candles","light a candle","lighting candles"]},
