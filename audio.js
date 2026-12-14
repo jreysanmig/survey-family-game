@@ -9,7 +9,7 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3' };
+  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3' };
   const buffers = {};
 
   async function loadClips(){
@@ -189,7 +189,56 @@ const Sound = (() => {
       });
     },
 
-    // soft chime when the board is cleared or the round ends
+    /* Every tile up, found by the room: a proper fanfare rather than the
+       round-end chime. Two bars — a rising run, then a held major chord with
+       a sparkle over the top. */
+    fanfare(){
+      if(!ctx || !on) return;
+      if(playClip('fanfare', 3.4)) return;
+      duck(3.2);
+      const t = ctx.currentTime;
+
+      // the run up
+      const run = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      run.forEach((f, i) => {
+        const at = t + i * 0.085;
+        blip(f, at, 0.3, 'triangle', 0.42);
+        blip(f * 2, at, 0.22, 'sine', 0.12);
+      });
+
+      // the chord it lands on, held
+      const land = t + run.length * 0.085;
+      [523.25, 659.25, 783.99, 1046.50].forEach(f => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, land);
+        g.gain.setValueAtTime(0, land);
+        g.gain.linearRampToValueAtTime(0.2, land + 0.03);
+        g.gain.setValueAtTime(0.2, land + 0.75);
+        g.gain.exponentialRampToValueAtTime(0.0001, land + 1.7);
+        o.connect(g); g.connect(master);
+        o.start(land); o.stop(land + 1.8);
+      });
+
+      // a little glitter falling over the chord
+      for(let i = 0; i < 14; i++){
+        const at = land + 0.1 + i * 0.055;
+        const f = 1568 + Math.random() * 1400;
+        blip(f, at, 0.16, 'sine', 0.085);
+      }
+
+      // and a low thump underneath so it has some weight on a TV speaker
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(130.81, land);
+      o.frequency.exponentialRampToValueAtTime(65.41, land + 0.5);
+      g.gain.setValueAtTime(0.3, land);
+      g.gain.exponentialRampToValueAtTime(0.0001, land + 0.9);
+      o.connect(g); g.connect(master);
+      o.start(land); o.stop(land + 1);
+    },
+
+    // soft chime when a round ends without the board being cleared
     roundEnd(){
       if(!ctx || !on) return;
       duck(1.6);

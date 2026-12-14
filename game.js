@@ -467,7 +467,7 @@ const QUESTIONS = [
   {
     q: "Magbigay ng sikat na Pinoy sa mundo", c: "culture",
     answers: [
-      {t:"Manny Pacquiao", p:34, a:["pacquiao","pacman","manny","boksingero"]},
+      {t:"Manny Pacquiao", p:34, a:["pacquiao","pacman","manny","boksingero","pac*","pakyaw"]},
       {t:"Lea Salonga", p:20, a:["lea","salonga","miss saigon","broadway"]},
       {t:"Bruno Mars", p:15, a:["bruno","mars"]},
       {t:"Olivia Rodrigo", p:13, a:["olivia","rodrigo","olivia rodrigo","olivia r"]},
@@ -719,7 +719,14 @@ function tokens(s){
 function matchScore(guess, ans){
   const g = norm(guess);
   if(!g) return 0;
-  const keys = [ans.t, ...(ans.a||[])].map(norm);
+  /* An alias ending in * is a prefix: "pac*" takes pacquiao, pacman, pakyaw's
+     cousins and every half-spelling of a name nobody can spell. Opt-in per
+     tile, so it never loosens matching anywhere it was not asked for. */
+  const raw = [ans.t, ...(ans.a||[])];
+  const keys = raw.filter(k => !/\*\s*$/.test(k)).map(norm);
+  const stems = raw.filter(k => /\*\s*$/.test(k))
+                   .map(k => norm(String(k).replace(/\*\s*$/, '')))
+                   .filter(k => k.length >= 3);
   const inside = (hay, needle) =>
     new RegExp('(^|\\s)' + needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '($|\\s)').test(hay);
 
@@ -729,6 +736,12 @@ function matchScore(guess, ans){
     // short keys count too, as whole words — "cr" in "nag cr" is the answer
     if(k.length >= 2 && inside(g, k)) best = Math.max(best, 500 + k.length);
     if(g.length >= 5 && inside(k, g)) best = Math.max(best, 400 + g.length);
+  }
+  // scored under a whole-word hit, so an exact match on another tile still wins
+  if(stems.length){
+    for(const w of g.split(' '))
+      for(const st of stems)
+        if(w.startsWith(st)) best = Math.max(best, 450 + w.length);
   }
   if(best) return best;
 

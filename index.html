@@ -123,6 +123,28 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .banner{flex:none;text-align:center;min-height:1.6em;font-weight:800;
   font-size:clamp(13px,1.3vw,22px);color:rgba(255,246,230,.8)}
 
+/* every tile up: confetti and a stamped card */
+.party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.party i{position:absolute;top:-10vh;display:block;border:3px solid var(--ink);
+  animation-name:fall;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes fall{
+  0%{transform:translate3d(0,0,0) rotate(0)}
+  100%{transform:translate3d(var(--drift,0px),120vh,0) rotate(var(--spin,360deg))}}
+.party .shout{position:absolute;left:50%;top:50%;white-space:nowrap;
+  transform:translate(-50%,-50%);background:var(--sun);
+  border:var(--line) solid var(--ink);border-radius:26px;box-shadow:16px 16px 0 var(--ink);
+  padding:clamp(12px,2.2vh,26px) clamp(26px,4vw,62px);
+  font-family:var(--font-display);font-size:clamp(26px,4.6vw,82px);color:var(--ink);
+  animation:pop .6s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes pop{
+  0%{transform:translate(-50%,-50%) scale(.3) rotate(-9deg);opacity:0}
+  65%{transform:translate(-50%,-50%) scale(1.06) rotate(2deg);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .party i{display:none}
+  .party .shout{animation:none}
+}
+
 /* strikes: the strike tile blown up, one per strike so far */
 .flash{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
   gap:clamp(18px,3vw,48px);pointer-events:none;background:rgba(22,13,46,.62)}
@@ -143,6 +165,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
 <div class="dots" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
+<div class="party" id="party" aria-hidden="true" hidden></div>
 
 <div class="shell">
 
@@ -291,6 +314,48 @@ function reveal(i, text, points, late){
   });
 }
 
+/* Every tile up and found by the room. Confetti is plain divs moving on
+   transform only, so a weak TV browser can still manage it, and the whole
+   layer is thrown away when it finishes. */
+const PARTY_COLOURS = ['--sun','--sky','--coral','--mint','--rose','--cream'];
+let partyTimer = null;
+
+function celebrate(){
+  const layer = $('party');
+  clearTimeout(partyTimer);
+  layer.innerHTML = '';
+  layer.hidden = false;
+
+  const pieces = window.matchMedia('(max-width:760px)').matches ? 40 : 76;
+  for(let i = 0; i < pieces; i++){
+    const b = document.createElement('i');
+    const size = 11 + Math.random() * 19;
+    b.style.left = (Math.random() * 100) + 'vw';
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.background = 'var(' + PARTY_COLOURS[i % PARTY_COLOURS.length] + ')';
+    b.style.borderRadius = Math.random() < 0.45 ? '50%' : '4px';
+    b.style.animationDuration = (2.3 + Math.random() * 2.1) + 's';
+    b.style.animationDelay = (Math.random() * 0.9) + 's';
+    b.style.setProperty('--spin', Math.round(Math.random() * 900 - 450) + 'deg');
+    b.style.setProperty('--drift', Math.round(Math.random() * 180 - 90) + 'px');
+    layer.appendChild(b);
+  }
+
+  const shout = document.createElement('div');
+  shout.className = 'shout';
+  shout.textContent = 'BOARD CLEARED';
+  layer.appendChild(shout);
+
+  partyTimer = setTimeout(()=>{ layer.hidden = true; layer.innerHTML = ''; }, 5600);
+}
+
+function stopParty(){
+  clearTimeout(partyTimer);
+  $('party').hidden = true;
+  $('party').innerHTML = '';
+}
+
 /* One big tile per strike so far. Nothing shows between flashes, same as the
    real show — the host is the one who says the count out loud. */
 function strikeTo(n){
@@ -334,6 +399,7 @@ const room = joinRoom(code, msg => {
     $('score').textContent = 0;
     $('banner').textContent = '';
     strikeTo(0);
+    stopParty();
     buildBoard(msg.count);
     return;
   }
@@ -360,12 +426,14 @@ const room = joinRoom(code, msg => {
   }
   if(msg.type === 'roundover'){
     $('banner').textContent = msg.title + ' — ' + msg.sub;
-    Sound.roundEnd();
+    if(msg.cleared){ celebrate(); Sound.fanfare(); }
+    else Sound.roundEnd();
     return;
   }
   // the game master took a strike back and the round is live again
   if(msg.type === 'resume'){
     $('banner').textContent = '';
+    stopParty();
     return;
   }
   if(msg.type === 'lobby'){

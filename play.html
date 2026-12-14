@@ -480,9 +480,9 @@ $('revealAll').addEventListener('click', ()=>{
   $('revealAll').hidden = true;
 });
 
-function endRound(title, sub){
+function endRound(title, sub, cleared){
   roundOver = true;
-  room.send('roundover', { title, sub });
+  room.send('roundover', { title, sub, cleared: !!cleared });
   say(title, 'note');
   listUnrevealed();
   const anyLeft = current.answers.some((_, i) => !revealed.includes(i));
@@ -596,7 +596,7 @@ function acceptFix(i){
   clearFix();
 
   if(revealed.length === current.answers.length)
-    endRound('Board cleared', (STRIKE_LIMIT - strikes) + ' strike(s) to spare.');
+    endRound('Board cleared', (STRIKE_LIMIT - strikes) + ' strike(s) to spare.', true);
 }
 
 $('guessForm').addEventListener('submit', e=>{
@@ -650,7 +650,7 @@ $('guessForm').addEventListener('submit', e=>{
   say('✔  ' + ans.t + ' — ' + ans.p, 'good');
 
   if(revealed.length === current.answers.length){
-    endRound('Board cleared', (STRIKE_LIMIT - strikes) + ' strike(s) to spare.');
+    endRound('Board cleared', (STRIKE_LIMIT - strikes) + ' strike(s) to spare.', true);
   }
 });
 
