@@ -57,7 +57,8 @@ reaches it. All game logic runs on the master's phone.
 
 Everything is generated with Web Audio, so there are no audio files and nothing
 to license. `audio.js` holds a looping D-minor vamp at 104bpm for the bed, three
-rising bells for a right answer, a two-tone buzzer for a wrong one, and a chime
+rising bells for a right answer, a harsh low buzzer for a wrong one, a trilling phone ring
+for a buzz-in, and a chime
 at the end of a round. The bed ducks while an effect plays.
 
 Browsers refuse to play audio until someone interacts with the page, and a
@@ -68,7 +69,7 @@ button that mutes and unmutes the TV, greyed out until the TV reports it is
 unlocked.
 
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
-instead of the chiptune. The right-answer chime and the bed stay synthesised —
+instead of the synthesised buzzer. The right-answer chime and the bed stay synthesised —
 the bed because it has to loop seamlessly for as long as a session runs.
 
 ## Custom questions

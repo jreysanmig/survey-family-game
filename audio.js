@@ -68,6 +68,44 @@ const Sound = (() => {
     });
   }
 
+  /* The wrong answer: a harsh, low game-show buzzer, about a second long.
+     Three square waves bunched close together (they rub against each other,
+     which is the rasp), a sawtooth an octave under them for weight, all
+     driven into a soft clipper so it growls, then a bandpass that keeps it
+     sounding like it comes out of a cheap speaker. It sags a little in pitch
+     at the end. Built from scratch, not a copy of any show's buzzer. */
+  function wrongVoice(c, dest, t){
+    const len = 1.0, end = t + len;
+    const drive = c.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for(let i = 0; i < curve.length; i++){
+      const x = i / (curve.length - 1) * 2 - 1;
+      curve[i] = Math.tanh(x * 3);
+    }
+    drive.curve = curve;
+    const band = c.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 900;
+    band.Q.value = 0.6;
+    const out = c.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.5, t + 0.01);
+    out.gain.setValueAtTime(0.5, end - 0.12);
+    out.gain.linearRampToValueAtTime(0, end);
+    drive.connect(band); band.connect(out); out.connect(dest);
+    [[131, 'square', 0.3], [138.5, 'square', 0.3], [196, 'square', 0.22],
+     [65.5, 'sawtooth', 0.35]].forEach(([f, type, gain]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.setValueAtTime(f, end - 0.25);
+      o.frequency.exponentialRampToValueAtTime(f * 0.92, end);   // the sag
+      g.gain.value = gain;
+      o.connect(g); g.connect(drive);
+      o.start(t); o.stop(end + 0.02);
+    });
+  }
+
   const BPM = 104;
   const BEAT = 60 / BPM;
   const STEP = BEAT / 2;          // eighth notes
@@ -253,29 +291,14 @@ const Sound = (() => {
       });
     },
 
-    // recorded clip if installed, otherwise a chiptune "lost a life" slide
+    // recorded clip if installed, otherwise the synthesised low buzzer
     wrong(){
       if(!ctx || !on) return;
       if(playClip('wrong', 1.8)) return;
-      duck(1.5);
-      const t = ctx.currentTime;
-      const notes = [392.00, 349.23, 293.66, 196.00];   // G F D G, falling
-      notes.forEach((f, i) => {
-        const at = t + i * 0.11;
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(f, at);
-        // slide down into the last note, the way an NES death jingle does
-        if(i === notes.length - 1) o.frequency.exponentialRampToValueAtTime(f * 0.6, at + 0.45);
-        g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(0.22, at + 0.01);
-        g.gain.setValueAtTime(0.22, at + (i === notes.length - 1 ? 0.3 : 0.08));
-        g.gain.exponentialRampToValueAtTime(0.0001, at + (i === notes.length - 1 ? 0.55 : 0.1));
-        o.connect(g); g.connect(master);
-        o.start(at); o.stop(at + 0.7);
-      });
+      duck(1.3);
+      wrongVoice(ctx, master, ctx.currentTime);
     },
+    wrongVoice,
 
     /* Every tile up. A cymbal crash, a brass fanfare over a held chord, and
        a room full of people clapping and cheering on top of it. */
