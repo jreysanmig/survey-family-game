@@ -31,6 +31,14 @@ The host can overrule at every step: switch the guessing team by tapping it,
 "That one was right" to undo a wrong call (including one that started or lost
 a steal), and the answer list can count any tile as right with one tap.
 
+The host's phone keeps each stage to what it needs: scores and the board total
+in a strip on top, one status line, and a pinned bar at the bottom (Show the
+board → Start the round → Wrong / clock / Type → Next round, plus a "more" menu
+for switching the guessing team, the clock length and leaving the game). Answers
+are scored by tapping their row; Type opens a box at the top of the screen so the
+keyboard never covers it. The clock button starts a countdown with the last
+length used.
+
 If the host's phone reloads mid-game it comes back to the same round, stage
 and scores. The state is kept in that browser's local storage per room code,
 for up to 12 hours, and is cleared when the host leaves the game, the last

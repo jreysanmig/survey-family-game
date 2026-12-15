@@ -93,9 +93,9 @@ label .opt{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
 #buzz{width:100%;aspect-ratio:1;max-width:320px;margin:0 auto;border-radius:50%;
   background:var(--red);color:#fff;font-family:var(--font-display);font-weight:400;
   font-size:38px;line-height:1.1;display:grid;place-items:center;
-  box-shadow:0 10px 0 #b8252e;transition:transform .08s,box-shadow .08s}
-#buzz:active{transform:translateY(8px);box-shadow:0 2px 0 #b8252e}
-#buzz[disabled]{background:var(--slot);color:var(--ink-soft);box-shadow:0 10px 0 var(--line)}
+  transition:transform .08s}
+#buzz:active{transform:scale(.96)}
+#buzz[disabled]{background:var(--slot);color:var(--ink-soft)}
 .buzzstate{margin-top:16px;font-size:17px;font-weight:800;min-height:1.5em}
 .buzzstate.mine{color:var(--green)}
 .buzzstate.theirs{color:var(--ink-soft)}
@@ -140,9 +140,6 @@ textarea{resize:vertical;min-height:76px}
 .rowline input.a{flex:1;min-width:0}
 .rowline input.p{width:76px;flex:none;text-align:center}
 
-.guess{display:flex;gap:9px;margin-top:14px}
-.guess input{flex:1;min-width:0;font-size:19px}
-.guess button{width:auto;flex:none;padding:0 22px;background:var(--blue);color:#fff}
 
 .verdict{margin-top:14px;font-size:17px;font-weight:800;min-height:1.5em;text-align:center}
 .fixit{margin-top:10px}
@@ -156,12 +153,6 @@ textarea{resize:vertical;min-height:76px}
 .verdict.good{color:var(--green)}
 .verdict.bad{color:var(--red)}
 .verdict.note{color:var(--ink-soft);font-weight:600}
-
-.tally{display:flex;gap:9px;margin-top:16px}
-.tally div{flex:1;background:var(--slot);padding:11px;text-align:center}
-.tally.score div:last-child{background:var(--gold)}
-.tally span{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
-.tally strong{display:block;font-family:var(--font-display);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
 
 .found{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .found li{background:var(--blue);color:#fff;padding:11px 14px;font-weight:800;font-size:16px;
@@ -283,34 +274,7 @@ textarea{resize:vertical;min-height:76px}
 .wiznote{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
 .wiznote.warn{color:var(--red)}
 
-/* the round clock */
-.clockbar{display:flex;align-items:center;gap:9px;margin-top:14px;background:var(--slot);
-  padding:9px 9px 9px 14px}
-.clockbar label{margin:0;flex:none}
-.clockbar .secs{width:68px;flex:none;text-align:center;padding:10px 6px;font-size:17px;
-  font-variant-numeric:tabular-nums}
-.clockbar .left{margin-left:auto;font-family:var(--font-display);font-size:26px;line-height:1;
-  font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:2ch;text-align:right}
-.clockbar .go2{width:auto;flex:none;padding:11px 15px;background:var(--ink);display:grid;place-items:center}
-.clockbar .go2 svg{width:22px;height:22px;display:block;fill:none;stroke:#fff;stroke-width:2.2;
-  stroke-linecap:round;stroke-linejoin:round}
-.clockbar.on{background:#fff3cf}
-.clockbar.on .go2{background:var(--gold)}
-.clockbar.on .go2 svg{stroke:var(--ink)}
-.clockbar.on .left{color:var(--ink)}
-.clockbar.hurry{background:#ffe3e5}
-.clockbar.hurry .go2{background:var(--red)}
-.clockbar.hurry .go2 svg{stroke:#fff}
-.clockbar.hurry .left{color:var(--red)}
-.timeup{margin-top:10px;background:var(--red);color:#fff;padding:13px 15px}
-.timeup p{margin:0 0 10px;font-weight:800;font-size:16px}
-.timeup .row{display:flex;gap:9px}
-.timeup .row button{flex:1;font-size:14px;padding:12px 10px;background:rgba(255,255,255,.2);color:#fff}
-.timeup .row button.yes{background:#fff;color:var(--red)}
-
 /* the round, stage by stage */
-.stage1{margin-top:14px;background:#fff3cf;padding:16px}
-.stage1 p{margin:0 0 12px;font-weight:700;font-size:15px;line-height:1.35}
 .buzzed .lamp{width:16px;height:16px;border-radius:50%;flex:none;background:var(--mint-c,#2FD6A4);
   border:2px solid #fff}
 .buzzed .lamp.b{background:#FF57B4}
@@ -322,13 +286,6 @@ textarea{resize:vertical;min-height:76px}
 .tt button.a.on{background:#2FD6A4;border-color:var(--ink)}
 .tt button.b.on{background:#FF57B4;border-color:var(--ink)}
 .teamtog.steal label{color:var(--red)}
-.wrongbtn{margin-top:9px;background:var(--paper);border:2px solid var(--red);color:var(--red);font-size:16px}
-.scores{display:flex;gap:9px;margin-top:9px}
-.scores div{flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--slot);min-width:0}
-.scores div.a{border-left:6px solid #2FD6A4}
-.scores div.b{border-left:6px solid #FF57B4}
-.scores span{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scores strong{font-family:var(--font-display);font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
 .ansbar{display:flex;align-items:center;gap:10px;margin-top:18px}
 .ansbar span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
 .ansbar .peek{margin:0 0 0 auto;width:auto;padding:8px 14px}
@@ -339,12 +296,68 @@ textarea{resize:vertical;min-height:76px}
   justify-content:center;padding:16px}
 @media (min-width:700px){.modal{align-items:center}}
 .modal .sheet{background:var(--paper);width:100%;max-width:460px;padding:22px 20px 18px;
-  box-shadow:0 20px 50px rgba(0,0,0,.35)}
+}
 .modal h3{margin:0 0 6px;font-family:var(--font-display);font-weight:400;font-size:24px}
 .modal p{margin:0 0 16px;font-weight:600;color:var(--ink-soft);line-height:1.4}
 .modal .row{display:flex;gap:10px}
 .modal .row button{flex:1;padding:20px 8px;font-size:20px}
 .modal .ghost{margin-top:10px}
+
+/* ---- the live screen: a strip on top, one status line, a bar at the bottom ---- */
+.hud{position:sticky;top:0;z-index:6;background:var(--paper);display:flex;gap:8px;padding:10px 0 8px;margin-top:6px}
+.hud .t{flex:1;min-width:0;background:var(--slot);padding:7px 10px;display:flex;flex-direction:column;border-left:6px solid}
+.hud .t.a{border-color:#2FD6A4}
+.hud .t.b{border-color:#FF57B4}
+.hud .t span{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .t strong{font-family:var(--font-display);font-weight:400;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hud .mid{flex:none;min-width:96px;background:var(--gold);text-align:center;padding:6px 8px;
+  display:flex;flex-direction:column;justify-content:center}
+.hud .mid small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.hud .mid strong{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+#live .qbox{margin-top:6px;padding:14px 16px}
+#live .qbox p{margin:0;font-size:18px}
+.banner{margin-top:10px;background:var(--slot);padding:12px 14px;display:flex;align-items:center;gap:10px;
+  font-weight:800;font-size:16px}
+.banner .pips{margin-left:auto;letter-spacing:.2em;color:var(--red);font-size:18px;white-space:nowrap}
+.banner.steal{background:#ffe3e5;color:var(--red)}
+body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid var(--line);
+  padding:10px max(18px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.dock .in{max-width:620px;margin:0 auto;display:flex;gap:9px}
+.dock .grp{display:flex;gap:9px;flex:1;min-width:0}
+.dock button{width:auto;flex:1;min-width:0;padding:16px 6px;font-size:15px;display:flex;align-items:center;
+  justify-content:center;gap:6px;white-space:nowrap}
+.dock button.go{flex:3;font-size:18px;padding:18px}
+.dock .more{flex:none;width:54px;padding:0;font-size:24px;line-height:1;background:var(--slot)}
+.dock .wrong{background:var(--paper);border:2px solid var(--red);color:var(--red)}
+.dock .clock{background:var(--ink);color:#fff;font-variant-numeric:tabular-nums}
+.dock .clock svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dock .clock.on{background:var(--gold);color:var(--ink)}
+.dock .clock.on svg{stroke:var(--ink)}
+.dock .clock.hurry{background:var(--red);color:#fff}
+.dock .clock.hurry svg{stroke:#fff}
+.dock .type{background:var(--blue);color:#fff}
+.timeup{position:fixed;z-index:9;left:50%;transform:translateX(-50%);width:min(584px,calc(100% - 36px));
+  bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;padding:13px 15px}
+.timeup p{margin:0 0 10px;font-weight:800;font-size:16px}
+.timeup .row{display:flex;gap:9px}
+.timeup .row button{flex:1;font-size:14px;padding:12px 10px;background:rgba(255,255,255,.2);color:#fff}
+.timeup .row button.yes{background:#fff;color:var(--red)}
+.modal.top{align-items:flex-start;padding-top:max(14px,env(safe-area-inset-top,0px))}
+.modal .sheet small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  font-weight:800;margin-bottom:10px}
+.modal .sheet input{font-size:20px}
+.modal .sheet .row{margin-top:12px}
+.modal .sheet label{margin-top:14px}
+.modal .sheet .menubtns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.found li.tap{background:var(--paper);border:2px solid var(--blue);color:var(--ink);align-items:center;
+  padding:12px 12px 12px 14px;cursor:pointer}
+.found li.tap:active{background:var(--slot)}
+.found li .glyph svg{width:22px;height:22px;display:block;fill:none;stroke:var(--green);stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round}
+.found li.tap.eye .glyph svg{stroke:var(--ink-soft)}
+.minor{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.minor button{flex:1 1 auto;width:auto;padding:11px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -453,14 +466,14 @@ textarea{resize:vertical;min-height:76px}
 <!-- the host's saved games -->
 <section id="games" hidden>
   <h2>Your games</h2>
-  <p class="lead">A game is a few rounds set up ahead of time. Start one, or pick
-    questions as you go.</p>
   <ul class="gamelist" id="gameList"></ul>
   <div class="btns">
     <button class="go" id="newGame">New game</button>
-    <button id="quickPlay">Just pick questions as I go</button>
-    <button id="toMaker">Make your own boards</button>
-    <button class="ghost" id="hostOut">Sign out and play instead</button>
+  </div>
+  <div class="minor">
+    <button class="ghost" id="quickPlay">Pick questions as I go</button>
+    <button class="ghost" id="toMaker">Make your own boards</button>
+    <button class="ghost" id="hostOut">Sign out</button>
   </div>
   <p class="wiznote" id="gamesNote"></p>
 </section>
@@ -549,17 +562,11 @@ textarea{resize:vertical;min-height:76px}
 <!-- pick a question -->
 <section id="pick">
   <h2 id="pickHead">Pick a question</h2>
-  <p class="lead" id="pickLead">Answers stay hidden unless you ask for them. Show the board when the room is ready: it goes up with the question hidden, for the face-off.</p>
+  <p class="lead" id="pickLead"></p>
   <div class="qbox">
     <p id="qtext">—</p>
     <button type="button" class="peek" id="peek">Show the answers</button>
     <ol class="peeklist" id="peeklist" hidden></ol>
-  </div>
-  <div class="btns">
-    <button class="go" id="start">Show the board</button>
-    <button id="another">Another question</button>
-    <button id="browse">Browse all questions</button>
-    <button id="toGames">Back to my games</button>
   </div>
 </section>
 
@@ -574,18 +581,15 @@ textarea{resize:vertical;min-height:76px}
   </div>
 </section>
 
-<!-- in play -->
+<!-- in play: scores on top, one status line, the controls in the bar at the bottom -->
 <section id="live" hidden>
-  <div class="qbox">
-    <small id="liveTag">In play</small>
-    <p id="liveQ">—</p>
+  <div class="hud">
+    <div class="t a"><span id="lsA">Team 1</span><strong id="lsAn">0</strong></div>
+    <div class="mid"><small id="liveTag">In play</small><strong id="mScore">0</strong></div>
+    <div class="t b"><span id="lsB">Team 2</span><strong id="lsBn">0</strong></div>
   </div>
 
-  <!-- the face-off: board is up, buzzers are live, question still hidden -->
-  <div class="stage1" id="fbuzz" hidden>
-    <p>The board is up and the buzzers are live. The question is hidden on the TV.</p>
-    <button type="button" class="go" id="startQ">Start the round</button>
-  </div>
+  <div class="qbox"><p id="liveQ">—</p></div>
 
   <div class="buzzed" id="buzzed" hidden>
     <span class="lamp" id="buzzedLamp"></span>
@@ -593,7 +597,9 @@ textarea{resize:vertical;min-height:76px}
     <button type="button" id="buzzReset">Clear</button>
   </div>
 
-  <!-- who won the face-off, then who is guessing -->
+  <div class="verdict note" id="verdict"></div>
+
+  <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
     <label id="togLabel">Who won the face-off?</label>
     <div class="tt">
@@ -602,59 +608,84 @@ textarea{resize:vertical;min-height:76px}
     </div>
   </div>
 
-  <form class="guess" id="guessForm" autocomplete="off" hidden>
-    <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false">
-    <button type="submit">Go</button>
-  </form>
-  <button type="button" class="wrongbtn" id="wrongBtn" hidden>&#x2715;&nbsp; Wrong answer</button>
+  <div class="banner" id="banner" hidden></div>
 
-  <div class="clockbar" id="clockbar" hidden>
-    <label for="tsecs">Clock</label>
-    <input id="tsecs" class="secs" type="number" min="3" max="120" step="1" value="5"
-           inputmode="numeric" aria-label="Seconds on the clock">
-    <span class="left" id="tleft"></span>
-    <button type="button" class="go2" id="tgo" aria-label="Start the clock">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="13" r="8"/>
-        <path d="M12 9v4l2.5 2"/>
-        <path d="M9 2h6"/>
-      </svg>
-    </button>
-  </div>
-  <div class="timeup" id="timeup" hidden>
-    <p>Time is up. Count it as wrong?</p>
-    <div class="row">
-      <button type="button" class="yes" id="tStrike">Wrong</button>
-      <button type="button" id="tLetGo">Let it go</button>
-    </div>
-  </div>
-  <div class="verdict note" id="verdict"></div>
   <div class="fixit" id="fixit" hidden>
     <button type="button" id="fixBtn">That one was right</button>
     <ul class="fixup" id="fixup" hidden></ul>
     <p class="fixnote" id="fixnote" hidden>Pick the tile it belongs to. The wording gets saved, so it counts next time.</p>
   </div>
-  <div class="tally score">
-    <div><span>Found</span><strong id="mFound">0</strong></div>
-    <div><span>Strikes</span><strong id="mStrikes">0</strong></div>
-    <div><span>Board</span><strong id="mScore">0</strong></div>
-  </div>
-  <div class="scores" id="liveScores">
-    <div class="a"><span id="lsA">Team 1</span><strong id="lsAn">0</strong></div>
-    <div class="b"><span id="lsB">Team 2</span><strong id="lsBn">0</strong></div>
-  </div>
 
-  <div class="ansbar">
+  <div class="ansbar" id="ansbar">
     <span>Answers</span>
-    <button type="button" class="peek" id="showAns" aria-pressed="false">Show answers</button>
+    <button type="button" class="peek" id="showAns" aria-pressed="true">Hide answers</button>
   </div>
   <ul class="found" id="found"></ul>
-
-  <div class="btns">
-    <button id="revealAll" hidden>Reveal the rest on the TV</button>
-    <button class="go" id="next" hidden>Next question</button>
-  </div>
 </section>
+
+<!-- time ran out -->
+<div class="timeup" id="timeup" hidden>
+  <p>Time is up. Count it as wrong?</p>
+  <div class="row">
+    <button type="button" class="yes" id="tStrike">Wrong</button>
+    <button type="button" id="tLetGo">Let it go</button>
+  </div>
+</div>
+
+<!-- the bar at the bottom: only what this stage needs -->
+<div class="dock" id="dock" hidden>
+  <div class="in">
+    <div class="grp" id="dockPick"><button type="button" class="go" id="start">Show the board</button></div>
+    <div class="grp" id="dockBuzz" hidden><button type="button" class="go" id="startQ">Start the round</button></div>
+    <div class="grp" id="dockAns" hidden>
+      <button type="button" class="wrong" id="wrongBtn">&#x2715; Wrong</button>
+      <button type="button" class="clock" id="tgo" aria-label="Start the clock">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>
+        <span id="tleft"></span></button>
+      <button type="button" class="type" id="typeBtn">Type</button>
+    </div>
+    <div class="grp" id="dockDone" hidden>
+      <button type="button" id="revealAll" hidden>Reveal rest</button>
+      <button type="button" class="go" id="next">Next round</button>
+    </div>
+    <button type="button" class="more" id="moreBtn" aria-label="More">&#x22EF;</button>
+  </div>
+</div>
+
+<!-- typing an answer: the box sits at the top so the keyboard never covers it -->
+<div class="modal top" id="typeModal" hidden>
+  <form class="sheet" id="guessForm" autocomplete="off">
+    <small id="typeQ"></small>
+    <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <div class="row">
+      <button type="button" id="typeCancel">Cancel</button>
+      <button type="submit" class="go">Go</button>
+    </div>
+  </form>
+</div>
+
+<!-- the rest -->
+<div class="modal" id="menu" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="More">
+    <div id="mnTeam" hidden>
+      <label>Guessing team</label>
+      <div class="tt">
+        <button type="button" id="mtog0" class="a"></button>
+        <button type="button" id="mtog1" class="b"></button>
+      </div>
+    </div>
+    <div id="mnClock" hidden>
+      <label for="tsecs">Clock seconds</label>
+      <input id="tsecs" type="number" min="3" max="120" step="1" value="5" inputmode="numeric">
+    </div>
+    <div class="menubtns">
+      <button type="button" id="another">Another question</button>
+      <button type="button" id="browse">Browse all questions</button>
+      <button type="button" id="toGames">Back to my games</button>
+      <button type="button" class="ghost" id="menuClose">Close</button>
+    </div>
+  </div>
+</div>
 
 <!-- the face-off winner chooses -->
 <div class="modal" id="ppModal" hidden>
@@ -1103,7 +1134,7 @@ let guessing = null;          // the team answering now, 0 or 1
 let faceWinner = null;        // who won the face-off, while Pass or Play is asked
 let stealFrom = null;         // the team that struck out and may lose the pot
 let lastAward = null;         // { team, points }, so a mistake can be taken back
-let showAnswers = false;      // the host's own peek at the board
+let showAnswers = true;       // the host's own list of answers; hide it if the room can see the phone
 const lateShown = new Set();  // tiles opened after the round, silently
 
 const teamLabel = i => teamNames[i] || DEFAULT_TEAMS[i];
@@ -1115,8 +1146,7 @@ function resetRound(){
   lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? multFor(roundIx) : 1;     // from the round's place, never stored
-  $('mFound').textContent = 0;
-  $('mStrikes').textContent = 0;
+  showAnswers = true;
   $('mScore').textContent = 0;
   $('next').hidden = true;
   $('revealAll').hidden = true;
@@ -1136,7 +1166,7 @@ $('start').addEventListener('click', ()=>{
   });
   sendTeams();
   phase = 'buzz';
-  say('Face-off. Get one player from each team up front.', 'note');
+  say('Face-off: one player from each team up front.', 'note');
   only('live');
   paintLive();
 });
@@ -1146,9 +1176,8 @@ $('startQ').addEventListener('click', ()=>{
   if(phase !== 'buzz') return;
   room.send('question', { q: current.q });
   phase = 'faceoff';
-  say('Read the question. Type what the face-off players say, then pick who won.', 'note');
+  say('Read the question. Tap what they say, or Type it. Then pick who won.', 'note');
   paintLive();
-  $('guess').focus();
 });
 
 function say(t, kind){ $('verdict').textContent = t; $('verdict').className = 'verdict ' + (kind||'note'); }
@@ -1164,34 +1193,54 @@ function paintScores(){
    here rather than toggled piecemeal. */
 function paintLive(){
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
-  $('liveTag').textContent = phase === 'buzz' ? 'Face-off · question hidden on the TV'
-    : (game ? 'Round ' + (roundIx + 1) + (mult > 1 ? ' · ×' + mult + ' at the end' : '') : 'In play');
+  $('liveTag').textContent = phase === 'buzz' ? 'Face-off'
+    : (game ? 'Round ' + (roundIx + 1) + (mult > 1 ? ' · ×' + mult : '') : 'In play');
   $('liveQ').textContent = current ? current.q : '—';
-  $('fbuzz').hidden = phase !== 'buzz';
-  $('guessForm').hidden = !answering;
-  $('wrongBtn').hidden = !answering;
-  $('clockbar').hidden = !answering;
   if(!answering) $('timeup').hidden = true;
 
-  const tog = $('teamTog');
-  tog.hidden = !(answering || phase === 'claim' || phase === 'done');
-  tog.classList.toggle('steal', phase === 'steal');
-  $('togLabel').textContent =
-    phase === 'faceoff' ? 'Who won the face-off?' :
-    phase === 'claim'   ? 'Who gets the board?' :
-    phase === 'steal'   ? 'Chance to steal' : 'Guessing team';
+  // the team choice only exists when a team has to be chosen
+  $('teamTog').hidden = !(phase === 'faceoff' || phase === 'claim');
+  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?' : 'Who won the face-off?';
   [0, 1].forEach(i => {
-    const b = $('tog' + i);
-    b.textContent = teamLabel(i);
-    b.classList.toggle('on', phase !== 'faceoff' && phase !== 'claim' && guessing === i);
-    b.disabled = phase === 'done';
+    $('tog' + i).textContent = teamLabel(i);
+    const m = $('mtog' + i);
+    m.textContent = teamLabel(i);
+    m.classList.toggle('on', guessing === i);
   });
-  $('mStrikes').textContent = strikes;
+
+  // while a team is guessing, one line says who and how many strikes are left
+  const bn = $('banner');
+  bn.hidden = !(phase === 'play' || phase === 'steal');
+  bn.classList.toggle('steal', phase === 'steal');
+  if(phase === 'play'){
+    const pips = Array.from({ length: strikeCap }, (_, i) => i < strikes ? '\u2715' : '\u25CB').join(' ');
+    bn.innerHTML = '<span></span><span class="pips"></span>';
+    bn.children[0].textContent = teamLabel(guessing) + ' guessing';
+    bn.children[1].textContent = pips;
+  } else if(phase === 'steal'){
+    bn.textContent = 'Chance to steal: ' + teamLabel(guessing) + ' gets one answer';
+  }
+
+  $('ansbar').hidden = $('found').hidden = phase === 'buzz';
   $('mScore').textContent = score;
-  $('mFound').textContent = revealed.length;
   paintScores();
   paintHostBoard();
+  paintDock();
 }
+
+/* The bar at the bottom holds the one thing to do next, and nothing else. */
+function paintDock(){
+  const onPick = !$('pick').hidden, onLive = !$('live').hidden;
+  const d = $('dock');
+  d.hidden = !(onPick || onLive);
+  document.body.classList.toggle('docked', !d.hidden);
+  $('dockPick').hidden = !onPick;
+  $('dockBuzz').hidden = !(onLive && phase === 'buzz');
+  $('dockAns').hidden = !(onLive && ['faceoff', 'play', 'steal'].includes(phase));
+  $('dockDone').hidden = !(onLive && phase === 'done');
+}
+['pick', 'live', 'list'].forEach(id =>
+  new MutationObserver(paintDock).observe($(id), { attributes: true, attributeFilter: ['hidden'] }));
 
 /* ---- the host's own view of the board ---- */
 /* Found answers are always listed. The rest stay covered until the host asks
@@ -1208,7 +1257,7 @@ function paintHostBoard(){
   ul.innerHTML = '';
   if(!current) return;
   const btn = $('showAns');
-  btn.classList.toggle('on', showAnswers);
+  btn.classList.toggle('on', !showAnswers);
   btn.textContent = showAnswers ? 'Hide answers' : 'Show answers';
   btn.setAttribute('aria-pressed', String(showAnswers));
   const done = phase === 'done';
@@ -1217,19 +1266,24 @@ function paintHostBoard(){
     const li = document.createElement('li');
     const open = revealed.includes(i);
     const see = open || showAnswers || done;
-    li.className = open ? '' : lateShown.has(i) ? 'late' : see ? 'hidden-ans' : 'cover';
+    const tappable = !open && see && !lateShown.has(i) && (canScore || done);
+    li.className = open ? '' : lateShown.has(i) ? 'late' : tappable ? 'tap' + (canScore ? '' : ' eye')
+      : see ? 'hidden-ans' : 'cover';
     li.innerHTML = '<span class="num"></span><span class="label"></span><span class="pts"></span>';
     li.querySelector('.num').textContent = i + 1;
     li.querySelector('.label').textContent = see ? a.t : 'Hidden';
     li.querySelector('.pts').textContent = see ? a.p : '';
-    if(!open && see && !lateShown.has(i) && (canScore || done)){
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rev' + (canScore ? ' score' : '');
-      b.innerHTML = canScore ? TICK : EYE;
-      b.setAttribute('aria-label', canScore ? 'Count "' + a.t + '" as right' : 'Show "' + a.t + '" on the TV');
-      b.addEventListener('click', ()=> canScore ? correct(i, null) : revealLate(i));
-      li.appendChild(b);
+    if(tappable){
+      const go = ()=> canScore ? correct(i, null) : revealLate(i);
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', (canScore ? 'Count "' : 'Show "') + a.t + (canScore ? '" as right' : '" on the TV'));
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      const g = document.createElement('span');
+      g.className = 'glyph';
+      g.innerHTML = canScore ? TICK : EYE;
+      li.appendChild(g);
     }
     ul.appendChild(li);
   });
@@ -1284,9 +1338,8 @@ function beginPlay(team){
   phase = 'play';
   strikes = 0;                      // face-off misses never counted
   sendTurn();
-  say(teamLabel(team) + ' is guessing. ' + strikeCap + ' strikes and the other team can steal.', 'note');
+  say('Tap each answer they get right.', 'note');
   paintLive();
-  $('guess').focus();
 }
 $('ppPlay').addEventListener('click', ()=> beginPlay(faceWinner));
 $('ppPass').addEventListener('click', ()=> beginPlay(1 - faceWinner));
@@ -1330,7 +1383,7 @@ function wrong(label){
       phase = 'steal';
       stopTimer(true);
       room.send('steal', { team: guessing, name: teamLabel(guessing) });
-      say(strikeCap + ' strikes. ' + teamLabel(guessing) + ' gets one answer to steal.', 'bad');
+      say('Strike out. One answer to steal: tap it or Type it.', 'bad');
     }
     paintLive();
     return;
@@ -1456,9 +1509,13 @@ if(typeof Host !== 'undefined'){
    handed to the other team. Then the answer counts as right. */
 let fixFrom = null;               // the stage the wrong call was made in
 
+let fixTimer = null;
 function offerFix(phrase, from){
   lastWrong = phrase;
   fixFrom = from;
+  clearTimeout(fixTimer);
+  // the chip is only for the moment right after a wrong call
+  fixTimer = setTimeout(()=>{ if($('fixup').hidden) clearFix(); }, 8000);
   $('fixBtn').textContent = phrase ? 'Was "' + phrase + '" right?' : 'That one was right';
   $('fixit').hidden = false;
   $('fixup').hidden = true;
@@ -1466,6 +1523,7 @@ function offerFix(phrase, from){
 }
 
 function clearFix(){
+  clearTimeout(fixTimer);
   lastWrong = null;
   fixFrom = null;
   $('fixit').hidden = true;
@@ -1532,6 +1590,7 @@ $('guessForm').addEventListener('submit', e=>{
   const raw = $('guess').value.trim();
   if(!raw) return;
   $('guess').value = '';
+  closeType();
   const from = phase;
 
   const idx = bestMatch(raw, current.answers);
@@ -1578,6 +1637,34 @@ function finishGame(){
     : teamLabel(w) + ' win "' + done + '", ' + teamScore[w] + ' to ' + teamScore[1 - w] + '.';
 }
 
+/* ---- typing an answer ---- */
+function openType(){
+  if(!['faceoff', 'play', 'steal'].includes(phase)) return;
+  $('typeQ').textContent = current ? current.q : '';
+  $('typeModal').hidden = false;
+  setTimeout(()=> $('guess').focus(), 30);
+}
+function closeType(){ $('typeModal').hidden = true; $('guess').blur(); }
+$('typeBtn').addEventListener('click', openType);
+$('typeCancel').addEventListener('click', closeType);
+$('typeModal').addEventListener('click', e => { if(e.target === $('typeModal')) closeType(); });
+
+/* ---- the rest of the controls ---- */
+function openMenu(){
+  const inLive = !$('live').hidden;
+  $('mnTeam').hidden = !(phase === 'play' || phase === 'steal');
+  $('mnClock').hidden = !inLive;
+  $('another').hidden = inLive || !!game;
+  $('browse').hidden = inLive || !!game;
+  $('menu').hidden = false;
+}
+function closeMenu(){ $('menu').hidden = true; }
+$('moreBtn').addEventListener('click', openMenu);
+$('menuClose').addEventListener('click', closeMenu);
+$('menu').addEventListener('click', e => { if(e.target === $('menu')) closeMenu(); });
+['another', 'browse', 'toGames'].forEach(id => $(id).addEventListener('click', closeMenu));
+[0, 1].forEach(i => $('mtog' + i).addEventListener('click', ()=>{ pickTeam(i); closeMenu(); }));
+
 /* ---- the clock ---- */
 /* The host starts it, the TV counts it down, and running out does nothing on
    its own. Somebody in the room always has an opinion about whether that
@@ -1585,11 +1672,11 @@ function finishGame(){
 let tTimer = null, tLeft = 0;
 
 function paintTimer(){
-  const bar = $('clockbar'), live = tTimer !== null;
-  bar.classList.toggle('on', live);
-  bar.classList.toggle('hurry', live && tLeft <= 3);
+  const btn = $('tgo'), live = tTimer !== null;
+  btn.classList.toggle('on', live);
+  btn.classList.toggle('hurry', live && tLeft <= 3);
   $('tleft').textContent = live ? tLeft : '';
-  $('tgo').setAttribute('aria-label', live ? 'Stop the clock' : 'Start the clock');
+  btn.setAttribute('aria-label', live ? 'Stop the clock' : 'Start the clock');
 }
 
 function stopTimer(quiet){
@@ -1605,6 +1692,7 @@ function stopTimer(quiet){
 function startTimer(){
   const secs = Math.max(3, Math.min(120, parseInt($('tsecs').value, 10) || 5));
   $('tsecs').value = secs;
+  try { localStorage.setItem('sfg-clock', String(secs)); } catch (err) {}
   clearInterval(tTimer);
   $('timeup').hidden = true;
   tLeft = secs;
@@ -1621,6 +1709,7 @@ function startTimer(){
   room.send('timer', { secs });
 }
 
+try { $('tsecs').value = localStorage.getItem('sfg-clock') || 5; } catch (err) {}
 $('tgo').addEventListener('click', ()=>{
   if(tTimer !== null) stopTimer(); else startTimer();
 });
@@ -1778,8 +1867,7 @@ function quickPlay(){
   room.send('roundintro', { n: introNo + 1, teams: teamNames });
   only('pick');
   $('pickHead').textContent = 'Pick a question';
-  $('pickLead').textContent = 'Answers stay hidden unless you ask for them. ' +
-                              'Show the board when the room is ready.';
+  $('pickLead').textContent = '';
   $('another').hidden = false;
   $('browse').hidden = false;
   showPick(current || randomQuestion());
@@ -2305,7 +2393,7 @@ function forgetGame(){
   room.send = (type, data) => { const r = send(type, data); if(role === 'host') saveSoon(); return r; };
 }
 // the few host moves that tell the room nothing
-['showAns', 'tog0', 'tog1', 'ppBack'].forEach(id => $(id).addEventListener('click', saveSoon));
+['showAns', 'tog0', 'tog1', 'mtog0', 'mtog1', 'ppBack'].forEach(id => $(id).addEventListener('click', saveSoon));
 window.addEventListener('pagehide', ()=>{ if(saveTimer){ clearTimeout(saveTimer); saveGame(); } });
 
 function resumeGame(){
@@ -2325,8 +2413,7 @@ function resumeGame(){
     else {
       only('pick');
       $('pickHead').textContent = 'Pick a question';
-      $('pickLead').textContent = 'Answers stay hidden unless you ask for them. ' +
-                                  'Show the board when the room is ready.';
+      $('pickLead').textContent = '';
       $('another').hidden = false;
       $('browse').hidden = false;
       showPick(current);
