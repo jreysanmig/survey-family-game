@@ -613,7 +613,7 @@ const room = joinRoom(code, msg => {
   }
   if(msg.type === 'start'){
     showScreen('stage');
-    setQuestion(msg.q, false);
+    setQuestion(msg.q, !!msg.q);
     setTurn(null);
     hideSteal();
     $('tag').textContent = msg.tag || ('ROUND ' + (roundNo || ++roundNo));

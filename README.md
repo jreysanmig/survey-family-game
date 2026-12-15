@@ -9,12 +9,12 @@ the round from their phone.
    code. The host scans it and runs the game from their phone. Buzzer phones
    are optional: they scan the same QR, choose "I am playing" and pick a team.
 2. Each round opens with its card on the TV (Round 1 also names the teams).
-3. **Show the board**: the tiles go up with the question hidden, and the
-   face-off starts. A buzzer phone is always live: a press lights that team's
-   lamp on the TV for three seconds, and presses while it is lit are ignored.
-4. **Start the round**: the question appears. Face-off answers are typed (or
-   tapped on the host's answer list). A miss shows a big X but is not a strike;
-   a hit opens the tile and adds to the board total.
+3. **Start Face-off**: the board and the question go up together. A buzzer phone
+   is always live: a press lights that team's lamp on the TV for three
+   seconds, and presses while it is lit are ignored.
+4. Face-off answers are tapped on the host's answer list (or typed). A miss
+   shows a big X but is not a strike; a hit opens the tile and adds to the
+   board total.
 5. The host taps **who won the face-off**, then asks them **Pass or Play**.
    Pass hands the board to the other team. The toggle becomes the guessing
    team.
@@ -32,7 +32,7 @@ The host can overrule at every step: switch the guessing team by tapping it,
 a steal), and the answer list can count any tile as right with one tap.
 
 The host's phone keeps each stage to what it needs: scores and the board total
-in a strip on top, one status line, and a pinned bar at the bottom (Show the
+in a strip on top (the guessing team's box is outlined and shows its strikes), one status line, and a pinned bar at the bottom (Show the
 board → Start the round → Wrong / clock / Type → Next round, plus a "more" menu
 for switching the guessing team, the clock length and leaving the game). Answers
 are scored by tapping their row; Type opens a box at the top of the screen so the
