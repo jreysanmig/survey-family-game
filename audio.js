@@ -330,10 +330,48 @@ const Sound = (() => {
       }
     },
 
-    // one beat of the clock, for the last few seconds of a countdown
-    tick(){
+    /* One beat of the clock. A short wooden knock rather than a beep, since
+       it lands every second for the whole countdown and a beep would wear
+       the room out. It sharpens and gets louder for the last few. */
+    tick(urgent){
       if(!ctx || !on) return;
-      blip(1180, ctx.currentTime, 0.07, 'square', 0.16);
+      const t = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.03);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for(let i = 0; i < len; i++)
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+      const src = ctx.createBufferSource();
+      const bp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      src.buffer = buf;
+      bp.type = 'bandpass';
+      bp.frequency.value = urgent ? 2400 : 1500;
+      bp.Q.value = urgent ? 7 : 4;
+      g.gain.value = urgent ? 0.5 : 0.26;
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t);
+      // a little body under the knock
+      blip(urgent ? 920 : 620, t, 0.05, 'triangle', urgent ? 0.2 : 0.11);
+    },
+
+    // the card between rounds: a short rising sting, no crowd
+    roundIntro(){
+      if(!ctx || !on) return;
+      duck(1.6);
+      const t = ctx.currentTime;
+      [392.00, 523.25, 659.25, 783.99].forEach((f, i) => {
+        blip(f, t + i * 0.085, 0.5, 'triangle', 0.3);
+        blip(f * 2, t + i * 0.085, 0.3, 'sine', 0.1);
+      });
+      const k = ctx.createOscillator(), kg = ctx.createGain();
+      k.type = 'sine';
+      k.frequency.setValueAtTime(130, t);
+      k.frequency.exponentialRampToValueAtTime(46, t + 0.4);
+      kg.gain.setValueAtTime(0.34, t);
+      kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      k.connect(kg); kg.connect(master);
+      k.start(t); k.stop(t + 0.8);
     },
 
     // the clock running out: two blasts of a klaxon, hard to miss across a room

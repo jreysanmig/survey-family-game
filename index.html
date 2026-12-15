@@ -107,11 +107,19 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .slot.late .back .pt{background:#E4D9BE}
 @media (prefers-reduced-motion:reduce){.flip{transition:none}}
 
-/* floor: team, round pot, team */
+/* the row under the question: round pot in the middle, whoever buzzed to the
+   right of it. Three fixed columns so the pot sits dead centre whatever else
+   is in the row, and the row is always here, so nothing below it ever moves. */
+.midrow{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  gap:clamp(14px,1.6vw,26px)}
+.midrow .meter{grid-column:2}
+.midrow .buzz{grid-column:3;justify-self:start}
+
+/* floor: team, clock, team */
 .floor{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:clamp(14px,1.6vw,26px)}
-/* fixed columns: with the teams hidden the pot must stay dead centre */
+/* fixed columns: with the teams hidden the clock must stay dead centre */
 .floor .team.a{grid-column:1}
-.floor .meter{grid-column:2}
+.floor .clock{grid-column:2}
 .floor .team.b{grid-column:3}
 .team{display:flex;flex-direction:column;gap:clamp(7px,1vh,12px)}
 .team.a{justify-self:start;align-items:flex-start}
@@ -126,11 +134,15 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   border:var(--line) solid var(--ink);border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink)}
 .team .num{font-family:var(--font-display);font-size:clamp(22px,2.6vw,46px);line-height:1;color:var(--ink);
   font-variant-numeric:tabular-nums}
-.meter{justify-self:center;display:flex;align-items:center;background:var(--sun);
-  padding:clamp(6px,.9vh,10px) clamp(22px,2.6vw,42px);
+.meter{justify-self:center;display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);
+  background:var(--sun);padding:clamp(6px,.9vh,10px) clamp(22px,2.6vw,42px);
   border:var(--line) solid var(--ink);border-radius:22px;box-shadow:var(--drop) var(--drop) 0 var(--ink)}
 .meter strong{font-family:var(--font-display);font-weight:400;font-size:clamp(22px,2.6vw,46px);
   line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+/* double or triple points, so the room knows this round is worth more */
+.meter .mult{font-family:var(--font-display);font-size:clamp(14px,1.5vw,26px);line-height:1;
+  color:var(--cream);background:var(--ink);border-radius:999px;
+  padding:clamp(4px,.6vh,8px) clamp(10px,1.1vw,18px)}
 
 /* whoever buzzed first */
 /* sits in the column between the question and the board, so it can never
@@ -147,19 +159,48 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 @media (prefers-reduced-motion:reduce){.buzz.on{animation:none}}
 
 /* the clock, when the game master starts one */
-/* same column as the buzz banner, so neither can cover the question */
-.clock{position:relative;z-index:7;flex:none;display:none;align-self:center;
-  background:var(--sun);color:var(--ink);border:var(--line) solid var(--ink);border-radius:999px;
+/* it takes the slot and the size the pot used to have, and is only ever made
+   invisible rather than removed, so the row keeps its height and the answer
+   tiles do not jump when it comes and goes */
+.clock{justify-self:center;visibility:hidden;
+  background:var(--cream);color:var(--ink);border:var(--line) solid var(--ink);border-radius:22px;
   box-shadow:var(--drop) var(--drop) 0 var(--ink);
-  padding:clamp(2px,.5vh,8px) clamp(34px,4.6vw,86px);
-  font-family:var(--font-display);font-size:clamp(38px,5.4vw,96px);line-height:1.1;
+  padding:clamp(6px,.9vh,10px) clamp(22px,2.6vw,42px);
+  min-width:clamp(96px,9vw,168px);text-align:center;
+  font-family:var(--font-display);font-size:clamp(22px,2.6vw,46px);line-height:1;
   font-variant-numeric:tabular-nums;white-space:nowrap}
-.clock.on{display:block}
+.clock::before{content:'0';visibility:hidden}   /* holds the box open when empty */
+.clock.on{visibility:visible}
+.clock.on::before{content:none}
 .clock.hurry{background:var(--coral);color:#fff;
   animation:beat .5s ease-in-out infinite alternate}
 .clock.out{background:var(--coral);color:#fff}
 @keyframes beat{from{transform:scale(1)}to{transform:scale(1.09)}}
 @media (prefers-reduced-motion:reduce){.clock.hurry{animation:none}}
+
+/* the card between rounds, in place of the QR screen */
+.intro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:clamp(18px,3vh,40px);text-align:center}
+.intro .r{display:block;font-family:var(--font-display);color:var(--cream);
+  font-size:clamp(46px,11vw,190px);line-height:.95;letter-spacing:-.01em;
+  text-shadow:0 10px 0 rgba(0,0,0,.28);
+  animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both}
+.intro .m{display:inline-block;font-family:var(--font-display);font-weight:400;
+  font-size:clamp(18px,3vw,54px);color:var(--ink);background:var(--sun);
+  border:var(--line) solid var(--ink);border-radius:999px;
+  box-shadow:var(--drop) var(--drop) 0 var(--ink);
+  padding:clamp(8px,1.4vh,18px) clamp(24px,3.4vw,62px);
+  animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) .34s both}
+.intro .q{max-width:84%;font-size:clamp(14px,1.5vw,26px);font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,246,230,.6);
+  animation:fadeUp .5s ease-out .62s both}
+@keyframes stampIn{0%{transform:scale(2.1);opacity:0}
+  62%{transform:scale(.95);opacity:1}
+  100%{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .intro .r,.intro .m,.intro .q{animation:none}
+}
 
 /* every tile up: confetti and a stamped card */
 .party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
@@ -233,20 +274,32 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       <span class="tag" id="tag">ROUND 1</span>
       <h1 id="question">—</h1>
     </div>
-    <div class="buzz" id="buzz" aria-live="polite"></div>
-    <div class="clock" id="clock" aria-hidden="true"></div>
+    <div class="midrow">
+      <div class="meter">
+        <strong id="score">0</strong>
+        <span class="mult" id="mult" hidden></span>
+      </div>
+      <div class="buzz" id="buzz" aria-live="polite"></div>
+    </div>
     <ol class="board" id="board"></ol>
     <div class="floor">
       <div class="team a" id="teamA" hidden>
         <span class="who" id="nameA">TEAM 1</span>
         <div class="box"><span class="num" id="scoreA">0</span></div>
       </div>
-      <div class="meter"><strong id="score">0</strong></div>
+      <div class="clock" id="clock" aria-hidden="true"></div>
       <div class="team b" id="teamB" hidden>
         <span class="who" id="nameB">TEAM 2</span>
         <div class="box"><span class="num" id="scoreB">0</span></div>
       </div>
     </div>
+  </div>
+
+  <!-- between rounds, in place of the QR screen -->
+  <div class="intro" id="intro" hidden>
+    <span class="r" id="introR">ROUND 2</span>
+    <strong class="m" id="introM" hidden></strong>
+    <p class="q" id="introQ"></p>
   </div>
 
 </div>
@@ -310,7 +363,7 @@ function sizeTiles(rows){
   const board = $('board');
   const gap = parseFloat(getComputedStyle(board).rowGap) || 0;
   const room = board.clientHeight - gap * (rows - 1);
-  const h = Math.max(54, Math.min(138, Math.floor(room / rows)));
+  const h = Math.max(46, Math.min(138, Math.floor(room / rows)));
   board.style.setProperty('--tile-h', h + 'px');
 }
 
@@ -435,14 +488,34 @@ const room = joinRoom(code, msg => {
     };
     show('teamA', msg.a && msg.a.name, msg.a && msg.a.score, 'nameA', 'scoreA');
     show('teamB', msg.b && msg.b.name, msg.b && msg.b.score, 'nameB', 'scoreB');
+    refit();                     // the floor just changed height; retune the tiles
+    return;
+  }
+  /* the card between rounds. It holds until the game master starts, so the
+     room sees what is coming instead of the QR screen they joined from. */
+  if(msg.type === 'roundintro'){
+    showScreen('intro');
+    const n = msg.n || ++roundNo;
+    roundNo = n;
+    $('introR').textContent = 'ROUND ' + n;
+    const mult = Number(msg.mult) || 1;
+    $('introM').hidden = mult <= 1;
+    $('introM').textContent = mult === 2 ? 'DOUBLE POINTS'
+      : mult === 3 ? 'TRIPLE POINTS' : mult + '× POINTS';
+    // the last round is worth saying out loud; the others speak for themselves
+    $('introQ').textContent = msg.of && n >= msg.of ? 'Last round' : '';
+    restart($('introR'), $('introM'), $('introQ'));
+    Sound.roundIntro();
     return;
   }
   if(msg.type === 'start'){
-    $('lobby').hidden = true;
-    $('stage').hidden = false;
+    showScreen('stage');
     $('question').textContent = msg.q;
-    $('tag').textContent = msg.tag || ('ROUND ' + (++roundNo));
+    $('tag').textContent = msg.tag || ('ROUND ' + (roundNo || ++roundNo));
     $('score').textContent = 0;
+    const mult = Number(msg.mult) || 1;
+    $('mult').hidden = mult <= 1;
+    $('mult').textContent = '×' + mult;
     strikeTo(0);
     stopParty();
     stopClock();
@@ -476,12 +549,10 @@ const room = joinRoom(code, msg => {
     b.classList.remove('on');
     void b.offsetWidth;
     b.classList.add('on');
-    refit();
     return;
   }
   if(msg.type === 'buzzopen'){
     $('buzz').classList.remove('on');
-    refit();
     return;
   }
   if(msg.type === 'strike'){
@@ -502,11 +573,26 @@ const room = joinRoom(code, msg => {
   }
   if(msg.type === 'lobby'){
     stopClock();
-    $('stage').hidden = true;
-    $('lobby').hidden = false;
+    showScreen('lobby');
     setStatus('Game master connected', true);
   }
 });
+
+/* One of the three screens at a time: the QR to join by, the card between
+   rounds, or the board. */
+function showScreen(which){
+  ['lobby','intro','stage'].forEach(id => { $(id).hidden = id !== which; });
+}
+
+// replay a CSS entrance on an element that is already in the document
+function restart(){
+  [...arguments].forEach(el => {
+    const was = el.style.animation;
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = was || '';
+  });
+}
 
 /* ---- the clock ---- */
 /* The game master starts and stops it; this page just counts, so the number
@@ -526,18 +612,18 @@ function stopClock(){
   clockTimer = null;
   $('clock').className = 'clock';
   $('clock').textContent = '';
-  refit();
 }
 
 function runClock(secs){
   clearInterval(clockTimer);
   let left = Math.max(1, Math.min(600, Math.round(Number(secs) || 5)));
   paintClock(left);
-  refit();
+  Sound.tick();
   clockTimer = setInterval(()=>{
     left--;
     paintClock(left);
-    if(left > 0){ if(left <= 3) Sound.tick(); return; }
+    // every second, so the room can hear the clock as well as watch it
+    if(left > 0){ Sound.tick(left <= 3); return; }
     clearInterval(clockTimer);
     clockTimer = null;
     Sound.timeUp();
@@ -557,6 +643,14 @@ function refit(){
   if(n) sizeTiles(n > 4 ? Math.ceil(n / 2) : n);
 }
 addEventListener('resize', refit);
+
+/* Anything that changes the room around the board — the team blocks arriving,
+   a rotation, a window resize — changes how much height the tiles have. Watch
+   the board itself rather than trying to remember every cause. Setting the
+   tile height does not change the board's own box, so this cannot loop. */
+if(window.ResizeObserver){
+  new ResizeObserver(()=>refit()).observe($('board'));
+}
 </script>
 </body>
 </html>
