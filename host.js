@@ -90,7 +90,7 @@ const Host = (() => {
       created: Date.parse(r.created_at) || 0,
       updated: Date.parse(r.updated_at) || 0
     }));
-    const games = (g.data || []).map(r => ({
+    const games = (g.data || []).map(r => unpackGame({
       id: r.id, name: r.name, rounds: r.rounds || [],
       created: Date.parse(r.created_at) || 0,
       updated: Date.parse(r.updated_at) || 0
@@ -107,12 +107,33 @@ const Host = (() => {
     })), { onConflict: 'owner,id' });
   }
 
+  /* The games table only has name and rounds, so a game's own settings (the
+     team names, the strike count) ride along on the first round under _game
+     and come off again on the way back. The local copy never carries it. */
+  function packRounds(g){
+    const rounds = (g.rounds || []).map(r => Object.assign({}, r));
+    const extra = {};
+    if(Array.isArray(g.teams)) extra.teams = g.teams.slice(0, 2);
+    if(g.strikes) extra.strikes = g.strikes;
+    if(rounds.length && Object.keys(extra).length) rounds[0]._game = extra;
+    return rounds;
+  }
+  function unpackGame(g){
+    const first = g.rounds[0];
+    if(first && first._game){
+      if(Array.isArray(first._game.teams)) g.teams = first._game.teams;
+      if(first._game.strikes) g.strikes = first._game.strikes;
+      g.rounds = g.rounds.map(r => { const c = Object.assign({}, r); delete c._game; return c; });
+    }
+    return g;
+  }
+
   async function pushGames(games){
     const c = db();
     if(!c || !user || !games.length) return;
     await c.from('games').upsert(games.map(g => ({
       id: g.id, owner: user.id, name: g.name || 'Untitled game',
-      rounds: g.rounds || [], updated_at: new Date(stamp(g) || Date.now()).toISOString()
+      rounds: packRounds(g), updated_at: new Date(stamp(g) || Date.now()).toISOString()
     })), { onConflict: 'owner,id' });
   }
 

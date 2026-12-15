@@ -36,6 +36,86 @@ const Sound = (() => {
     return true;
   }
 
+  /* The buzz-in: a modern phone ringing, the electronic trill of a desk or
+     office phone rather than an old bell. One unbroken ring of about two and a
+     half seconds, low and warm. It flips between two notes sixteen times a second, which
+     is what makes it trill, with a soft square wave under the sine to give
+     it that small-speaker edge. Not any brand's ringtone, just the generic
+     sound. Takes any context, so the same voice can be rendered offline. */
+  const BUZZ_LEN = 3;
+  const RINGS = [[0, 2.5]];                    // start, length: one ring, no gap
+  function buzzVoice(c, dest, t){
+    const hi = 440, lo = 349, rate = 16;        // the two notes and the trill speed
+    RINGS.forEach(([start, len]) => {
+      const at = t + start, end = at + len;
+      const env = c.createGain();
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(1, at + 0.02);
+      env.gain.setValueAtTime(1, end - 0.05);
+      env.gain.linearRampToValueAtTime(0, end);
+      env.connect(dest);
+      [['sine', 0.45], ['square', 0.11]].forEach(([type, gain]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type;
+        // the trill: hop between the two notes on a fixed grid
+        const step = 1 / rate;
+        for(let k = 0, x = at; x < end; k++, x += step)
+          o.frequency.setValueAtTime(k % 2 ? lo : hi, x);
+        g.gain.value = gain;
+        o.connect(g); g.connect(env);
+        o.start(at); o.stop(end + 0.02);
+      });
+    });
+  }
+
+  /* The wrong answer: an electromagnetic buzzer, the kind that runs off mains
+     power. Built from scratch, not a copy of any show's buzzer.
+     - The buzz: a sawtooth at a low hum (90 Hz), which carries a long ladder
+       of harmonics, roughened by a clipper.
+     - The colour: two resonances pick out the bright part of that ladder, a
+       strong one near 2.2 kHz and a weaker one near 4.8 kHz, with the low
+       end cut, so the ear hears "eeenk" rather than a hum.
+     - The shape: it hits at full volume, eases off a little in the first half
+       second, then stops dead after about a second. */
+  const WRONG_LEN = 1.0;
+  function wrongVoice(c, dest, t){
+    const end = t + WRONG_LEN, f = 90;
+
+    const drive = c.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for(let i = 0; i < curve.length; i++){
+      const x = i / (curve.length - 1) * 2 - 1;
+      curve[i] = Math.tanh(x * 2.5);
+    }
+    drive.curve = curve;
+    const low = c.createBiquadFilter();
+    low.type = 'highpass'; low.frequency.value = 760; low.Q.value = 0.9;
+    const r1 = c.createBiquadFilter();
+    r1.type = 'peaking'; r1.frequency.value = 2250; r1.Q.value = 0.9; r1.gain.value = 13;
+    const r2 = c.createBiquadFilter();
+    r2.type = 'peaking'; r2.frequency.value = 4800; r2.Q.value = 1.4; r2.gain.value = 15;
+    const top = c.createBiquadFilter();
+    top.type = 'lowpass'; top.frequency.value = 9000;
+
+    const out = c.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(WRONG_PEAK, t + 0.005);          // hits at once
+    out.gain.linearRampToValueAtTime(WRONG_PEAK * 0.72, t + 0.45);    // eases a little
+    out.gain.setValueAtTime(WRONG_PEAK * 0.72, end - 0.01);
+    out.gain.linearRampToValueAtTime(0, end);                         // and stops dead
+
+    drive.connect(low); low.connect(r1); r1.connect(r2); r2.connect(top);
+    top.connect(out); out.connect(dest);
+
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.value = f;
+    g.gain.value = 0.9;
+    o.connect(g); g.connect(drive);
+    o.start(t); o.stop(end + 0.01);
+  }
+  const WRONG_PEAK = 0.1;
+
   const BPM = 104;
   const BEAT = 60 / BPM;
   const STEP = BEAT / 2;          // eighth notes
@@ -200,6 +280,14 @@ const Sound = (() => {
       return on;
     },
 
+    // somebody got in first
+    buzz(){
+      if(!ctx || !on) return;
+      duck(BUZZ_LEN + 0.3);
+      buzzVoice(ctx, master, ctx.currentTime);
+    },
+    buzzVoice,
+
     // recorded sting if one is installed, otherwise three rising bells
     correct(){
       if(!ctx || !on) return;
@@ -213,29 +301,14 @@ const Sound = (() => {
       });
     },
 
-    // recorded clip if installed, otherwise a chiptune "lost a life" slide
+    // recorded clip if installed, otherwise the synthesised low buzzer
     wrong(){
       if(!ctx || !on) return;
       if(playClip('wrong', 1.8)) return;
-      duck(1.5);
-      const t = ctx.currentTime;
-      const notes = [392.00, 349.23, 293.66, 196.00];   // G F D G, falling
-      notes.forEach((f, i) => {
-        const at = t + i * 0.11;
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(f, at);
-        // slide down into the last note, the way an NES death jingle does
-        if(i === notes.length - 1) o.frequency.exponentialRampToValueAtTime(f * 0.6, at + 0.45);
-        g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(0.22, at + 0.01);
-        g.gain.setValueAtTime(0.22, at + (i === notes.length - 1 ? 0.3 : 0.08));
-        g.gain.exponentialRampToValueAtTime(0.0001, at + (i === notes.length - 1 ? 0.55 : 0.1));
-        o.connect(g); g.connect(master);
-        o.start(at); o.stop(at + 0.7);
-      });
+      duck(WRONG_LEN + 0.3);
+      wrongVoice(ctx, master, ctx.currentTime);
     },
+    wrongVoice,
 
     /* Every tile up. A cymbal crash, a brass fanfare over a held chord, and
        a room full of people clapping and cheering on top of it. */
