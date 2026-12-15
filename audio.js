@@ -68,66 +68,53 @@ const Sound = (() => {
     });
   }
 
-  /* The wrong answer: "eeeeeeeeenk!", an electric analog buzzer held for two
-     seconds. Built from scratch, not a copy of any show's buzzer.
-     - The buzz: sawtooth and square on one note, a few cents apart, through
-       a hard clipper, so it is all edges like a relay buzzer.
-     - The "eee": boosts where the human ear hears an ee vowel (about 2.3 and
-       3 kHz), and the low end cut away, so it sounds nasal and piercing.
-     - The "electric": the volume ripples a little at 120 Hz, the hum of
-       mains power under the buzz.
-     - The "nk!": the last few hundredths of a second drop in pitch and the
-       sound stops dead instead of fading. */
-  const WRONG_LEN = 2.0;
+  /* The wrong answer: an electromagnetic buzzer, the kind that runs off mains
+     power. Built from scratch, not a copy of any show's buzzer.
+     - The buzz: a sawtooth at a low hum (90 Hz), which carries a long ladder
+       of harmonics, roughened by a clipper.
+     - The colour: two resonances pick out the bright part of that ladder, a
+       strong one near 2.2 kHz and a weaker one near 4.8 kHz, with the low
+       end cut, so the ear hears "eeenk" rather than a hum.
+     - The shape: it hits at full volume, eases off a little in the first half
+       second, then stops dead after about a second. */
+  const WRONG_LEN = 1.0;
   function wrongVoice(c, dest, t){
-    const end = t + WRONG_LEN, f = 392;
+    const end = t + WRONG_LEN, f = 90;
 
     const drive = c.createWaveShaper();
     const curve = new Float32Array(1024);
     for(let i = 0; i < curve.length; i++){
       const x = i / (curve.length - 1) * 2 - 1;
-      curve[i] = Math.tanh(x * 6);
+      curve[i] = Math.tanh(x * 2.5);
     }
     drive.curve = curve;
     const low = c.createBiquadFilter();
-    low.type = 'highpass'; low.frequency.value = 300;
-    const ee1 = c.createBiquadFilter();
-    ee1.type = 'peaking'; ee1.frequency.value = 2300; ee1.Q.value = 4; ee1.gain.value = 12;
-    const ee2 = c.createBiquadFilter();
-    ee2.type = 'peaking'; ee2.frequency.value = 3000; ee2.Q.value = 5; ee2.gain.value = 8;
+    low.type = 'highpass'; low.frequency.value = 760; low.Q.value = 0.9;
+    const r1 = c.createBiquadFilter();
+    r1.type = 'peaking'; r1.frequency.value = 2250; r1.Q.value = 0.9; r1.gain.value = 13;
+    const r2 = c.createBiquadFilter();
+    r2.type = 'peaking'; r2.frequency.value = 4800; r2.Q.value = 1.4; r2.gain.value = 15;
     const top = c.createBiquadFilter();
-    top.type = 'lowpass'; top.frequency.value = 6000;
-
-    // the mains hum riding on the volume
-    const hum = c.createGain();
-    hum.gain.value = 0.85;
-    const lfo = c.createOscillator(), depth = c.createGain();
-    lfo.frequency.value = 120;
-    depth.gain.value = 0.15;
-    lfo.connect(depth); depth.connect(hum.gain);
+    top.type = 'lowpass'; top.frequency.value = 9000;
 
     const out = c.createGain();
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(0.18, t + 0.006);    // hits at once
-    out.gain.setValueAtTime(0.18, end - 0.012);
-    out.gain.linearRampToValueAtTime(0, end);             // and stops dead
+    out.gain.linearRampToValueAtTime(WRONG_PEAK, t + 0.005);          // hits at once
+    out.gain.linearRampToValueAtTime(WRONG_PEAK * 0.72, t + 0.45);    // eases a little
+    out.gain.setValueAtTime(WRONG_PEAK * 0.72, end - 0.01);
+    out.gain.linearRampToValueAtTime(0, end);                         // and stops dead
 
-    drive.connect(low); low.connect(ee1); ee1.connect(ee2); ee2.connect(top);
-    top.connect(hum); hum.connect(out); out.connect(dest);
+    drive.connect(low); low.connect(r1); r1.connect(r2); r2.connect(top);
+    top.connect(out); out.connect(dest);
 
-    [['sawtooth', 0.5, 0], ['square', 0.35, 7]].forEach(([type, gain, cents]) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = type;
-      o.detune.value = cents;
-      o.frequency.setValueAtTime(f, t);
-      o.frequency.setValueAtTime(f, end - 0.07);
-      o.frequency.exponentialRampToValueAtTime(f * 0.82, end);   // the "nk"
-      g.gain.value = gain;
-      o.connect(g); g.connect(drive);
-      o.start(t); o.stop(end + 0.01);
-    });
-    lfo.start(t); lfo.stop(end + 0.01);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.value = f;
+    g.gain.value = 0.9;
+    o.connect(g); g.connect(drive);
+    o.start(t); o.stop(end + 0.01);
   }
+  const WRONG_PEAK = 0.1;
 
   const BPM = 104;
   const BEAT = 60 / BPM;
