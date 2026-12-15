@@ -38,14 +38,14 @@ const Sound = (() => {
 
   /* The buzz-in: a modern phone ringing, the electronic trill of a desk or
      office phone rather than an old bell. Two short rings in about three
-     seconds. Each ring flips between two notes twenty times a second, which
+     seconds. Each ring flips between two low notes sixteen times a second, which
      is what makes it trill, with a soft square wave under the sine to give
      it that small-speaker edge. Not any brand's ringtone, just the generic
      sound. Takes any context, so the same voice can be rendered offline. */
   const BUZZ_LEN = 3;
   const RINGS = [[0, 1.0], [1.4, 1.0]];        // start, length: ring, pause, ring
   function buzzVoice(c, dest, t){
-    const hi = 1320, lo = 1050, rate = 20;      // the two notes and the trill speed
+    const hi = 660, lo = 525, rate = 16;        // the two notes and the trill speed
     RINGS.forEach(([start, len]) => {
       const at = t + start, end = at + len;
       const env = c.createGain();
@@ -54,7 +54,7 @@ const Sound = (() => {
       env.gain.setValueAtTime(1, end - 0.05);
       env.gain.linearRampToValueAtTime(0, end);
       env.connect(dest);
-      [['sine', 0.4], ['square', 0.07]].forEach(([type, gain]) => {
+      [['sine', 0.42], ['square', 0.09]].forEach(([type, gain]) => {
         const o = c.createOscillator(), g = c.createGain();
         o.type = type;
         // the trill: hop between the two notes on a fixed grid
