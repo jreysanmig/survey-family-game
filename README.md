@@ -32,8 +32,9 @@ The host can overrule at every step: switch the guessing team by tapping it,
 a steal), and the answer list can count any tile as right with one tap.
 
 The host's phone keeps each stage to what it needs: scores and the board total
-in a strip on top (the guessing team's box is outlined and shows its strikes), one status line, and a pinned bar at the bottom (Show the
-board → Start the round → Wrong / clock / Type → Next round, plus a "more" menu
+in a strip on top (the guessing team's box is outlined and shows its strikes),
+one status line, and a pinned bar at the bottom (Start Face-off → Wrong / clock /
+Type → Next round, plus a "more" menu
 for switching the guessing team, the clock length and leaving the game). Answers
 are scored by tapping their row; Type opens a box at the top of the screen so the
 keyboard never covers it. The clock button starts a countdown with the last
