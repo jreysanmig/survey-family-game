@@ -875,10 +875,12 @@ const room = joinRoom(code, msg => {
     }
     // first buzz to reach this phone wins; the rest are told who beat them
     if(msg.type === 'buzz'){
-      if(buzzWinner) return;
+      if(buzzWinner) return;               // one light at a time
       buzzWinner = msg.name;
       showBuzzed(msg.name, msg.team);
       room.send('buzzed', { name: msg.name, team: msg.team, id: msg.id });
+      clearTimeout(buzzTimer);
+      buzzTimer = setTimeout(reopenBuzzers, BUZZ_HOLD);
       return;
     }
   }
@@ -1060,6 +1062,7 @@ $('start').addEventListener('click', ()=>{
   introNo++;
   say('Type what they say.', 'note');
   buzzWinner = null;
+  clearTimeout(buzzTimer);
   $('buzzed').hidden = true;
   stopTimer(true);                      // the TV clears its own clock on start
   room.send('start', {
@@ -2062,11 +2065,18 @@ function showBuzzed(who, team){
   $('buzzedWho').textContent = who + ' buzzed in';
   $('buzzed').hidden = false;
 }
-$('buzzReset').addEventListener('click', ()=>{
+/* Whoever got in first holds it for five seconds, then every buzzer opens
+   again by itself. Clear does the same straight away. */
+const BUZZ_HOLD = 5000;
+let buzzTimer = null;
+function reopenBuzzers(){
+  clearTimeout(buzzTimer);
+  buzzTimer = null;
   buzzWinner = null;
   $('buzzed').hidden = true;
   room.send('buzzopen', {});
-});
+}
+$('buzzReset').addEventListener('click', reopenBuzzers);
 
 /* ---- start ---- */
 if(code){

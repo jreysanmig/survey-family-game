@@ -592,6 +592,10 @@ const room = joinRoom(code, msg => {
     void b.offsetWidth;
     b.classList.add('on');
     $(side === 'a' ? 'teamA' : 'teamB').classList.add('lit');
+    Sound.buzz();
+    // the host reopens the buzzers at 5s; this is the backstop if that is lost
+    clearTimeout(buzzOff);
+    buzzOff = setTimeout(clearBuzz, BUZZ_HOLD + 1000);
     return;
   }
   if(msg.type === 'buzzopen'){
@@ -622,7 +626,10 @@ const room = joinRoom(code, msg => {
 });
 
 // put the buzzer light out and stop the team pill glowing
+const BUZZ_HOLD = 5000;
+let buzzOff = null;
 function clearBuzz(){
+  clearTimeout(buzzOff);
   $('buzz').className = 'buzz';
   $('teamA').classList.remove('lit');
   $('teamB').classList.remove('lit');

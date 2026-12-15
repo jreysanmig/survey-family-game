@@ -36,6 +36,26 @@ const Sound = (() => {
     return true;
   }
 
+  /* The buzz-in: a bright two-pulse electronic buzz, square on top of a
+     sawtooth an octave down, so it cuts through a loud room and sounds
+     nothing like the falling wrong-answer slide. Takes any context, so the
+     same voice can be rendered offline to a file. */
+  function buzzVoice(c, dest, t){
+    [0, 0.17].forEach(d => {
+      [[740, 'square', 0.2], [370, 'sawtooth', 0.13]].forEach(([f, type, peak]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, t + d);
+        g.gain.setValueAtTime(0, t + d);
+        g.gain.linearRampToValueAtTime(peak, t + d + 0.008);
+        g.gain.setValueAtTime(peak, t + d + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.16);
+        o.connect(g); g.connect(dest);
+        o.start(t + d); o.stop(t + d + 0.2);
+      });
+    });
+  }
+
   const BPM = 104;
   const BEAT = 60 / BPM;
   const STEP = BEAT / 2;          // eighth notes
@@ -199,6 +219,14 @@ const Sound = (() => {
       else stopMusic();
       return on;
     },
+
+    // somebody got in first
+    buzz(){
+      if(!ctx || !on) return;
+      duck(0.6);
+      buzzVoice(ctx, master, ctx.currentTime);
+    },
+    buzzVoice,
 
     // recorded sting if one is installed, otherwise three rising bells
     correct(){
