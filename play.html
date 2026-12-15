@@ -316,10 +316,8 @@ textarea{resize:vertical;min-height:76px}
 .hud .mid strong{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 #live .qbox{margin-top:6px;padding:14px 16px}
 #live .qbox p{margin:0;font-size:18px}
-.banner{margin-top:10px;background:var(--slot);padding:12px 14px;display:flex;align-items:center;gap:10px;
-  font-weight:800;font-size:16px}
-.banner .pips{margin-left:auto;letter-spacing:.2em;color:var(--red);font-size:18px;white-space:nowrap}
-.banner.steal{background:#ffe3e5;color:var(--red)}
+.hud .t em{font-style:normal;min-height:1.3em;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--red);white-space:nowrap}
+.hud .t.turn{outline:3px solid var(--ink);outline-offset:-3px;background:#fff}
 body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid var(--line);
   padding:10px max(18px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
@@ -584,9 +582,9 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 <!-- in play: scores on top, one status line, the controls in the bar at the bottom -->
 <section id="live" hidden>
   <div class="hud">
-    <div class="t a"><span id="lsA">Team 1</span><strong id="lsAn">0</strong></div>
+    <div class="t a" id="boxA"><span id="lsA">Team 1</span><strong id="lsAn">0</strong><em id="subA"></em></div>
     <div class="mid"><small id="liveTag">In play</small><strong id="mScore">0</strong></div>
-    <div class="t b"><span id="lsB">Team 2</span><strong id="lsBn">0</strong></div>
+    <div class="t b" id="boxB"><span id="lsB">Team 2</span><strong id="lsBn">0</strong><em id="subB"></em></div>
   </div>
 
   <div class="qbox"><p id="liveQ">—</p></div>
@@ -607,8 +605,6 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <button type="button" id="tog1" class="b"></button>
     </div>
   </div>
-
-  <div class="banner" id="banner" hidden></div>
 
   <div class="fixit" id="fixit" hidden>
     <button type="button" id="fixBtn">That one was right</button>
@@ -635,8 +631,7 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 <!-- the bar at the bottom: only what this stage needs -->
 <div class="dock" id="dock" hidden>
   <div class="in">
-    <div class="grp" id="dockPick"><button type="button" class="go" id="start">Show the board</button></div>
-    <div class="grp" id="dockBuzz" hidden><button type="button" class="go" id="startQ">Start the round</button></div>
+    <div class="grp" id="dockPick"><button type="button" class="go" id="start">Start Face-off</button></div>
     <div class="grp" id="dockAns" hidden>
       <button type="button" class="wrong" id="wrongBtn">&#x2715; Wrong</button>
       <button type="button" class="clock" id="tgo" aria-label="Start the clock">
@@ -1154,29 +1149,20 @@ function resetRound(){
   stopTimer(true);
 }
 
-// step 1: the board goes up with the question hidden, and the buzzers open
+// Start Face-off: the board and the question go up together and the buzzers are live
 $('start').addEventListener('click', ()=>{
   resetRound();
   played.add(current.q);
   introNo++;
   room.send('start', {
-    q: null,
+    q: current.q,
     count: current.answers.length,
     tag: game ? 'ROUND ' + (roundIx + 1) : null
   });
   sendTeams();
-  phase = 'buzz';
-  say('Face-off: one player from each team up front.', 'note');
-  only('live');
-  paintLive();
-});
-
-// step 2: the question goes up, and the face-off answers start
-$('startQ').addEventListener('click', ()=>{
-  if(phase !== 'buzz') return;
-  room.send('question', { q: current.q });
   phase = 'faceoff';
-  say('Read the question. Tap what they say, or Type it. Then pick who won.', 'note');
+  say('Tap what they say, or Type it. Then pick who won.', 'note');
+  only('live');
   paintLive();
 });
 
@@ -1193,8 +1179,7 @@ function paintScores(){
    here rather than toggled piecemeal. */
 function paintLive(){
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
-  $('liveTag').textContent = phase === 'buzz' ? 'Face-off'
-    : (game ? 'Round ' + (roundIx + 1) + (mult > 1 ? ' · ×' + mult : '') : 'In play');
+  $('liveTag').textContent = (game ? 'Round ' + (roundIx + 1) + (mult > 1 ? ' · ×' + mult : '') : 'In play');
   $('liveQ').textContent = current ? current.q : '—';
   if(!answering) $('timeup').hidden = true;
 
@@ -1208,20 +1193,15 @@ function paintLive(){
     m.classList.toggle('on', guessing === i);
   });
 
-  // while a team is guessing, one line says who and how many strikes are left
-  const bn = $('banner');
-  bn.hidden = !(phase === 'play' || phase === 'steal');
-  bn.classList.toggle('steal', phase === 'steal');
-  if(phase === 'play'){
-    const pips = Array.from({ length: strikeCap }, (_, i) => i < strikes ? '\u2715' : '\u25CB').join(' ');
-    bn.innerHTML = '<span></span><span class="pips"></span>';
-    bn.children[0].textContent = teamLabel(guessing) + ' guessing';
-    bn.children[1].textContent = pips;
-  } else if(phase === 'steal'){
-    bn.textContent = 'Chance to steal: ' + teamLabel(guessing) + ' gets one answer';
-  }
+  // the team that is answering is marked in its own score box, with its strikes
+  const turn = phase === 'play' || phase === 'steal';
+  [0, 1].forEach(i => {
+    const mine = turn && guessing === i;
+    $(i ? 'boxB' : 'boxA').classList.toggle('turn', mine);
+    $(i ? 'subB' : 'subA').textContent = !mine ? '' : phase === 'steal' ? 'STEAL'
+      : Array.from({ length: strikeCap }, (_, k) => k < strikes ? '\u2715' : '\u25CB').join(' ');
+  });
 
-  $('ansbar').hidden = $('found').hidden = phase === 'buzz';
   $('mScore').textContent = score;
   paintScores();
   paintHostBoard();
@@ -1235,7 +1215,6 @@ function paintDock(){
   d.hidden = !(onPick || onLive);
   document.body.classList.toggle('docked', !d.hidden);
   $('dockPick').hidden = !onPick;
-  $('dockBuzz').hidden = !(onLive && phase === 'buzz');
   $('dockAns').hidden = !(onLive && ['faceoff', 'play', 'steal'].includes(phase));
   $('dockDone').hidden = !(onLive && phase === 'done');
 }
@@ -2420,7 +2399,7 @@ function resumeGame(){
     }
   } else {
     resetRound();
-    phase = s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
+    phase = s.phase === 'buzz' ? 'faceoff' : s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
     stealFrom = s.stealFrom; lastAward = s.lastAward;
     revealed = s.revealed || []; strikes = s.strikes || 0; score = s.score || 0;
     roundOver = !!s.roundOver; endedByStrike = !!s.endedByStrike;
