@@ -274,6 +274,7 @@ textarea{resize:vertical;min-height:76px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
+<script src="host.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const code = (location.hash || '').replace('#','').toUpperCase();
@@ -688,6 +689,7 @@ function saveAlias(question, tile, phrase){
     const list = forQ[tile] || (forQ[tile] = []);
     if(!list.includes(phrase)) list.push(phrase);
     localStorage.setItem(ALIAS_KEY, JSON.stringify(saved));
+    if(typeof Host !== 'undefined' && Host.signedIn()) Host.saveAliases();
   } catch (err) { /* the override still worked, it just will not outlive the tab */ }
 }
 
@@ -718,6 +720,22 @@ function loadPacks(){
 
 loadPacks();
 loadAliases();
+
+/* If this phone is signed in, the account's packs and learned wording come down
+   and the lists are rebuilt. Signed out, none of this runs and nothing changes. */
+if(typeof Host !== 'undefined'){
+  Host.onChange(u => {
+    if(!u) return;
+    Host.sync().then(r => {
+      if(!r || !r.ok) return;
+      for(let i = QUESTIONS.length - 1; i >= 0; i--)
+        if(QUESTIONS[i].custom) QUESTIONS.splice(i, 1);   // drop the stale local copies
+      loadPacks();
+      loadAliases();
+      if(!$('list').hidden){ paintChips(); paintList(); }
+    });
+  });
+}
 
 function offerFix(phrase){
   lastWrong = phrase;

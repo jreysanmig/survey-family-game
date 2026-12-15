@@ -90,6 +90,21 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
 .check .sum{margin-top:12px;font-size:13px;font-weight:700;color:var(--ink-soft)}
 
 .note{margin-top:14px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+
+/* account strip */
+.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--slot);padding:12px 14px;margin-bottom:18px;font-size:14px;font-weight:700}
+.acct .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button{width:auto;flex:none;padding:9px 14px;font-size:14px}
+.acct .state{font-size:12px;color:var(--ink-soft);font-weight:700}
+.acct .state.on{color:var(--green)}
+.signin{background:var(--slot);padding:18px;margin-bottom:18px}
+.signin h2{margin-bottom:6px}
+.signin .row{margin-top:14px}
+.signin .row button{flex:none;width:auto;padding:12px 20px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--paper);border:2px solid var(--line);color:var(--ink);margin-top:10px}
+.gbtn svg{width:18px;height:18px;flex:none}
 .danger{margin-top:28px;padding-top:18px;border-top:2px solid var(--line)}
 
 @media print{
@@ -116,6 +131,35 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
 
 <!-- list of packs -->
 <section id="packs">
+
+  <div class="acct" id="acct" hidden>
+    <span class="who" id="acctWho"></span>
+    <span class="state" id="acctState"></span>
+    <button class="ghost" id="signOut">Sign out</button>
+  </div>
+
+  <div class="signin" id="signin" hidden>
+    <h2>Keep your packs</h2>
+    <p class="lead">Optional. Without it your packs stay in this browser and this browser
+      only. Sign in and they follow you to any phone or laptop, along with the wording
+      the board has learned. The game works either way.</p>
+    <div class="row">
+      <input id="email" type="email" inputmode="email" autocomplete="email"
+             placeholder="you@example.com" aria-label="Email">
+      <button class="key" id="sendLink">Email me a link</button>
+    </div>
+    <button class="gbtn" id="googleBtn">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.7-9.1 6.7-15.5z"/>
+        <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8 41.3 15.4 46 24 46z"/>
+        <path fill="#FBBC05" d="M11.5 28.4a13.5 13.5 0 0 1 0-8.7l-7.1-5.6a22 22 0 0 0 0 19.9z"/>
+        <path fill="#EA4335" d="M24 9.5c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 3.3 29.9 1 24 1 15.4 1 8 5.7 4.4 12.6l7.1 5.5C13.3 13 18.2 9.5 24 9.5z"/>
+      </svg>
+      Continue with Google
+    </button>
+    <p class="note" id="signinNote"></p>
+  </div>
+
   <h2>Your packs</h2>
   <p class="lead">A pack is a set of boards you start together — one party, one pack.</p>
   <ul class="cards" id="packList"></ul>
@@ -206,7 +250,9 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
 <!-- printed answer key -->
 <div class="sheet" id="sheet"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
+<script src="host.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const STORE = 'sfg-packs-v1';
@@ -218,12 +264,16 @@ function read(){
   try { const r = JSON.parse(localStorage.getItem(STORE) || '{}'); return Array.isArray(r.packs) ? r : { packs: [] }; }
   catch (err) { return { packs: [] }; }
 }
-function write(data){
-  try { localStorage.setItem(STORE, JSON.stringify(data)); return true; }
+function write(data, touched){
+  const p = touched || (packId && data.packs.find(x => x.id === packId));
+  if(p) p.updated = Date.now();
+  try { localStorage.setItem(STORE, JSON.stringify(data)); }
   catch (err) {
     $('storeNote').textContent = 'This browser would not save. Export your pack so you do not lose it.';
     return false;
   }
+  if(p && typeof Host !== 'undefined' && Host.signedIn()) Host.savePack(p);
+  return true;
 }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -302,8 +352,11 @@ $('delPack').addEventListener('click', ()=>{
   const p = pack(); if(!p) return;
   if(p.boards.length && !confirm('Delete "' + (p.name || 'this pack') + '" and its ' +
       p.boards.length + ' board(s)? This cannot be undone.')) return;
-  data.packs = data.packs.filter(x => x.id !== packId);
-  write(data); showPacks();
+  const gone = packId;
+  data.packs = data.packs.filter(x => x.id !== gone);
+  write(data, null);
+  if(typeof Host !== 'undefined' && Host.signedIn()) Host.removePack(gone);
+  showPacks();
 });
 
 /* ---- export and import ---- */
@@ -610,6 +663,55 @@ $('printBtn').addEventListener('click', ()=>{
 });
 
 $('toPlay').addEventListener('click', ()=>{ location.href = 'play.html' + (location.hash || ''); });
+
+/* ---- the account ---- */
+/* Signing in is an upgrade, never a gate: everything above works untouched
+   when nobody is signed in. */
+function paintAccount(u){
+  $('acct').hidden = !u;
+  $('signin').hidden = !!u;
+  if(u){
+    $('acctWho').textContent = u.email || 'Signed in';
+    $('acctState').textContent = 'Packs are saved to your account';
+    $('acctState').className = 'state on';
+  }
+}
+
+if(typeof Host !== 'undefined'){
+  Host.onChange(u => {
+    paintAccount(u);
+    if(u) Host.sync().then(r => {
+      data = read();                       // the merge may have brought packs down
+      if(!$('packs').hidden) showPacks();
+      if(r && r.ok) $('acctState').textContent = r.packs + ' pack' +
+        (r.packs === 1 ? '' : 's') + ' saved to your account';
+    });
+  });
+
+  $('sendLink').addEventListener('click', async ()=>{
+    const email = $('email').value.trim();
+    if(!email || !email.includes('@')){
+      $('signinNote').textContent = 'That does not look like an email address.';
+      return;
+    }
+    $('signinNote').textContent = 'Sending…';
+    const r = await Host.signInEmail(email);
+    $('signinNote').textContent = r && r.error
+      ? 'Could not send it: ' + (r.error.message || r.error)
+      : 'Check ' + email + ' and open the link on this device.';
+  });
+
+  $('googleBtn').addEventListener('click', async ()=>{
+    const r = await Host.signInGoogle();
+    if(r && r.error) $('signinNote').textContent =
+      'Google sign-in is not set up yet: ' + (r.error.message || r.error);
+  });
+
+  $('signOut').addEventListener('click', async ()=>{
+    await Host.signOut();
+    paintAccount(null);
+  });
+}
 
 showPacks();
 </script>

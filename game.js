@@ -798,12 +798,22 @@ function newRoomCode(){
 
 /* ---- realtime ---- */
 
+/* One client for the whole page: the realtime room and the host account share
+   it, so there is a single session and a single socket. */
+let _sb = null;
+function sbClient(){
+  if(_sb) return _sb;
+  if(!window.supabase || !window.supabase.createClient) return null;
+  _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  return _sb;
+}
+
 function joinRoom(code, onMessage){
-  if(!window.supabase || !window.supabase.createClient){
+  const client = sbClient();
+  if(!client){
     // realtime library blocked or offline — the page still renders, it just can't pair
     return { channel: null, subscribe: cb => cb('CHANNEL_ERROR'), send: () => {} };
   }
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const channel = client.channel('survey-' + code, {
     config: { broadcast: { self: false } }
   });
