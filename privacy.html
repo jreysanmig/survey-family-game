@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy — Survey Family Game</title>
+<style>
+:root{
+  color-scheme: light;
+  --paper:#ffffff;
+  --ink:#141b2e;
+  --ink-soft:#6b7490;
+  --line:#dfe3ee;
+  --slot:#f1f3f9;
+  --violet:#7c3aed;
+  --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+  padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px));
+  padding-block:30px 70px;max-width:680px;font-size:16px;line-height:1.6}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,6vw,38px);
+  line-height:1.15;margin:0 0 6px}
+h2{font-family:var(--font-display);font-weight:400;font-size:20px;line-height:1.25;
+  margin:34px 0 8px}
+.when{color:var(--ink-soft);font-size:14px;font-weight:600;margin:0 0 26px}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:7px}
+a{color:var(--violet)}
+strong{font-weight:800}
+.lede{font-size:17px;background:var(--slot);padding:18px 20px;margin:0 0 10px}
+.back{display:inline-block;margin-top:38px;font-size:14px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);text-decoration:none;
+  border-top:2px solid var(--line);padding-top:18px;width:100%}
+code{background:var(--slot);padding:2px 6px;font-size:14px}
+</style>
+</head>
+<body>
+
+<h1>Privacy</h1>
+<p class="when">Survey Family Game · last updated 15 December 2026</p>
+
+<p class="lede">The short version: players never hand over anything. Hosts hand over an
+email address so their games are still there next time. There is no advertising, no
+analytics and no tracking anywhere in this game.</p>
+
+<h2>Players give nothing</h2>
+<p>If you scanned a QR code to join someone's game, you do not have an account and nothing
+about you is stored. You type a nickname and pick a team. Both travel between the phones
+and the TV for as long as the round lasts, and neither is ever written to a database. Close
+the tab and it is gone.</p>
+
+<h2>What a host account holds</h2>
+<p>Running a game needs an account, so that the boards you write are still there at the
+next party. That account holds:</p>
+<ul>
+  <li>Your email address, which is how you sign in.</li>
+  <li>If you chose the Google button instead of an emailed link, the name and profile
+      picture on your Google account. Nothing else from Google, and no access to your
+      Gmail, Drive, contacts or anything beyond your name and email.</li>
+  <li>The question packs and boards you write.</li>
+  <li>The games you set up, and their rounds.</li>
+  <li>Wordings the board has learned, which is what happens when you overrule a rejected
+      answer so it counts next time.</li>
+</ul>
+<p>That is the whole list. No phone number, no address, no payment details, no contacts.</p>
+
+<h2>What sits on your own device</h2>
+<p>So the game keeps working on bad venue wifi, your browser also keeps its own copy of
+your packs, games and learned wordings, plus the code of the last TV you joined and the
+nickname and team you picked. This lives in your browser's local storage, never leaves the
+device by itself, and clearing your browsing data for this site removes it.</p>
+
+<h2>Who else touches it</h2>
+<ul>
+  <li><strong>Supabase</strong> stores the accounts and the saved games, on servers in
+      Sydney, Australia. It also carries the messages between the phones and the TV while
+      you play, which are passed along and not kept.</li>
+  <li><strong>Vercel</strong> serves the pages.</li>
+  <li><strong>Google</strong> is involved only if you choose to sign in with Google, and
+      only to confirm who you are.</li>
+</ul>
+<p>Nobody else. The data is not sold, rented, or handed to advertisers, because there are
+no advertisers.</p>
+
+<h2>How long it is kept</h2>
+<p>Your packs and games stay until you delete them or ask for the account to go. Ask and
+the account and everything attached to it is deleted; there is no backup kept afterwards
+beyond what the hosting providers hold in their routine backups for a short period.</p>
+
+<h2>Children</h2>
+<p>The game is made to be played by families, children included, and that is the point of
+it. But a child never needs an account to play, and accounts are not intended for anyone
+under 16. Whoever runs the game is the one who signs in.</p>
+
+<h2>Your say</h2>
+<p>You can ask what is held about you, ask for it to be corrected, or ask for all of it to
+be deleted, and that is free and does not need a reason. Email
+<a href="mailto:REPLACE-WITH-YOUR-EMAIL">REPLACE-WITH-YOUR-EMAIL</a>.</p>
+<p>If you are in Australia and are unhappy with how a request was handled, you can take it
+to the Office of the Australian Information Commissioner at
+<a href="https://www.oaic.gov.au">oaic.gov.au</a>.</p>
+
+<h2>Changes</h2>
+<p>If this ever changes in a way that matters, the date at the top changes with it.</p>
+
+<a class="back" href="play.html">Back to the game</a>
+
+</body>
+</html>
