@@ -330,6 +330,33 @@ const Sound = (() => {
       }
     },
 
+    // one beat of the clock, for the last few seconds of a countdown
+    tick(){
+      if(!ctx || !on) return;
+      blip(1180, ctx.currentTime, 0.07, 'square', 0.16);
+    },
+
+    // the clock running out: two blasts of a klaxon, hard to miss across a room
+    timeUp(){
+      if(!ctx || !on) return;
+      duck(2);
+      const t = ctx.currentTime;
+      [0, 0.46].forEach(d => {
+        const at = t + d;
+        const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(250, at);
+        o.frequency.linearRampToValueAtTime(186, at + 0.36);
+        f.type = 'lowpass'; f.frequency.value = 1500; f.Q.value = 0.8;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(0.3, at + 0.02);
+        g.gain.setValueAtTime(0.3, at + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+        o.connect(f); f.connect(g); g.connect(master);
+        o.start(at); o.stop(at + 0.45);
+      });
+    },
+
     // soft chime when a round ends without the board being cleared
     roundEnd(){
       if(!ctx || !on) return;

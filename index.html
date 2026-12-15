@@ -146,6 +146,21 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.buzz.on{animation:none}}
 
+/* the clock, when the game master starts one */
+/* same column as the buzz banner, so neither can cover the question */
+.clock{position:relative;z-index:7;flex:none;display:none;align-self:center;
+  background:var(--sun);color:var(--ink);border:var(--line) solid var(--ink);border-radius:999px;
+  box-shadow:var(--drop) var(--drop) 0 var(--ink);
+  padding:clamp(2px,.5vh,8px) clamp(34px,4.6vw,86px);
+  font-family:var(--font-display);font-size:clamp(38px,5.4vw,96px);line-height:1.1;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock.on{display:block}
+.clock.hurry{background:var(--coral);color:#fff;
+  animation:beat .5s ease-in-out infinite alternate}
+.clock.out{background:var(--coral);color:#fff}
+@keyframes beat{from{transform:scale(1)}to{transform:scale(1.09)}}
+@media (prefers-reduced-motion:reduce){.clock.hurry{animation:none}}
+
 /* every tile up: confetti and a stamped card */
 .party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .party i{position:absolute;top:-10vh;display:block;border:3px solid var(--ink);
@@ -219,6 +234,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       <h1 id="question">—</h1>
     </div>
     <div class="buzz" id="buzz" aria-live="polite"></div>
+    <div class="clock" id="clock" aria-hidden="true"></div>
     <ol class="board" id="board"></ol>
     <div class="floor">
       <div class="team a" id="teamA" hidden>
@@ -425,14 +441,18 @@ const room = joinRoom(code, msg => {
     $('lobby').hidden = true;
     $('stage').hidden = false;
     $('question').textContent = msg.q;
-    $('tag').textContent = 'ROUND ' + (++roundNo);
+    $('tag').textContent = msg.tag || ('ROUND ' + (++roundNo));
     $('score').textContent = 0;
     strikeTo(0);
     stopParty();
+    stopClock();
     $('buzz').classList.remove('on');
     buildBoard(msg.count);
     return;
   }
+  // the game master's clock
+  if(msg.type === 'timer'){ runClock(msg.secs); return; }
+  if(msg.type === 'timerstop'){ stopClock(); return; }
   if(msg.type === 'reveal'){
     reveal(msg.i, msg.t, msg.p);
     if(typeof msg.score === 'number') $('score').textContent = msg.score;
@@ -470,6 +490,7 @@ const room = joinRoom(code, msg => {
     return;
   }
   if(msg.type === 'roundover'){
+    stopClock();
     if(msg.cleared){ celebrate(); Sound.fanfare(); }
     else Sound.roundEnd();
     return;
@@ -480,11 +501,48 @@ const room = joinRoom(code, msg => {
     return;
   }
   if(msg.type === 'lobby'){
+    stopClock();
     $('stage').hidden = true;
     $('lobby').hidden = false;
     setStatus('Game master connected', true);
   }
 });
+
+/* ---- the clock ---- */
+/* The game master starts and stops it; this page just counts, so the number
+   the room is watching never waits on a message. The last few seconds beat
+   and beep, and running out is loud on purpose. Nothing here decides
+   anything — a strike is still the game master's call. */
+let clockTimer = null;
+
+function paintClock(left){
+  const c = $('clock');
+  c.textContent = left > 0 ? String(left) : 'TIME!';
+  c.className = 'clock on' + (left <= 0 ? ' out' : left <= 3 ? ' hurry' : '');
+}
+
+function stopClock(){
+  clearInterval(clockTimer);
+  clockTimer = null;
+  $('clock').className = 'clock';
+  $('clock').textContent = '';
+  refit();
+}
+
+function runClock(secs){
+  clearInterval(clockTimer);
+  let left = Math.max(1, Math.min(600, Math.round(Number(secs) || 5)));
+  paintClock(left);
+  refit();
+  clockTimer = setInterval(()=>{
+    left--;
+    paintClock(left);
+    if(left > 0){ if(left <= 3) Sound.tick(); return; }
+    clearInterval(clockTimer);
+    clockTimer = null;
+    Sound.timeUp();
+  }, 1000);
+}
 
 room.subscribe(status => {
   if(status === 'SUBSCRIBED') setStatus('Waiting for the game master…', false);

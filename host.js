@@ -10,6 +10,7 @@
 const Host = (() => {
   const PACKS   = 'sfg-packs-v1';
   const ALIASES = 'sfg-aliases-v1';
+  const GAMES   = 'sfg-games-v1';
 
   let user = null, listeners = [], wired = false;
 
@@ -24,6 +25,16 @@ const Host = (() => {
     try { localStorage.setItem(PACKS, JSON.stringify(data)); return true; }
     catch (err) { return false; }
   }
+  function readGames(){
+    try {
+      const r = JSON.parse(localStorage.getItem(GAMES) || '{}');
+      return Array.isArray(r.games) ? r : { games: [] };
+    } catch (err) { return { games: [] }; }
+  }
+  function writeGames(data){
+    try { localStorage.setItem(GAMES, JSON.stringify(data)); return true; }
+    catch (err) { return false; }
+  }
   function readAliases(){
     try { return JSON.parse(localStorage.getItem(ALIASES) || '{}') || {}; }
     catch (err) { return {}; }
@@ -36,9 +47,9 @@ const Host = (() => {
   const stamp = p => p.updated || p.created || 0;
 
   /* ---- merging ---- */
-  /* Packs are matched on the id the maker gave them and the newer side wins.
-     Aliases are only ever added to, so both sides are simply combined. */
-  function mergePacks(local, remote){
+  /* Packs and games are matched on the id they were given and the newer side
+     wins. Aliases are only ever added to, so both sides are simply combined. */
+  function mergeById(local, remote){
     const out = new Map();
     remote.forEach(p => out.set(p.id, p));
     local.forEach(p => {
@@ -68,9 +79,10 @@ const Host = (() => {
 
   async function pullRemote(){
     const c = db();
-    if(!c || !user) return { packs: [], aliases: {} };
-    const [p, a] = await Promise.all([
+    if(!c || !user) return { packs: [], games: [], aliases: {} };
+    const [p, g, a] = await Promise.all([
       c.from('packs').select('id,name,boards,created_at,updated_at').eq('owner', user.id),
+      c.from('games').select('id,name,rounds,created_at,updated_at').eq('owner', user.id),
       c.from('host_aliases').select('aliases').eq('owner', user.id).maybeSingle()
     ]);
     const packs = (p.data || []).map(r => ({
@@ -78,7 +90,12 @@ const Host = (() => {
       created: Date.parse(r.created_at) || 0,
       updated: Date.parse(r.updated_at) || 0
     }));
-    return { packs, aliases: (a.data && a.data.aliases) || {} };
+    const games = (g.data || []).map(r => ({
+      id: r.id, name: r.name, rounds: r.rounds || [],
+      created: Date.parse(r.created_at) || 0,
+      updated: Date.parse(r.updated_at) || 0
+    }));
+    return { packs, games, aliases: (a.data && a.data.aliases) || {} };
   }
 
   async function pushPacks(packs){
@@ -87,6 +104,15 @@ const Host = (() => {
     await c.from('packs').upsert(packs.map(p => ({
       id: p.id, owner: user.id, name: p.name || 'Untitled pack',
       boards: p.boards || [], updated_at: new Date(stamp(p) || Date.now()).toISOString()
+    })), { onConflict: 'owner,id' });
+  }
+
+  async function pushGames(games){
+    const c = db();
+    if(!c || !user || !games.length) return;
+    await c.from('games').upsert(games.map(g => ({
+      id: g.id, owner: user.id, name: g.name || 'Untitled game',
+      rounds: g.rounds || [], updated_at: new Date(stamp(g) || Date.now()).toISOString()
     })), { onConflict: 'owner,id' });
   }
 
@@ -106,18 +132,20 @@ const Host = (() => {
     try { remote = await pullRemote(); }
     catch (err) { return { ok: false, err }; }
 
-    const localData = readPacks();
-    const packs = mergePacks(localData.packs, remote.packs);
+    const packs = mergeById(readPacks().packs, remote.packs);
+    const games = mergeById(readGames().games, remote.games);
     const aliases = mergeAliases(readAliases(), remote.aliases);
 
     writePacks({ packs });
+    writeGames({ games });
     writeAliases(aliases);
 
     try {
       await pushPacks(packs);
+      await pushGames(games);
       await pushAliases(aliases);
-    } catch (err) { return { ok: false, err, packs: packs.length }; }
-    return { ok: true, packs: packs.length };
+    } catch (err) { return { ok: false, err, packs: packs.length, games: games.length }; }
+    return { ok: true, packs: packs.length, games: games.length };
   }
 
   // one pack changed locally; keep the server in step without a full merge
@@ -130,6 +158,18 @@ const Host = (() => {
     const c = db();
     if(!c || !user) return;
     try { await c.from('packs').delete().eq('owner', user.id).eq('id', id); }
+    catch (err) { /* offline; it is gone locally either way */ }
+  }
+
+  async function saveGame(game){
+    if(!user) return;
+    try { await pushGames([game]); } catch (err) { /* the next sync catches it */ }
+  }
+
+  async function removeGame(id){
+    const c = db();
+    if(!c || !user) return;
+    try { await c.from('games').delete().eq('owner', user.id).eq('id', id); }
     catch (err) { /* offline; it is gone locally either way */ }
   }
 
@@ -188,7 +228,7 @@ const Host = (() => {
       user = null; tell();
     },
 
-    sync, savePack, removePack, saveAliases,
-    readPacks, writePacks, readAliases, writeAliases
+    sync, savePack, removePack, saveGame, removeGame, saveAliases,
+    readPacks, writePacks, readGames, writeGames, readAliases, writeAliases
   };
 })();

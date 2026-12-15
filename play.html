@@ -201,6 +201,75 @@ textarea{resize:vertical;min-height:76px}
 .peeklist li{display:flex;justify-content:space-between;gap:10px;background:var(--paper);
   border:1px solid var(--line);padding:9px 12px;font-size:15px;font-weight:700}
 .peeklist li span:last-child{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* saved games */
+.gamelist{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.gamelist li{display:flex;align-items:stretch;gap:7px;background:var(--slot);padding:9px}
+.gamelist .what{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px 5px}
+.gamelist .what b{font-family:var(--font-display);font-weight:400;font-size:18px;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gamelist .what span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.gamelist .edit{width:auto;flex:none;padding:0 14px;background:var(--paper);display:grid;place-items:center}
+.gamelist .edit svg{width:19px;height:19px;display:block;fill:none;stroke:var(--ink);stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.gamelist .play{width:auto;flex:none;padding:0 18px;background:var(--green);color:#fff;font-size:15px}
+.gamelist .empty{display:block;background:var(--paper);border:2px dashed var(--line);
+  color:var(--ink-soft);font-weight:600;font-size:15px;padding:18px;text-align:center}
+
+/* the wizard */
+.steps{display:flex;gap:5px;margin-top:18px}
+.steps i{flex:1;height:5px;background:var(--line)}
+.steps i.on{background:var(--violet)}
+.steps i.done{background:var(--ink)}
+.wizhead{display:flex;align-items:baseline;gap:9px;margin-top:14px}
+.wizhead h2{margin:0}
+.wizhead em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.rowline input.t{flex:1;min-width:0}
+.wizbtns{display:flex;gap:9px;margin-top:18px}
+.wizbtns button{flex:1}
+.wizbtns .go{flex:2}
+.swap{display:flex;gap:9px;margin-top:10px}
+.swap button{background:var(--paper);border:2px solid var(--line);font-family:var(--font-body);
+  font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);padding:11px 8px}
+.review{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;
+  counter-reset:r}
+.review li{background:var(--slot);padding:13px 14px;font-weight:700;font-size:15px;line-height:1.3;
+  display:flex;gap:11px}
+.review li::before{counter-increment:r;content:counter(r);font-family:var(--font-display);
+  font-size:15px;color:var(--violet);flex:none}
+.review li .bad{color:var(--red)}
+#wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
+  font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-soft);padding:12px}
+.wiznote{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.wiznote.warn{color:var(--red)}
+
+/* the round clock */
+.clockbar{display:flex;align-items:center;gap:9px;margin-top:14px;background:var(--slot);
+  padding:9px 9px 9px 14px}
+.clockbar label{margin:0;flex:none}
+.clockbar .secs{width:68px;flex:none;text-align:center;padding:10px 6px;font-size:17px;
+  font-variant-numeric:tabular-nums}
+.clockbar .left{margin-left:auto;font-family:var(--font-display);font-size:26px;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:2ch;text-align:right}
+.clockbar .go2{width:auto;flex:none;padding:11px 15px;background:var(--ink);display:grid;place-items:center}
+.clockbar .go2 svg{width:22px;height:22px;display:block;fill:none;stroke:#fff;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.clockbar.on{background:#fff3cf}
+.clockbar.on .go2{background:var(--gold)}
+.clockbar.on .go2 svg{stroke:var(--ink)}
+.clockbar.on .left{color:var(--ink)}
+.clockbar.hurry{background:#ffe3e5}
+.clockbar.hurry .go2{background:var(--red)}
+.clockbar.hurry .go2 svg{stroke:#fff}
+.clockbar.hurry .left{color:var(--red)}
+.timeup{margin-top:10px;background:var(--red);color:#fff;padding:13px 15px}
+.timeup p{margin:0 0 10px;font-weight:800;font-size:16px}
+.timeup .row{display:flex;gap:9px}
+.timeup .row button{flex:1;font-size:14px;padding:12px 10px;background:rgba(255,255,255,.2);color:#fff}
+.timeup .row button.yes{background:#fff;color:var(--red)}
 </style>
 </head>
 <body>
@@ -305,10 +374,65 @@ textarea{resize:vertical;min-height:76px}
   </div>
 </section>
 
+<!-- the host's saved games -->
+<section id="games" hidden>
+  <h2>Your games</h2>
+  <p class="lead">A game is a few rounds set up ahead of time. Start one, or pick
+    questions as you go.</p>
+  <ul class="gamelist" id="gameList"></ul>
+  <div class="btns">
+    <button class="go" id="newGame">New game</button>
+    <button id="quickPlay">Just pick questions as I go</button>
+    <button id="toMaker">Make your own boards</button>
+  </div>
+  <p class="wiznote" id="gamesNote"></p>
+</section>
+
+<!-- setting a game up -->
+<section id="wiz" hidden>
+  <div class="steps" id="steps"></div>
+
+  <div id="wizRound">
+    <div class="wizhead">
+      <h2 id="wizTitle">Round 1</h2>
+      <em id="wizOf"></em>
+    </div>
+    <label for="wizQ">The question</label>
+    <textarea id="wizQ" placeholder="Name something…"></textarea>
+    <div class="swap">
+      <button type="button" id="wizAnother">Another board</button>
+      <button type="button" id="wizClear">Start blank</button>
+    </div>
+    <label>Top answers, best first</label>
+    <div id="wizAnswers"></div>
+    <button type="button" id="wizAdd">Add a line</button>
+    <p class="wiznote" id="wizNote"></p>
+    <div class="wizbtns">
+      <button type="button" id="wizBack">Back</button>
+      <button type="button" class="go" id="wizNext">Next</button>
+    </div>
+  </div>
+
+  <div id="wizDone" hidden>
+    <div class="wizhead"><h2>Name it and save</h2></div>
+    <label for="wizName">Game name</label>
+    <input id="wizName" maxlength="60">
+    <label>The rounds</label>
+    <ol class="review" id="wizReview"></ol>
+    <div class="wizbtns">
+      <button type="button" id="wizBack2">Back</button>
+      <button type="button" class="go" id="wizSave">Save</button>
+    </div>
+    <div class="btns">
+      <button id="wizCancel">Throw this away</button>
+    </div>
+  </div>
+</section>
+
 <!-- pick a question -->
 <section id="pick">
-  <h2>Pick a question</h2>
-  <p class="lead">Answers stay hidden unless you ask for them. Tap start when the room is ready.</p>
+  <h2 id="pickHead">Pick a question</h2>
+  <p class="lead" id="pickLead">Answers stay hidden unless you ask for them. Tap start when the room is ready.</p>
   <div class="qbox">
     <p id="qtext">—</p>
     <button type="button" class="peek" id="peek">Show the answers</button>
@@ -318,6 +442,7 @@ textarea{resize:vertical;min-height:76px}
     <button class="go" id="start">Start the round</button>
     <button id="another">Another question</button>
     <button id="browse">Browse all questions</button>
+    <button id="toGames">Back to my games</button>
   </div>
 </section>
 
@@ -358,6 +483,26 @@ textarea{resize:vertical;min-height:76px}
       <option value="">Phone default</option>
       <option value="fil-PH">Filipino</option>
     </select>
+  </div>
+  <div class="clockbar" id="clockbar">
+    <label for="tsecs">Clock</label>
+    <input id="tsecs" class="secs" type="number" min="3" max="120" step="1" value="5"
+           inputmode="numeric" aria-label="Seconds on the clock">
+    <span class="left" id="tleft"></span>
+    <button type="button" class="go2" id="tgo" aria-label="Start the clock">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="13" r="8"/>
+        <path d="M12 9v4l2.5 2"/>
+        <path d="M9 2h6"/>
+      </svg>
+    </button>
+  </div>
+  <div class="timeup" id="timeup" hidden>
+    <p>Time is up. Give them a strike?</p>
+    <div class="row">
+      <button type="button" class="yes" id="tStrike">Strike</button>
+      <button type="button" id="tLetGo">Let it go</button>
+    </div>
   </div>
   <div class="verdict note" id="verdict">Say it, then type it.</div>
   <div class="buzzed" id="buzzed" hidden>
@@ -741,7 +886,12 @@ $('start').addEventListener('click', ()=>{
   say('Say it, then type it.', 'note');
   buzzWinner = null;
   $('buzzed').hidden = true;
-  room.send('start', { q: current.q, count: current.answers.length });
+  stopTimer(true);                      // the TV clears its own clock on start
+  room.send('start', {
+    q: current.q,
+    count: current.answers.length,
+    tag: game ? 'ROUND ' + (roundIx + 1) + ' OF ' + game.rounds.length : null
+  });
   room.send('buzzopen', {});
   $('pick').hidden = true;
   $('live').hidden = false;
@@ -800,6 +950,7 @@ $('revealAll').addEventListener('click', ()=>{
 
 function endRound(title, sub, cleared){
   roundOver = true;
+  stopTimer(true);                      // the TV stops its clock on roundover
   room.send('roundover', { title, sub, cleared: !!cleared });
   say(title, 'note');
   listUnrevealed();
@@ -883,6 +1034,7 @@ if(typeof Host !== 'undefined'){
       loadPacks();
       loadAliases();
       if(!$('list').hidden){ paintChips(); paintList(); }
+      if(!$('games').hidden) showGames();                 // the account's games arrived
     });
   });
 }
@@ -967,6 +1119,7 @@ $('guessForm').addEventListener('submit', e=>{
   const raw = $('guess').value.trim();
   if(!raw) return;
   $('guess').value = '';
+  $('timeup').hidden = true;            // they answered, so the clock is moot
 
   const idx = bestMatch(raw, current.answers);
 
@@ -1017,9 +1170,77 @@ $('guessForm').addEventListener('submit', e=>{
 });
 
 $('next').addEventListener('click', ()=>{
-  showPick(randomQuestion());
+  stopTimer(true);
   room.send('lobby', {});
+  if(!game){ showPick(randomQuestion()); return; }
+  if(roundIx + 1 < game.rounds.length){ roundIx++; showRound(); return; }
+  const done = game.name || 'That game';
+  showGames();
+  $('gamesNote').textContent = '"' + done + '" is finished. Nice one.';
 });
+
+/* ---- the clock ---- */
+/* The host starts it, the TV counts it down, and running out does nothing on
+   its own. Somebody in the room always has an opinion about whether that
+   counted, so the strike is still a tap on this screen. */
+let tTimer = null, tLeft = 0;
+
+function paintTimer(){
+  const bar = $('clockbar'), live = tTimer !== null;
+  bar.classList.toggle('on', live);
+  bar.classList.toggle('hurry', live && tLeft <= 3);
+  $('tleft').textContent = live ? tLeft : '';
+  $('tgo').setAttribute('aria-label', live ? 'Stop the clock' : 'Start the clock');
+}
+
+function stopTimer(quiet){
+  const was = tTimer !== null;
+  clearInterval(tTimer);
+  tTimer = null;
+  tLeft = 0;
+  $('timeup').hidden = true;
+  paintTimer();
+  if(was && !quiet) room.send('timerstop', {});
+}
+
+function startTimer(){
+  const secs = Math.max(3, Math.min(120, parseInt($('tsecs').value, 10) || 5));
+  $('tsecs').value = secs;
+  clearInterval(tTimer);
+  $('timeup').hidden = true;
+  tLeft = secs;
+  tTimer = setInterval(()=>{
+    tLeft--;
+    if(tLeft > 0){ paintTimer(); return; }
+    clearInterval(tTimer);
+    tTimer = null;
+    tLeft = 0;
+    paintTimer();
+    if(!roundOver) $('timeup').hidden = false;
+  }, 1000);
+  paintTimer();
+  room.send('timer', { secs });
+}
+
+$('tgo').addEventListener('click', ()=>{
+  if(tTimer !== null) stopTimer(); else startTimer();
+});
+
+$('tStrike').addEventListener('click', ()=>{
+  $('timeup').hidden = true;
+  if(roundOver || !current) return;
+  strikes++;
+  $('mStrikes').textContent = strikes;
+  room.send('strike', { strikes });
+  say('✕  Out of time.', 'bad');
+  if(strikes >= STRIKE_LIMIT){
+    endedByStrike = true;
+    endRound(STRIKE_LIMIT + ' strikes — round over',
+             'Found ' + revealed.length + ' of ' + current.answers.length + '.');
+  }
+});
+
+$('tLetGo').addEventListener('click', ()=>{ $('timeup').hidden = true; });
 
 /* ---- speaking the answer ---- */
 /* The browser's own recogniser, so there is no key and no cost. It takes one
@@ -1167,7 +1388,8 @@ function recall(){
 }
 
 function only(id){
-  ['role','gate','player','pick','list','live'].forEach(x => { $(x).hidden = x !== id; });
+  ['role','gate','player','games','wiz','pick','list','live']
+    .forEach(x => { $(x).hidden = x !== id; });
 }
 
 function askRole(){ role = null; only('role'); }
@@ -1179,9 +1401,310 @@ $('notHost').addEventListener('click', ()=>{ role = 'player'; remember(); startP
 /* ---- the host ---- */
 function startHost(){
   if(typeof Host === 'undefined' || !Host.signedIn()){ only('gate'); return; }
-  only('pick');
-  if(!current) showPick(randomQuestion());
+  showGames();
 }
+
+/* ---- saved games ---- */
+/* A game is a handful of rounds set up before the party, so the night itself is
+   just Start, Start, Start. The browser keeps a copy and the account keeps the
+   real one, which is the whole point: set it up on a laptop, run it off a phone
+   two days later. */
+const GAMES_KEY = 'sfg-games-v1';
+const WIZ_ROUNDS = 3;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+let games = [];              // what is saved
+let draft = null;            // the game being set up right now
+let step = 0;                // which round the wizard is on
+let game = null, roundIx = 0;   // the game being played
+
+function readGames(){
+  if(typeof Host !== 'undefined' && Host.readGames) return Host.readGames().games;
+  try {
+    const r = JSON.parse(localStorage.getItem(GAMES_KEY) || '{}');
+    return Array.isArray(r.games) ? r.games : [];
+  } catch (err) { return []; }
+}
+
+function writeGames(list, touched){
+  if(touched) touched.updated = Date.now();
+  let ok;
+  if(typeof Host !== 'undefined' && Host.writeGames) ok = Host.writeGames({ games: list });
+  else {
+    try { localStorage.setItem(GAMES_KEY, JSON.stringify({ games: list })); ok = true; }
+    catch (err) { ok = false; }
+  }
+  if(!ok){ $('gamesNote').textContent = 'This browser would not save the game.'; return false; }
+  if(touched && typeof Host !== 'undefined' && Host.signedIn()) Host.saveGame(touched);
+  return true;
+}
+
+const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+
+function showGames(){
+  game = null; roundIx = 0; draft = null;
+  games = readGames().slice()
+    .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
+  only('games');
+  const ul = $('gameList');
+  ul.innerHTML = '';
+  if(!games.length){
+    ul.innerHTML = '<li class="empty">Nothing set up yet. Make a game and it will be ' +
+                   'waiting the next time you sign in, on any phone.</li>';
+  }
+  games.forEach(g => {
+    const li = document.createElement('li');
+
+    const what = document.createElement('div');
+    what.className = 'what';
+    what.innerHTML = '<b></b><span></span>';
+    what.children[0].textContent = g.name || 'Untitled game';
+    const n = (g.rounds || []).length;
+    what.children[1].textContent = n + (n === 1 ? ' round' : ' rounds');
+
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'edit';
+    edit.innerHTML = PENCIL;
+    edit.setAttribute('aria-label', 'Edit ' + (g.name || 'this game'));
+    edit.addEventListener('click', ()=> openWizard(g));
+
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'play';
+    play.textContent = 'Start';
+    play.addEventListener('click', ()=> playGame(g));
+
+    li.append(what, edit, play);
+    ul.appendChild(li);
+  });
+}
+
+$('toMaker').addEventListener('click', ()=>{ location.href = 'make.html'; });
+$('quickPlay').addEventListener('click', quickPlay);
+$('toGames').addEventListener('click', showGames);
+
+function quickPlay(){
+  game = null; roundIx = 0;
+  only('pick');
+  $('pickHead').textContent = 'Pick a question';
+  $('pickLead').textContent = 'Answers stay hidden unless you ask for them. ' +
+                              'Tap start when the room is ready.';
+  $('another').hidden = false;
+  $('browse').hidden = false;
+  showPick(current || randomQuestion());
+}
+
+function playGame(g){
+  game = g; roundIx = 0;
+  showRound();
+}
+
+function showRound(){
+  only('pick');
+  $('pickHead').textContent = 'Round ' + (roundIx + 1) + ' of ' + game.rounds.length;
+  $('pickLead').textContent = game.name || 'Untitled game';
+  $('another').hidden = true;
+  $('browse').hidden = true;
+  showPick(game.rounds[roundIx]);
+}
+
+/* ---- setting a game up ---- */
+/* Three rounds come pre-filled from the bank so a host in a hurry can tap
+   through without writing anything. Everything on the way is editable. */
+function defaultName(){
+  const d = new Date();
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' game';
+}
+
+function copyRound(q){
+  return { q: q.q, c: q.c || 'everyday',
+           answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) };
+}
+
+function blankRound(){
+  return { q: '', c: 'everyday',
+           answers: [0,0,0,0].map(()=>({ t: '', p: 0, a: [] })) };
+}
+
+function seedRound(used){
+  let pool = QUESTIONS.filter(q => !q.adult && !used.has(q.q));
+  if(!pool.length) pool = QUESTIONS.filter(q => !used.has(q.q));
+  if(!pool.length) pool = QUESTIONS;
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  used.add(q.q);
+  return copyRound(q);
+}
+
+function openWizard(existing){
+  if(existing){
+    draft = { id: existing.id, name: existing.name || defaultName(),
+              created: existing.created || Date.now(),
+              rounds: JSON.parse(JSON.stringify(existing.rounds || [])) };
+  } else {
+    const used = new Set();
+    draft = { id: uid(), name: defaultName(), created: Date.now(), rounds: [] };
+    for(let i = 0; i < WIZ_ROUNDS; i++) draft.rounds.push(seedRound(used));
+  }
+  if(!draft.rounds.length) draft.rounds.push(blankRound());
+  step = 0;
+  only('wiz');
+  paintStep();
+}
+
+$('newGame').addEventListener('click', ()=> openWizard(null));
+
+function note(text, bad){
+  $('wizNote').textContent = text || '';
+  $('wizNote').className = 'wiznote' + (bad ? ' warn' : '');
+}
+
+function paintSteps(){
+  const box = $('steps');
+  box.innerHTML = '';
+  for(let i = 0; i <= draft.rounds.length; i++){
+    const i2 = document.createElement('i');
+    i2.className = i === step ? 'on' : i < step ? 'done' : '';
+    box.appendChild(i2);
+  }
+}
+
+function paintAnswers(){
+  const box = $('wizAnswers');
+  box.innerHTML = '';
+  const r = draft.rounds[step];
+  r.answers.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'rowline';
+    row.innerHTML = '<input class="t" maxlength="60" placeholder="Answer">' +
+      '<input class="p" type="number" min="0" max="100" inputmode="numeric" aria-label="Points">';
+    const t = row.children[0], p = row.children[1];
+    t.value = a.t || '';
+    p.value = a.p || 0;
+    t.addEventListener('input', ()=>{ a.t = t.value; });
+    p.addEventListener('input', ()=>{
+      a.p = Math.max(0, Math.min(100, parseInt(p.value, 10) || 0));
+    });
+    box.appendChild(row);
+  });
+}
+
+function paintStep(){
+  paintSteps();
+  if(step >= draft.rounds.length){ paintReview(); return; }
+  $('wizRound').hidden = false;
+  $('wizDone').hidden = true;
+  $('wizTitle').textContent = 'Round ' + (step + 1);
+  $('wizOf').textContent = 'of ' + draft.rounds.length;
+  $('wizQ').value = draft.rounds[step].q || '';
+  $('wizBack').textContent = step ? 'Back' : 'Cancel';
+  paintAnswers();
+  note('Tap through if these suit you. Points are shared out for you.');
+}
+
+function paintReview(){
+  $('wizRound').hidden = true;
+  $('wizDone').hidden = false;
+  $('wizName').value = draft.name || defaultName();
+  const ol = $('wizReview');
+  ol.innerHTML = '';
+  draft.rounds.forEach(r => {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.textContent = r.q;
+    li.appendChild(s);
+    ol.appendChild(li);
+  });
+  const known = games.some(g => g.id === draft.id);
+  $('wizCancel').textContent = known ? 'Delete this game' : 'Throw this away';
+}
+
+/* Empty lines go, and the points are shared out to 100 so nobody has to do the
+   arithmetic. A board the host left alone comes through untouched. */
+function tidy(r){
+  r.q = (r.q || '').trim();
+  r.answers = r.answers.filter(a => (a.t || '').trim());
+  r.answers.forEach(a => { a.t = a.t.trim(); });
+  if(!r.answers.length) return false;
+  if(r.answers.reduce((s, a) => s + (a.p || 0), 0) === 100) return false;
+
+  let weights = r.answers.map(a => a.p > 0 ? a.p : 0);
+  if(!weights.some(w => w > 0)) weights = r.answers.map((_, i) => r.answers.length - i);
+  const sum = weights.reduce((x, y) => x + y, 0);
+  let left = 100;
+  r.answers.forEach((a, i) => {
+    const last = i === r.answers.length - 1;
+    const share = last ? left : Math.max(1, Math.round(weights[i] / sum * 100));
+    a.p = Math.min(share, left - (r.answers.length - 1 - i));
+    left -= a.p;
+  });
+  if(left !== 0) r.answers[0].p += left;
+  return true;
+}
+
+$('wizAdd').addEventListener('click', ()=>{
+  const r = draft.rounds[step];
+  if(r.answers.length >= 8){ note('Eight lines is the most a board holds.', true); return; }
+  r.answers.push({ t: '', p: 0, a: [] });
+  paintAnswers();
+});
+
+$('wizAnother').addEventListener('click', ()=>{
+  const used = new Set(draft.rounds.map(r => r.q));
+  draft.rounds[step] = seedRound(used);
+  paintStep();
+});
+
+$('wizClear').addEventListener('click', ()=>{
+  draft.rounds[step] = blankRound();
+  paintStep();
+  $('wizQ').focus();
+});
+
+$('wizNext').addEventListener('click', ()=>{
+  const r = draft.rounds[step];
+  r.q = $('wizQ').value;
+  tidy(r);
+  if(!r.q){ note('This round needs a question.', true); paintAnswers(); $('wizQ').focus(); return; }
+  if(r.answers.length < 2){ note('Two answers at least, best one first.', true); paintAnswers(); return; }
+  step++;
+  paintStep();
+});
+
+$('wizBack').addEventListener('click', ()=>{
+  const r = draft.rounds[step];
+  r.q = $('wizQ').value;
+  if(!step){ showGames(); return; }
+  step--;
+  paintStep();
+});
+
+$('wizBack2').addEventListener('click', ()=>{
+  draft.name = ($('wizName').value || '').trim() || draft.name;
+  step--;
+  paintStep();
+});
+
+$('wizSave').addEventListener('click', ()=>{
+  draft.name = ($('wizName').value || '').trim() || defaultName();
+  const keep = draft;
+  const list = readGames().filter(g => g.id !== keep.id);
+  list.push(keep);
+  writeGames(list, keep);
+  showGames();
+  $('gamesNote').textContent = '"' + keep.name + '" is saved. It will be here next time you sign in.';
+});
+
+$('wizCancel').addEventListener('click', ()=>{
+  const gone = draft, known = games.some(g => g.id === gone.id);
+  if(known){
+    writeGames(readGames().filter(g => g.id !== gone.id));
+    if(typeof Host !== 'undefined' && Host.signedIn()) Host.removeGame(gone.id);
+  }
+  showGames();
+  if(known) $('gamesNote').textContent = '"' + (gone.name || 'That game') + '" is gone.';
+});
 
 $('hostLink').addEventListener('click', async ()=>{
   const email = $('hostEmail').value.trim();
