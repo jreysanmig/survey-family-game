@@ -223,6 +223,7 @@ textarea{resize:vertical;min-height:76px}
   <ol class="qlist" id="qlist"></ol>
   <div class="btns">
     <button id="closeList">Back</button>
+    <button id="toMake">Make your own boards</button>
   </div>
 </section>
 
@@ -530,7 +531,7 @@ function paintList(){
     label.textContent = q.q;
     const tag = document.createElement('span');
     tag.className = 'tag';
-    tag.textContent = played.has(q.q) ? 'played' : catLabel(q.c);
+    tag.textContent = played.has(q.q) ? 'played' : (q.custom ? q.pack : catLabel(q.c));
     b.appendChild(label);
     b.appendChild(tag);
     b.addEventListener('click', ()=> showPick(q));
@@ -547,6 +548,7 @@ $('browse').addEventListener('click', ()=>{
   paintList();
 });
 
+$('toMake').addEventListener('click', ()=>{ location.href = 'make.html'; });
 $('closeList').addEventListener('click', ()=>{
   $('list').hidden = true;
   $('pick').hidden = false;
@@ -689,6 +691,32 @@ function saveAlias(question, tile, phrase){
   } catch (err) { /* the override still worked, it just will not outlive the tab */ }
 }
 
+/* Boards written in the maker live in this browser. They join the built-in
+   list rather than sitting in a separate pile, so search, categories, the
+   random pick and the round itself all work on them unchanged. */
+function loadPacks(){
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem('sfg-packs-v1') || '{}'); }
+  catch (err) { return; }
+  (saved.packs || []).forEach(pk => {
+    (pk.boards || []).forEach(b => {
+      const answers = (b.answers || [])
+        .filter(a => a && String(a.t).trim())
+        .map(a => ({ t: String(a.t).trim(), p: a.p || 0, a: (a.a || []).slice() }));
+      if(!String(b.q || '').trim() || answers.length < 2) return;   // half-written, skip it
+      // a board copied from the shipped bank replaces it, so the host plays
+      // their edit rather than seeing the question twice
+      const key = norm(b.q);
+      const at = QUESTIONS.findIndex(x => !x.custom && norm(x.q) === key);
+      const edited = at >= 0;
+      if(edited) QUESTIONS.splice(at, 1);
+      QUESTIONS.push({ q: b.q.trim(), c: b.c || 'everyday', adult: !!b.adult,
+                       custom: true, edited, pack: pk.name || 'My pack', answers });
+    });
+  });
+}
+
+loadPacks();
 loadAliases();
 
 function offerFix(phrase){

@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game maker — Survey Family Game</title>
+<style>
+/* Authoring surface. Built for a laptop, still usable on a phone. The board
+   you write here is the same shape the game plays, so the checker below can
+   run the real matcher against it rather than guessing. */
+:root{
+  color-scheme: light;
+  --paper:#ffffff;
+  --ink:#141b2e;
+  --ink-soft:#6b7490;
+  --line:#dfe3ee;
+  --slot:#f1f3f9;
+  --red:#ff3b47;
+  --amber:#b4740a;
+  --blue:#1f6fe0;
+  --gold:#ffc400;
+  --green:#15b864;
+  --violet:#7c3aed;
+  --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
+  padding-block:22px;max-width:900px;margin:0 auto}
+[hidden]{display:none!important}
+
+h1{font-family:var(--font-display);font-weight:400;font-size:26px;margin:0}
+h2{font-family:var(--font-display);font-weight:400;font-size:21px;margin:0 0 4px}
+.lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px;font-weight:600}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.bar .grow{flex:1}
+
+button{font-family:var(--font-body);font-size:16px;font-weight:800;border:0;border-radius:0;
+  padding:13px 16px;background:var(--slot);color:var(--ink);cursor:pointer;width:100%}
+button:active{opacity:.85}
+button.go{background:var(--green);color:#fff}
+button.key{background:var(--blue);color:#fff}
+button.bad{background:var(--paper);border:2px solid var(--red);color:var(--red)}
+button.small{width:auto;padding:9px 14px;font-size:14px}
+button.ghost{background:var(--paper);border:2px solid var(--line)}
+
+input,select,textarea{font-family:var(--font-body);font-size:16px;font-weight:600;
+  padding:12px 13px;border:2px solid var(--line);border-radius:0;background:var(--paper);
+  color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--violet);outline-offset:-3px}
+textarea{resize:vertical;min-height:64px}
+label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-soft);font-weight:800;margin:16px 0 6px}
+
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.row .tight{flex:none}
+
+/* packs */
+.cards{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.cards li button{display:flex;align-items:center;gap:12px;text-align:left}
+.cards li .count{margin-left:auto;font-size:13px;color:var(--ink-soft);font-weight:700}
+.empty{color:var(--ink-soft);font-weight:600;padding:18px 0}
+
+/* board rows */
+.ans{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.ans .t{flex:1;min-width:0}
+.ans .p{width:84px;flex:none;text-align:center}
+.ans .mv{width:auto;flex:none;padding:12px 11px;background:var(--slot);font-size:14px}
+.ans .del{width:auto;flex:none;padding:12px 12px;background:var(--paper);
+  border:2px solid var(--line);color:var(--red)}
+.aliasline{margin:0 0 16px}
+.aliasline input{font-size:14px}
+.hintchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hintchips button{width:auto;padding:5px 10px;font-size:12px;font-weight:700;
+  background:var(--paper);border:2px dashed var(--line);color:var(--ink-soft)}
+
+/* checker */
+.check{margin-top:20px;border:2px solid var(--line);padding:16px}
+.check h3{margin:0 0 10px;font-family:var(--font-display);font-weight:400;font-size:17px}
+.check ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.check li{display:flex;gap:9px;font-size:14px;font-weight:700;line-height:1.35}
+.check li i{font-style:normal;flex:none;width:1.2em;text-align:center}
+.check li.ok{color:var(--green)}
+.check li.warn{color:var(--amber)}
+.check li.err{color:var(--red)}
+.check .sum{margin-top:12px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+
+.note{margin-top:14px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.danger{margin-top:28px;padding-top:18px;border-top:2px solid var(--line)}
+
+@media print{
+  body{max-width:none;padding:0}
+  .noprint{display:none!important}
+  .sheet{display:block!important}
+}
+.sheet{display:none}
+.sheet h2{font-size:20px;margin-top:22px}
+.sheet table{width:100%;border-collapse:collapse;margin-top:8px}
+.sheet td{border:1px solid #999;padding:6px 9px;font-size:14px}
+.sheet td.pt{width:70px;text-align:center;font-weight:800}
+</style>
+</head>
+<body>
+
+<div class="noprint">
+
+<div class="bar">
+  <h1>Game maker</h1>
+  <span class="grow"></span>
+  <button class="small ghost" id="toPlay">Back to the game</button>
+</div>
+
+<!-- list of packs -->
+<section id="packs">
+  <h2>Your packs</h2>
+  <p class="lead">A pack is a set of boards you start together — one party, one pack.</p>
+  <ul class="cards" id="packList"></ul>
+  <div class="btns">
+    <button class="go" id="newPack">New pack</button>
+    <button class="ghost" id="importBtn">Import a pack file</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+  <p class="note" id="storeNote"></p>
+</section>
+
+<!-- one pack -->
+<section id="pack" hidden>
+  <div class="bar">
+    <button class="small ghost tight" id="backToPacks">← Packs</button>
+  </div>
+  <label for="packName">Pack name</label>
+  <input id="packName" maxlength="60" placeholder="Christmas party">
+  <h2 style="margin-top:22px">Boards</h2>
+  <p class="lead" id="packLead">—</p>
+  <ul class="cards" id="boardList"></ul>
+  <div class="btns">
+    <button class="go" id="newBoard">New board</button>
+    <button class="ghost" id="copyBtn">Copy an existing board</button>
+    <button class="ghost" id="exportBtn">Export this pack</button>
+    <button class="ghost" id="printBtn">Print the host sheet</button>
+  </div>
+  <div class="danger">
+    <button class="bad" id="delPack">Delete this pack</button>
+  </div>
+</section>
+
+<!-- copying a built-in board into this pack -->
+<section id="copy" hidden>
+  <div class="bar">
+    <button class="small ghost tight" id="backFromCopy">← Boards</button>
+  </div>
+  <h2>Copy an existing board</h2>
+  <p class="lead">You get your own copy to change. The original is left alone, and your
+    version is the one the game uses from then on.</p>
+  <input id="copySearch" placeholder="Search…" aria-label="Search boards" autocomplete="off"
+    style="margin-top:14px">
+  <ul class="cards" id="copyList"></ul>
+</section>
+
+<!-- one board -->
+<section id="editor" hidden>
+  <div class="bar">
+    <button class="small ghost tight" id="backToPack">← Boards</button>
+  </div>
+
+  <label for="qText">Question</label>
+  <textarea id="qText" maxlength="160" placeholder="Name something people do on a long flight"></textarea>
+
+  <div class="row" style="margin-top:14px">
+    <div>
+      <label for="qCat" style="margin-top:0">Category</label>
+      <select id="qCat"></select>
+    </div>
+    <div>
+      <label for="qAdult" style="margin-top:0">Cheeky</label>
+      <select id="qAdult">
+        <option value="">Fine for everyone</option>
+        <option value="1">Adults only</option>
+      </select>
+    </div>
+  </div>
+
+  <label>Answers, best first</label>
+  <div id="answers"></div>
+  <div class="row">
+    <button class="ghost small tight" id="addAns">Add an answer</button>
+    <button class="ghost small tight" id="balance">Balance points to 100</button>
+  </div>
+
+  <div class="check" id="check"></div>
+
+  <div class="btns">
+    <button class="go" id="saveBoard">Save this board</button>
+  </div>
+  <div class="danger">
+    <button class="bad" id="delBoard">Delete this board</button>
+  </div>
+</section>
+
+</div>
+
+<!-- printed answer key -->
+<div class="sheet" id="sheet"></div>
+
+<script src="game.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const STORE = 'sfg-packs-v1';
+
+/* ---- storage ---- */
+/* Packs live in this browser until there are accounts. Export is the honest
+   way to keep them safe in the meantime, which is why it is one tap away. */
+function read(){
+  try { const r = JSON.parse(localStorage.getItem(STORE) || '{}'); return Array.isArray(r.packs) ? r : { packs: [] }; }
+  catch (err) { return { packs: [] }; }
+}
+function write(data){
+  try { localStorage.setItem(STORE, JSON.stringify(data)); return true; }
+  catch (err) {
+    $('storeNote').textContent = 'This browser would not save. Export your pack so you do not lose it.';
+    return false;
+  }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+let data = read();
+let packId = null, boardIx = null;
+
+/* ---- pack list ---- */
+function showPacks(){
+  packId = null; boardIx = null;
+  $('packs').hidden = false; $('pack').hidden = true; $('editor').hidden = true;
+  const ul = $('packList');
+  ul.innerHTML = '';
+  if(!data.packs.length){
+    ul.innerHTML = '<li class="empty">Nothing yet. Make a pack and put some boards in it.</li>';
+  }
+  data.packs.forEach(p => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.innerHTML = '<span></span><span class="count"></span>';
+    b.children[0].textContent = p.name || 'Untitled pack';
+    b.children[1].textContent = p.boards.length + (p.boards.length === 1 ? ' board' : ' boards');
+    b.addEventListener('click', ()=> openPack(p.id));
+    li.appendChild(b); ul.appendChild(li);
+  });
+  const n = data.packs.reduce((a, p) => a + p.boards.length, 0);
+  $('storeNote').textContent = n
+    ? n + ' board' + (n === 1 ? '' : 's') + ' saved in this browser. Export a pack to keep a copy.'
+    : '';
+}
+
+$('newPack').addEventListener('click', ()=>{
+  const p = { id: uid(), name: 'New pack', created: Date.now(), boards: [] };
+  data.packs.push(p); write(data); openPack(p.id);
+});
+
+/* ---- one pack ---- */
+const pack = () => data.packs.find(p => p.id === packId);
+
+function openPack(id){
+  packId = id; boardIx = null;
+  const p = pack();
+  if(!p) return showPacks();
+  $('packs').hidden = true; $('pack').hidden = false; $('editor').hidden = true;
+  $('packName').value = p.name || '';
+  paintBoards();
+}
+
+function paintBoards(){
+  const p = pack();
+  const ul = $('boardList');
+  ul.innerHTML = '';
+  $('packLead').textContent = p.boards.length
+    ? 'Tap one to edit it.'
+    : 'No boards yet. Every board is one question and its answers.';
+  p.boards.forEach((b, i) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.innerHTML = '<span></span><span class="count"></span>';
+    btn.children[0].textContent = b.q || 'Untitled question';
+    const r = checkBoard(b);
+    btn.children[1].textContent = r.errors ? r.errors + ' to fix'
+                                : r.warnings ? r.warnings + ' to look at'
+                                : 'ready';
+    btn.addEventListener('click', ()=> openBoard(i));
+    li.appendChild(btn); ul.appendChild(li);
+  });
+}
+
+$('packName').addEventListener('input', e => {
+  const p = pack(); if(!p) return;
+  p.name = e.target.value; write(data);
+});
+$('backToPacks').addEventListener('click', showPacks);
+
+$('delPack').addEventListener('click', ()=>{
+  const p = pack(); if(!p) return;
+  if(p.boards.length && !confirm('Delete "' + (p.name || 'this pack') + '" and its ' +
+      p.boards.length + ' board(s)? This cannot be undone.')) return;
+  data.packs = data.packs.filter(x => x.id !== packId);
+  write(data); showPacks();
+});
+
+/* ---- export and import ---- */
+$('exportBtn').addEventListener('click', ()=>{
+  const p = pack(); if(!p) return;
+  const blob = new Blob([JSON.stringify({ kind: 'sfg-pack', version: 1, pack: p }, null, 2)],
+    { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (p.name || 'pack').replace(/[^\w \-]+/g, '').trim().replace(/\s+/g, '-') + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+});
+
+$('importBtn').addEventListener('click', ()=> $('importFile').click());
+$('importFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = ()=> {
+    let incoming;
+    try { incoming = JSON.parse(fr.result); }
+    catch (err) { alert('That file is not a pack.'); return; }
+    const p = incoming && incoming.pack;
+    if(!p || !Array.isArray(p.boards)){ alert('That file is not a pack.'); return; }
+    p.id = uid();                                  // never collide with what is here
+    p.name = (p.name || 'Imported pack');
+    data.packs.push(p); write(data); openPack(p.id);
+  };
+  fr.readAsText(file);
+  e.target.value = '';
+});
+
+/* ---- one board ---- */
+const blank = () => ({ q: '', c: 'everyday', adult: false,
+  answers: [ {t:'',p:0,a:[]}, {t:'',p:0,a:[]}, {t:'',p:0,a:[]}, {t:'',p:0,a:[]} ] });
+
+function openBoard(i){
+  boardIx = i;
+  const b = pack().boards[i];
+  $('packs').hidden = true; $('pack').hidden = true; $('editor').hidden = false;
+  $('qText').value = b.q || '';
+  $('qCat').value = b.c || 'everyday';
+  $('qAdult').value = b.adult ? '1' : '';
+  paintAnswers(b);
+  runCheck();
+}
+
+$('newBoard').addEventListener('click', ()=>{
+  const p = pack();
+  p.boards.push(blank()); write(data);
+  openBoard(p.boards.length - 1);
+});
+$('backToPack').addEventListener('click', ()=>{ openPack(packId); });
+
+// categories come from the game, so a custom board files alongside the built-ins
+CATEGORIES.filter(c => c.id !== 'all').forEach(c => {
+  const o = document.createElement('option');
+  o.value = c.id; o.textContent = c.label;
+  $('qCat').appendChild(o);
+});
+
+function current(){ const p = pack(); return p && p.boards[boardIx]; }
+
+function paintAnswers(b){
+  const box = $('answers');
+  box.innerHTML = '';
+  b.answers.forEach((a, i) => {
+    const wrap = document.createElement('div');
+
+    const row = document.createElement('div');
+    row.className = 'ans';
+    row.innerHTML =
+      '<input class="t" placeholder="Answer ' + (i+1) + '" maxlength="60">' +
+      '<input class="p" type="number" min="0" max="100" inputmode="numeric" placeholder="pts">' +
+      '<button class="mv" type="button" aria-label="Move up">↑</button>' +
+      '<button class="mv" type="button" aria-label="Move down">↓</button>' +
+      '<button class="del" type="button" aria-label="Remove">✕</button>';
+    const [tIn, pIn] = row.querySelectorAll('input');
+    const [up, down] = row.querySelectorAll('.mv');
+    tIn.value = a.t; pIn.value = a.p || '';
+    tIn.addEventListener('input', ()=>{ a.t = tIn.value; save(); paintHints(wrap, a); });
+    pIn.addEventListener('input', ()=>{ a.p = Math.max(0, parseInt(pIn.value, 10) || 0); save(); });
+    up.addEventListener('click', ()=> move(i, -1));
+    down.addEventListener('click', ()=> move(i, 1));
+    row.querySelector('.del').addEventListener('click', ()=>{
+      if(b.answers.length <= 2) return;
+      b.answers.splice(i, 1); save(); paintAnswers(b); runCheck();
+    });
+
+    const al = document.createElement('div');
+    al.className = 'aliasline';
+    al.innerHTML = '<input placeholder="Other ways people might say this, separated by commas">';
+    const alIn = al.querySelector('input');
+    alIn.value = (a.a || []).join(', ');
+    alIn.addEventListener('input', ()=>{
+      a.a = alIn.value.split(',').map(x => x.trim()).filter(Boolean);
+      save();
+    });
+
+    wrap.appendChild(row); wrap.appendChild(al);
+    box.appendChild(wrap);
+    paintHints(wrap, a);
+  });
+}
+
+// suggestions drawn from the answer itself, so it is obvious what belongs here
+function paintHints(wrap, a){
+  let chips = wrap.querySelector('.hintchips');
+  if(!chips){ chips = document.createElement('div'); chips.className = 'hintchips';
+    wrap.querySelector('.aliasline').appendChild(chips); }
+  chips.innerHTML = '';
+  const have = new Set((a.a || []).map(x => x.toLowerCase()));
+  const words = norm(a.t).split(' ').filter(w => w.length >= 3);
+  const ideas = [];
+  const whole = norm(a.t);
+  if(whole && whole !== a.t.toLowerCase()) ideas.push(whole);
+  words.forEach(w => { if(words.length > 1) ideas.push(w); });
+  words.forEach(w => { if(/s$/.test(w)) ideas.push(w.replace(/e?s$/, '')); else ideas.push(w + 's'); });
+  [...new Set(ideas)].filter(x => x && !have.has(x)).slice(0, 6).forEach(x => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = '+ ' + x;
+    b.addEventListener('click', ()=>{
+      a.a = (a.a || []).concat(x);
+      wrap.querySelector('.aliasline input').value = a.a.join(', ');
+      save(); paintHints(wrap, a); runCheck();
+    });
+    chips.appendChild(b);
+  });
+}
+
+function move(i, d){
+  const b = current();
+  const j = i + d;
+  if(j < 0 || j >= b.answers.length) return;
+  const [x] = b.answers.splice(i, 1);
+  b.answers.splice(j, 0, x);
+  save(); paintAnswers(b); runCheck();
+}
+
+$('addAns').addEventListener('click', ()=>{
+  const b = current();
+  if(b.answers.length >= 10) return;
+  b.answers.push({ t:'', p:0, a:[] });
+  save(); paintAnswers(b); runCheck();
+});
+
+/* Nobody wants to make eight numbers add to 100 by hand. Whatever weights are
+   in the boxes get scaled, keeping their order, with the remainder going to
+   the top answer so the total lands exactly. */
+$('balance').addEventListener('click', ()=>{
+  const b = current();
+  const live = b.answers.filter(a => a.t.trim());
+  if(!live.length) return;
+  let weights = live.map(a => a.p > 0 ? a.p : 0);
+  if(!weights.some(w => w > 0)) weights = live.map((_, i) => live.length - i);  // fall back to the order
+  const total = weights.reduce((x, y) => x + y, 0);
+  let left = 100;
+  live.forEach((a, i) => {
+    const share = i === live.length - 1 ? left : Math.max(1, Math.round(weights[i] / total * 100));
+    a.p = Math.min(share, left - (live.length - 1 - i));
+    left -= a.p;
+  });
+  if(left !== 0) live[0].p += left;
+  save(); paintAnswers(b); runCheck();
+});
+
+$('qText').addEventListener('input', ()=>{ current().q = $('qText').value; save(); });
+$('qCat').addEventListener('change', ()=>{ current().c = $('qCat').value; save(); });
+$('qAdult').addEventListener('change', ()=>{ current().adult = !!$('qAdult').value; save(); });
+
+function save(){ write(data); clearTimeout(save._t); save._t = setTimeout(runCheck, 220); }
+
+$('saveBoard').addEventListener('click', ()=>{ write(data); openPack(packId); });
+$('delBoard').addEventListener('click', ()=>{
+  if(!confirm('Delete this board?')) return;
+  pack().boards.splice(boardIx, 1);
+  write(data); openPack(packId);
+});
+
+/* ---- copying a built-in board ---- */
+/* The copy is a plain board in the pack like any other. Nothing here writes to
+   the shipped bank, so one host's edit never reaches anybody else. */
+function showCopy(){
+  $('packs').hidden = true; $('pack').hidden = true;
+  $('editor').hidden = true; $('copy').hidden = false;
+  $('copySearch').value = '';
+  paintCopyList();
+  $('copySearch').focus();
+}
+
+function paintCopyList(){
+  const term = norm($('copySearch').value);
+  const ul = $('copyList');
+  ul.innerHTML = '';
+  const shown = QUESTIONS.filter(q => !term || norm(q.q).includes(term)).slice(0, 60);
+  if(!shown.length){
+    ul.innerHTML = '<li class="empty">Nothing matches that.</li>';
+    return;
+  }
+  shown.forEach(q => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<span></span><span class="count"></span>';
+    b.children[0].textContent = q.q;
+    b.children[1].textContent = q.answers.length + ' answers';
+    b.addEventListener('click', ()=>{
+      const p = pack();
+      p.boards.push({
+        q: q.q, c: q.c || 'everyday', adult: !!q.adult,
+        answers: q.answers.map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() }))
+      });
+      write(data);
+      openBoard(p.boards.length - 1);
+    });
+    li.appendChild(b); ul.appendChild(li);
+  });
+}
+
+$('copyBtn').addEventListener('click', showCopy);
+$('backFromCopy').addEventListener('click', ()=> openPack(packId));
+$('copySearch').addEventListener('input', paintCopyList);
+
+/* ---- the checker ---- */
+/* It runs the game's own matcher over the board, so what it reports is what
+   will actually happen in the room, not an approximation of it. */
+function checkBoard(b){
+  const out = [];
+  const live = (b.answers || []).filter(a => a.t.trim());
+  const add = (kind, text) => out.push({ kind, text });
+
+  if(!String(b.q || '').trim()) add('err', 'The question is empty.');
+  if(live.length < 2) add('err', 'A board needs at least two answers.');
+
+  const total = live.reduce((x, a) => x + (a.p || 0), 0);
+  if(live.length >= 2){
+    if(total === 100) add('ok', 'Points add up to 100.');
+    else add('err', 'Points add up to ' + total + ', not 100.');
+  }
+
+  const order = live.every((a, i) => i === 0 || live[i-1].p >= a.p);
+  if(live.length >= 2 && !order) add('warn', 'Answers are not in order, best first.');
+
+  // an alias on two tiles, or one that the matcher sends to the wrong tile
+  const owner = new Map();
+  let dup = 0;
+  live.forEach((a, i) => [a.t, ...(a.a || [])].forEach(k => {
+    const n = norm(k);
+    if(!n) return;
+    if(owner.has(n) && owner.get(n) !== i) dup++;
+    owner.set(n, i);
+  }));
+  let wrongTile = 0;
+  live.forEach((a, i) => (a.a || []).forEach(k => {
+    if(bestMatch(k, live) !== i) wrongTile++;
+  }));
+  if(dup) add('err', dup + ' word is on two answers at once. The board cannot tell them apart.'
+    .replace('word is', dup === 1 ? 'word is' : 'words are'));
+  if(wrongTile) add('err', wrongTile + ' of your aliases lands on the wrong answer.');
+  if(!dup && !wrongTile && live.length >= 2) add('ok', 'Every alias points at its own answer.');
+
+  const noAlias = live.filter(a => !(a.a || []).length).length;
+  if(noAlias) add('warn', noAlias + ' answer' + (noAlias === 1 ? ' has' : 's have') +
+    ' no aliases. Only the exact wording will be accepted.');
+
+  // somebody answering only in English should still be able to clear it
+  const noEnglish = live.filter(a =>
+    ![a.t, ...(a.a || [])].some(k => /^[\x20-\x7e]+$/.test(String(k)))).length;
+  if(noEnglish) add('warn', noEnglish + ' answer' + (noEnglish === 1 ? '' : 's') +
+    ' cannot be reached in English.');
+  else if(live.length >= 2) add('ok', 'The board can be cleared answering only in English.');
+
+  return { items: out, total,
+    errors: out.filter(x => x.kind === 'err').length,
+    warnings: out.filter(x => x.kind === 'warn').length };
+}
+
+function runCheck(){
+  const b = current();
+  if(!b) return;
+  const r = checkBoard(b);
+  const mark = { ok:'✔', warn:'!', err:'✕' };
+  $('check').innerHTML = '<h3>Board check</h3><ul>' +
+    r.items.map(x => '<li class="' + x.kind + '"><i>' + mark[x.kind] + '</i><span></span></li>').join('') +
+    '</ul><p class="sum"></p>';
+  [...$('check').querySelectorAll('li span')].forEach((el, i) => el.textContent = r.items[i].text);
+  $('check').querySelector('.sum').textContent =
+    r.errors ? 'Fix the red ones before you play this.'
+    : r.warnings ? 'Playable, but the amber ones will cost somebody a strike.'
+    : 'Ready to play.';
+}
+
+/* ---- the printed host sheet ---- */
+$('printBtn').addEventListener('click', ()=>{
+  const p = pack();
+  const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('sheet').innerHTML = '<h1>' + esc(p.name || 'Pack') + '</h1>' +
+    p.boards.map(b => '<h2>' + esc(b.q) + '</h2><table>' +
+      b.answers.filter(a => a.t.trim())
+        .map(a => '<tr><td>' + esc(a.t) + '</td><td class="pt">' + (a.p || 0) + '</td></tr>').join('') +
+      '</table>').join('');
+  print();
+});
+
+$('toPlay').addEventListener('click', ()=>{ location.href = 'play.html' + (location.hash || ''); });
+
+showPacks();
+</script>
+</body>
+</html>
