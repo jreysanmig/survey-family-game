@@ -862,7 +862,7 @@ function setStatus(t, live){ $('status').textContent = t; $('dot').classList.tog
 
 /* Who is on this phone. Declared up here because the sound switch and the
    room handler both read it, and both run before the role is chosen. */
-let role = null, me = { name: '', team: 0 }, buzzWinner = null;
+let role = null, me = { name: '', team: 0 };
 
 /* A phone is a team now, so it brings its own name. The sides are just the
    two ends of the TV, which is how the room talks about them anyway. */
@@ -946,12 +946,11 @@ const room = joinRoom(code, msg => {
   /* ---- the buzzer ---- */
   if(role === 'host'){
     // a phone that just connected, or came back, is told where things stand
-    if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); sendBuzz(); return; }
-    if(msg.type === 'buzz'){ takeBuzz(msg); return; }
-  }
-
-  if(role === 'player'){
-    if(msg.type === 'bz'){ applyBuzz(msg); return; }
+    if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); return; }
+    if(msg.type === 'buzz' && !$('live').hidden){
+      showBuzzed(msg.name || teamLabel(msg.team === 1 ? 1 : 0), msg.team === 1 ? 1 : 0);
+      return;
+    }
   }
 });
 
@@ -1136,7 +1135,6 @@ $('start').addEventListener('click', ()=>{
     tag: game ? 'ROUND ' + (roundIx + 1) : null
   });
   sendTeams();
-  setBuzz('open');
   phase = 'buzz';
   say('Face-off. Get one player from each team up front.', 'note');
   only('live');
@@ -1285,7 +1283,6 @@ function beginPlay(team){
   guessing = team;
   phase = 'play';
   strikes = 0;                      // face-off misses never counted
-  setBuzz('closed');
   sendTurn();
   say(teamLabel(team) + ' is guessing. ' + strikeCap + ' strikes and the other team can steal.', 'note');
   paintLive();
@@ -1309,7 +1306,6 @@ function correct(i, phrase){
     if(phase === 'play'){ award(guessing, 'cleared'); return; }
     if(phase === 'faceoff'){
       phase = 'claim';
-      setBuzz('closed');
       say('Board cleared in the face-off. Who gets it?', 'note');
     }
   }
@@ -1362,7 +1358,6 @@ function award(team, how){
   roundOver = true;
   guessing = team;
   stopTimer(true);
-  setBuzz('closed');
   room.send('award', { team, points, scores: teamScore.slice() });
   room.send('roundover', { cleared: how === 'cleared' });
   const sum = mult > 1 ? ' (' + score + ' × ' + mult + ')' : '';
@@ -1559,7 +1554,6 @@ $('guessForm').addEventListener('submit', e=>{
 $('next').addEventListener('click', ()=>{
   stopTimer(true);
   phase = 'idle';
-  setBuzz('closed');
   if(!game){
     showPick(randomQuestion());
     room.send('roundintro', { n: introNo + 1 });
@@ -1578,7 +1572,6 @@ function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
   const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
   room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice() });
-  setBuzz('off');
   showGames();
   $('gamesNote').textContent = w === null
     ? '"' + done + '" ends in a tie, ' + teamScore[0] + ' each.'
@@ -1773,7 +1766,6 @@ $('hostOut').addEventListener('click', async ()=>{
 $('quickPlay').addEventListener('click', quickPlay);
 // leaving a game part way: buzzers off, TV back to its QR screen
 $('toGames').addEventListener('click', ()=>{
-  setBuzz('off');
   room.send('lobby', {});
   showGames();
 });
@@ -1783,7 +1775,6 @@ function quickPlay(){
   teamNames = DEFAULT_TEAMS.slice();
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
-  setBuzz('closed');                    // phones joining now show their buzzer
   room.send('roundintro', { n: introNo + 1, teams: teamNames });
   only('pick');
   $('pickHead').textContent = 'Pick a question';
@@ -1799,7 +1790,6 @@ function playGame(g){
   teamNames = teamsOf(g);
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
-  setBuzz('closed');                    // phones joining now show their buzzer
   showRound();
   sendIntro();                          // Round 1 gets its card too
 }
@@ -2234,142 +2224,48 @@ function paintMine(){
 
 function enterLobby(){
   if(!me.id){ me.id = uid(); remember(); }
-  $('pSetup').hidden = true;
-  $('pPlay').hidden = true;
-  $('pWait').hidden = false;
-  paintMine();
+  enterBuzzer();
   room.send('join', { name: whoAmI(), team: me.team });
 }
 
-/* The host repeats the buzzers' state every few seconds and whenever a phone
-   connects, so a phone that slept, reconnected or joined late shows the right
-   thing within a moment instead of waiting for the next round. */
-let pressedAt = 0, localOpen = null;
+/* A buzzer phone is always live once it has a side. A press is one message to
+   the room; the TV decides who was first and lights that team's lamp, and the
+   host's phone shows it too. The phone is never told it won or lost, so there
+   is no state to fall out of step between four devices. */
+const BUZZ_HOLD = 3000;               // how long a lamp stays lit, same as the TV
+let tapLock = 0;
 
 function enterBuzzer(){
   $('pSetup').hidden = true;
   $('pWait').hidden = true;
   $('pPlay').hidden = false;
+  $('buzz').disabled = false;
+  $('buzzState').textContent = '';
   paintMine();
 }
 
-function applyBuzz(msg){
-  if(Array.isArray(msg.teams)){ teamNames = msg.teams.slice(0, 2); paintTeamPicker(); paintMine(); }
-  if(!me.joined && !me.name) return;            // still choosing a side
-  clearTimeout(localOpen);
-  if(msg.mode === 'off'){
-    $('pPlay').hidden = true;
-    $('pWait').hidden = false;
-    $('pWaitBig').textContent = 'Waiting for the game to start';
-    $('pWaitSub').textContent = 'Keep this screen open. Your phone is the buzzer.';
-    return;
-  }
-  enterBuzzer();
-  if(msg.mode === 'locked'){
-    closeBuzzer(msg.name, msg.id ? msg.id === me.id : msg.team === me.team);
-    // a backstop: if the host's reopen never arrives, open again by ourselves
-    localOpen = setTimeout(openBuzzer, Math.max(0, (msg.left || 5000)) + 1500);
-    return;
-  }
-  if(msg.mode === 'open'){
-    if(Date.now() - pressedAt < 1500 && $('buzz').disabled) return;   // our press is in flight
-    openBuzzer();
-    return;
-  }
-  // closed: the round is on, but nobody is buzzing right now
-  buzzWinner = null;
-  $('buzz').disabled = true;
-  $('buzz').textContent = 'BUZZ';
-  $('buzzState').textContent = 'Buzzers open for the next face-off.';
-  $('buzzState').className = 'buzzstate';
-}
-
-function openBuzzer(){
-  buzzWinner = null;
-  $('buzz').disabled = false;
-  $('buzz').textContent = 'BUZZ';
-  $('buzzState').textContent = '';
-  $('buzzState').className = 'buzzstate';
-}
-
-function closeBuzzer(who, mine){
-  buzzWinner = who;
-  $('buzz').disabled = true;
-  $('buzz').textContent = mine ? 'YOU!' : 'TOO LATE';
-  $('buzzState').textContent = mine ? 'You buzzed first.' : who + ' got there first.';
-  $('buzzState').className = 'buzzstate ' + (mine ? 'mine' : 'theirs');
-}
-
-// coming back to the page: ask the host where things stand
-document.addEventListener('visibilitychange', ()=>{
-  if(document.visibilityState === 'visible') room.send('hello', {});
-});
-
 $('buzz').addEventListener('click', ()=>{
-  if($('buzz').disabled) return;
-  $('buzz').disabled = true;                       // stop double taps while the host decides
-  $('buzzState').textContent = 'Buzzed…';
-  pressedAt = Date.now();
-  room.send('buzz', { name: whoAmI(), team: me.team, id: me.id });
+  const now = Date.now();
+  if(now - tapLock < 400) return;     // one press, not a burst of them
+  tapLock = now;
+  room.send('buzz', { name: whoAmI(), team: me.team });
+  if(navigator.vibrate) navigator.vibrate(60);
+  $('buzzState').textContent = 'Sent!';
+  clearTimeout(enterBuzzer.t);
+  enterBuzzer.t = setTimeout(()=>{ $('buzzState').textContent = ''; }, 900);
 });
 
-/* ---- the host's side of the buzzer ---- */
-/* The host arbitrates, because two phones can send at the same moment and
-   somebody has to pick. First message to arrive wins. */
-const roster = new Map();
-
-/* The buzzers have one state, kept here and sent to everyone:
-     off      no game running
-     closed   a game is on, but nobody is buzzing (between rounds, or after
-              the face-off is settled)
-     open     anyone can buzz
-     locked   somebody got in first; it opens again by itself after 5 seconds
-   It is sent again every few seconds, so a lost message heals itself. The
-   lock is a time, not just a timer, so a phone whose timers were paused
-   while asleep still opens up once the time has passed. */
-const BUZZ_HOLD = 5000;
-let buzzMode = 'off', buzzLock = null, buzzSeq = 0, buzzTimer = null;
-
-function sendBuzz(){
-  const m = { mode: buzzMode, teams: teamNames.slice() };
-  if(buzzMode === 'locked' && buzzLock){
-    Object.assign(m, { name: buzzLock.name, team: buzzLock.team, id: buzzLock.id,
-                       seq: buzzLock.seq, left: buzzLock.until - Date.now() });
-  }
-  room.send('bz', m);
-}
-
-function setBuzz(mode){
-  clearTimeout(buzzTimer);
-  buzzMode = mode;
-  if(mode !== 'locked'){ buzzLock = null; buzzWinner = null; $('buzzed').hidden = true; }
-  sendBuzz();
-}
-
-function takeBuzz(msg){
-  if(buzzMode === 'locked' && buzzLock && Date.now() >= buzzLock.until) setBuzz('open');
-  if(buzzMode !== 'open') return;                 // one light at a time
-  buzzLock = { name: msg.name, team: msg.team === 1 ? 1 : 0, id: msg.id,
-               seq: ++buzzSeq, until: Date.now() + BUZZ_HOLD };
-  buzzWinner = msg.name;
-  buzzMode = 'locked';
-  showBuzzed(msg.name, buzzLock.team);
-  sendBuzz();
-  clearTimeout(buzzTimer);
-  buzzTimer = setTimeout(reopenBuzzers, BUZZ_HOLD);
-}
-
-function reopenBuzzers(){
-  if(buzzMode !== 'locked') return;
-  setBuzz('open');
-}
-
+/* ---- the host sees the buzz too ---- */
+let hostLit = null;
 function showBuzzed(who, team){
-  $('buzzedWho').textContent = who + ' buzzed first';
+  if(hostLit) return;                 // first press wins, same rule as the TV
+  $('buzzedWho').textContent = who;
   $('buzzedLamp').className = 'lamp' + (team === 1 ? ' b' : '');
   $('buzzed').hidden = false;
+  hostLit = setTimeout(clearBuzzed, BUZZ_HOLD);
 }
-$('buzzReset').addEventListener('click', ()=>{ if(buzzMode === 'locked') setBuzz('open'); });
+function clearBuzzed(){ clearTimeout(hostLit); hostLit = null; $('buzzed').hidden = true; }
+$('buzzReset').addEventListener('click', clearBuzzed);
 
 /* ---- surviving a reload ---- */
 /* A refresh, a dead battery, a phone that dropped the tab: the host lands back
@@ -2394,7 +2290,7 @@ function saveGame(){
     phase, guessing, faceWinner, stealFrom, lastAward,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
     wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
-    buzzMode, buzzSeq, verdict: { t: $('verdict').textContent, c: $('verdict').className }
+    verdict: { t: $('verdict').textContent, c: $('verdict').className }
   };
   try { localStorage.setItem(LIVE_KEY, JSON.stringify(snap)); } catch (err) {}
 }
@@ -2422,7 +2318,6 @@ function resumeGame(){
   introNo = s.introNo || 0;
   teamNames = s.teamNames || DEFAULT_TEAMS.slice();
   teamScore[0] = s.teamScore[0]; teamScore[1] = s.teamScore[1];
-  buzzSeq = s.buzzSeq || 0;
 
   if(s.screen === 'pick'){
     phase = 'idle';
@@ -2460,16 +2355,8 @@ function resumeGame(){
     if(s.verdict && s.verdict.t) say(s.verdict.t, (s.verdict.c || '').replace('verdict', '').trim());
   }
   sendTeams();
-  setBuzz(s.buzzMode === 'locked' ? 'open' : (s.buzzMode || 'closed'));
   return true;
 }
-
-// the heartbeat: the host repeats the state, and lets a stale lock go
-setInterval(()=>{
-  if(role !== 'host' || buzzMode === 'off') return;
-  if(buzzMode === 'locked' && buzzLock && Date.now() >= buzzLock.until){ setBuzz('open'); return; }
-  sendBuzz();
-}, 3000);
 
 /* ---- start ---- */
 if(code){
