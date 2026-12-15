@@ -36,24 +36,48 @@ const Sound = (() => {
     return true;
   }
 
-  /* The buzz-in: a bright two-pulse electronic buzz, square on top of a
-     sawtooth an octave down, so it cuts through a loud room and sounds
-     nothing like the falling wrong-answer slide. Takes any context, so the
-     same voice can be rendered offline to a file. */
+  /* The buzz-in: about three seconds of a held game-show buzz. A bright fifth
+     (D and A) in square waves, a sawtooth an octave under it, a fast flutter
+     on the volume so it buzzes rather than beeps, and a lowpass that closes
+     a little as it fades, so it starts sharp and ends warm. It is nothing
+     like the falling wrong-answer slide. Takes any context, so the same
+     voice can be rendered offline to a file. */
+  const BUZZ_LEN = 3;
   function buzzVoice(c, dest, t){
-    [0, 0.17].forEach(d => {
-      [[740, 'square', 0.2], [370, 'sawtooth', 0.13]].forEach(([f, type, peak]) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(f, t + d);
-        g.gain.setValueAtTime(0, t + d);
-        g.gain.linearRampToValueAtTime(peak, t + d + 0.008);
-        g.gain.setValueAtTime(peak, t + d + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.16);
-        o.connect(g); g.connect(dest);
-        o.start(t + d); o.stop(t + d + 0.2);
-      });
+    const end = t + BUZZ_LEN;
+    const out = c.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(1, t + 0.015);
+    out.gain.setValueAtTime(1, t + 0.25);
+    out.gain.linearRampToValueAtTime(0.8, end - 0.6);
+    out.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    const tone = c.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.Q.value = 0.7;
+    tone.frequency.setValueAtTime(5200, t);
+    tone.frequency.exponentialRampToValueAtTime(1800, end);
+
+    // the flutter: the volume wobbles 14 times a second
+    const trem = c.createGain();
+    trem.gain.value = 0.75;
+    const lfo = c.createOscillator(), depth = c.createGain();
+    lfo.frequency.value = 14;
+    depth.gain.value = 0.25;
+    lfo.connect(depth); depth.connect(trem.gain);
+
+    trem.connect(tone); tone.connect(out); out.connect(dest);
+    [[587.33, 'square', 0.12, -6], [587.33, 'square', 0.12, 6],
+     [880.00, 'square', 0.08, 0], [293.66, 'sawtooth', 0.16, 0]].forEach(([f, type, gain, cents]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.value = f;
+      o.detune.value = cents;          // two slightly apart voices, for body
+      g.gain.value = gain;
+      o.connect(g); g.connect(trem);
+      o.start(t); o.stop(end + 0.05);
     });
+    lfo.start(t); lfo.stop(end + 0.05);
   }
 
   const BPM = 104;
@@ -223,7 +247,7 @@ const Sound = (() => {
     // somebody got in first
     buzz(){
       if(!ctx || !on) return;
-      duck(0.6);
+      duck(BUZZ_LEN + 0.3);
       buzzVoice(ctx, master, ctx.currentTime);
     },
     buzzVoice,
