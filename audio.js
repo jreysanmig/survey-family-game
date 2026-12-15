@@ -68,51 +68,65 @@ const Sound = (() => {
     });
   }
 
-  /* The wrong answer: one high, flat game-show buzz held for two seconds.
-     A single note: two square waves a few hertz apart (they rub against each
-     other, which is the rasp), the octave above for brightness and a
-     sawtooth an octave under for weight, all driven into a soft clipper so
-     it snarls, then a bandpass that keeps it sounding like a cheap speaker.
-     No pitch change. Built from scratch, not a copy of any show's buzzer. */
-  const WRONG_BUZZES = [[0, 2.0, false]];              // start, length, sag
+  /* The wrong answer: "eeeeeeeeenk!", an electric analog buzzer held for two
+     seconds. Built from scratch, not a copy of any show's buzzer.
+     - The buzz: sawtooth and square on one note, a few cents apart, through
+       a hard clipper, so it is all edges like a relay buzzer.
+     - The "eee": boosts where the human ear hears an ee vowel (about 2.3 and
+       3 kHz), and the low end cut away, so it sounds nasal and piercing.
+     - The "electric": the volume ripples a little at 120 Hz, the hum of
+       mains power under the buzz.
+     - The "nk!": the last few hundredths of a second drop in pitch and the
+       sound stops dead instead of fading. */
+  const WRONG_LEN = 2.0;
   function wrongVoice(c, dest, t){
+    const end = t + WRONG_LEN, f = 392;
+
     const drive = c.createWaveShaper();
     const curve = new Float32Array(1024);
     for(let i = 0; i < curve.length; i++){
       const x = i / (curve.length - 1) * 2 - 1;
-      curve[i] = Math.tanh(x * 3);
+      curve[i] = Math.tanh(x * 6);
     }
     drive.curve = curve;
-    const band = c.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = 1500;
-    band.Q.value = 0.6;
-    const out = c.createGain();
-    out.gain.value = 0.5;
-    drive.connect(band); band.connect(out); out.connect(dest);
+    const low = c.createBiquadFilter();
+    low.type = 'highpass'; low.frequency.value = 300;
+    const ee1 = c.createBiquadFilter();
+    ee1.type = 'peaking'; ee1.frequency.value = 2300; ee1.Q.value = 4; ee1.gain.value = 12;
+    const ee2 = c.createBiquadFilter();
+    ee2.type = 'peaking'; ee2.frequency.value = 3000; ee2.Q.value = 5; ee2.gain.value = 8;
+    const top = c.createBiquadFilter();
+    top.type = 'lowpass'; top.frequency.value = 6000;
 
-    WRONG_BUZZES.forEach(([start, len, sag]) => {
-      const at = t + start, end = at + len;
-      const env = c.createGain();
-      env.gain.setValueAtTime(0, at);
-      env.gain.linearRampToValueAtTime(1, at + 0.01);
-      env.gain.setValueAtTime(1, end - 0.05);
-      env.gain.linearRampToValueAtTime(0, end);
-      env.connect(drive);
-      [[466, 'square', 0.3], [473, 'square', 0.3], [932, 'square', 0.12],
-       [233, 'sawtooth', 0.3]].forEach(([f, type, gain]) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(f, at);
-        if(sag){
-          o.frequency.setValueAtTime(f, end - 0.25);
-          o.frequency.exponentialRampToValueAtTime(f * 0.92, end);
-        }
-        g.gain.value = gain;
-        o.connect(g); g.connect(env);
-        o.start(at); o.stop(end + 0.02);
-      });
+    // the mains hum riding on the volume
+    const hum = c.createGain();
+    hum.gain.value = 0.85;
+    const lfo = c.createOscillator(), depth = c.createGain();
+    lfo.frequency.value = 120;
+    depth.gain.value = 0.15;
+    lfo.connect(depth); depth.connect(hum.gain);
+
+    const out = c.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.18, t + 0.006);    // hits at once
+    out.gain.setValueAtTime(0.18, end - 0.012);
+    out.gain.linearRampToValueAtTime(0, end);             // and stops dead
+
+    drive.connect(low); low.connect(ee1); ee1.connect(ee2); ee2.connect(top);
+    top.connect(hum); hum.connect(out); out.connect(dest);
+
+    [['sawtooth', 0.5, 0], ['square', 0.35, 7]].forEach(([type, gain, cents]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.detune.value = cents;
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.setValueAtTime(f, end - 0.07);
+      o.frequency.exponentialRampToValueAtTime(f * 0.82, end);   // the "nk"
+      g.gain.value = gain;
+      o.connect(g); g.connect(drive);
+      o.start(t); o.stop(end + 0.01);
     });
+    lfo.start(t); lfo.stop(end + 0.01);
   }
 
   const BPM = 104;
@@ -304,7 +318,7 @@ const Sound = (() => {
     wrong(){
       if(!ctx || !on) return;
       if(playClip('wrong', 1.8)) return;
-      duck(2.3);
+      duck(WRONG_LEN + 0.3);
       wrongVoice(ctx, master, ctx.currentTime);
     },
     wrongVoice,
