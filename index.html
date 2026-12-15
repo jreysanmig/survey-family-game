@@ -654,14 +654,11 @@ const room = joinRoom(code, msg => {
       setTimeout(()=>reveal(a.i, a.t, a.p, true), n * 380));   // one after another
     return;
   }
-  /* The buzzers' state, which the host repeats every few seconds. Only a new
-     lock lights the lamp and plays the sound; a repeat changes nothing. */
-  if(msg.type === 'bz'){
-    if(msg.mode !== 'locked'){ clearBuzz(); return; }
-    const key = msg.seq + ':' + msg.team;
-    if(key === litKey) return;
-    clearBuzz();
-    litKey = key;
+  /* A buzzer phone pressed. The board is the only judge: the first press
+     lights its team's lamp for BUZZ_HOLD, and presses while it is lit are
+     ignored. Nothing is sent back, so there is nothing to get stuck. */
+  if(msg.type === 'buzz'){
+    if($('stage').hidden || buzzOff) return;
     const b = $('buzz'), side = msg.team === 1 ? 'b' : 'a';
     b.classList.add(side);
     b.setAttribute('aria-label', (msg.name || 'A team') + ' buzzed in');
@@ -669,8 +666,7 @@ const room = joinRoom(code, msg => {
     b.classList.add('on');
     $(side === 'a' ? 'teamA' : 'teamB').classList.add('lit');
     Sound.buzz();
-    // the host reopens the buzzers at 5s; this is the backstop if that is lost
-    buzzOff = setTimeout(clearBuzz, BUZZ_HOLD + 1500);
+    buzzOff = setTimeout(clearBuzz, BUZZ_HOLD);
     return;
   }
   if(msg.type === 'strike'){
@@ -701,11 +697,11 @@ const room = joinRoom(code, msg => {
 });
 
 // put the buzzer light out and stop the team pill glowing
-const BUZZ_HOLD = 5000;
-let buzzOff = null, litKey = null;
+const BUZZ_HOLD = 3000;
+let buzzOff = null;
 function clearBuzz(){
   clearTimeout(buzzOff);
-  litKey = null;
+  buzzOff = null;
   $('buzz').className = 'buzz';
   $('teamA').classList.remove('lit');
   $('teamB').classList.remove('lit');

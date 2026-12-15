@@ -10,14 +10,14 @@ the round from their phone.
    are optional: they scan the same QR, choose "I am playing" and pick a team.
 2. Each round opens with its card on the TV (Round 1 also names the teams).
 3. **Show the board**: the tiles go up with the question hidden, and the
-   buzzers open for the face-off. Each buzz lights the team's lamp for five
-   seconds, then the buzzers reopen.
+   face-off starts. A buzzer phone is always live: a press lights that team's
+   lamp on the TV for three seconds, and presses while it is lit are ignored.
 4. **Start the round**: the question appears. Face-off answers are typed (or
    tapped on the host's answer list). A miss shows a big X but is not a strike;
    a hit opens the tile and adds to the board total.
 5. The host taps **who won the face-off**, then asks them **Pass or Play**.
    Pass hands the board to the other team. The toggle becomes the guessing
-   team, and the buzzers close.
+   team.
 6. The guessing team answers until the board is cleared or they reach the
    game's strike limit. Then the other team gets **one** answer: the TV shows
    CHANCE TO STEAL once the X's fade.
@@ -30,6 +30,11 @@ the round from their phone.
 The host can overrule at every step: switch the guessing team by tapping it,
 "That one was right" to undo a wrong call (including one that started or lost
 a steal), and the answer list can count any tile as right with one tap.
+
+If the host's phone reloads mid-game it comes back to the same round, stage
+and scores. The state is kept in that browser's local storage per room code,
+for up to 12 hours, and is cleared when the host leaves the game, the last
+round finishes, or they sign out.
 
 ## Games, rounds and teams
 
@@ -110,8 +115,7 @@ Messages, from the host's phone unless noted:
 | `roundintro` | the card between rounds: number, value, teams on Round 1 |
 | `start` | board size and round tag; the question is held back for the face-off |
 | `question` | the question, when the host starts the round |
-| `bz` | the buzzers' state (`off`, `closed`, `open`, `locked` with who), repeated every 3 seconds |
-| `buzz` | a buzzer phone pressing, to the host |
+| `buzz` | a buzzer phone pressing; the TV lights the first one for 3 seconds, the host's phone shows it too |
 | `turn` | which team is answering |
 | `reveal` / `strike` | an opened tile with the board total; the X's to flash |
 | `steal` | the other team's chance, shown once the X's fade |
