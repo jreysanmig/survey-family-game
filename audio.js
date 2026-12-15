@@ -68,14 +68,13 @@ const Sound = (() => {
     });
   }
 
-  /* The wrong answer: a harsh, low game-show buzzer, buzzed twice, about a
-     second in all. Three square waves bunched close together (they rub
-     against each other, which is the rasp), a sawtooth an octave under them
-     for weight, all driven into a soft clipper so it growls, then a bandpass
-     that keeps it sounding like it comes out of a cheap speaker. The second
-     buzz runs a little longer and sags in pitch. Built from scratch, not a
-     copy of any show's buzzer. */
-  const WRONG_BUZZES = [[0, 0.38, false], [0.5, 0.5, true]];   // start, length, sag
+  /* The wrong answer: one high, flat game-show buzz held for two seconds.
+     A single note: two square waves a few hertz apart (they rub against each
+     other, which is the rasp), the octave above for brightness and a
+     sawtooth an octave under for weight, all driven into a soft clipper so
+     it snarls, then a bandpass that keeps it sounding like a cheap speaker.
+     No pitch change. Built from scratch, not a copy of any show's buzzer. */
+  const WRONG_BUZZES = [[0, 2.0, false]];              // start, length, sag
   function wrongVoice(c, dest, t){
     const drive = c.createWaveShaper();
     const curve = new Float32Array(1024);
@@ -86,7 +85,7 @@ const Sound = (() => {
     drive.curve = curve;
     const band = c.createBiquadFilter();
     band.type = 'bandpass';
-    band.frequency.value = 900;
+    band.frequency.value = 1500;
     band.Q.value = 0.6;
     const out = c.createGain();
     out.gain.value = 0.5;
@@ -100,8 +99,8 @@ const Sound = (() => {
       env.gain.setValueAtTime(1, end - 0.05);
       env.gain.linearRampToValueAtTime(0, end);
       env.connect(drive);
-      [[131, 'square', 0.3], [138.5, 'square', 0.3], [196, 'square', 0.22],
-       [65.5, 'sawtooth', 0.35]].forEach(([f, type, gain]) => {
+      [[466, 'square', 0.3], [473, 'square', 0.3], [932, 'square', 0.12],
+       [233, 'sawtooth', 0.3]].forEach(([f, type, gain]) => {
         const o = c.createOscillator(), g = c.createGain();
         o.type = type;
         o.frequency.setValueAtTime(f, at);
@@ -305,7 +304,7 @@ const Sound = (() => {
     wrong(){
       if(!ctx || !on) return;
       if(playClip('wrong', 1.8)) return;
-      duck(1.3);
+      duck(2.3);
       wrongVoice(ctx, master, ctx.currentTime);
     },
     wrongVoice,
