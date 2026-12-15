@@ -68,14 +68,15 @@ const Sound = (() => {
     });
   }
 
-  /* The wrong answer: a harsh, low game-show buzzer, about a second long.
-     Three square waves bunched close together (they rub against each other,
-     which is the rasp), a sawtooth an octave under them for weight, all
-     driven into a soft clipper so it growls, then a bandpass that keeps it
-     sounding like it comes out of a cheap speaker. It sags a little in pitch
-     at the end. Built from scratch, not a copy of any show's buzzer. */
+  /* The wrong answer: a harsh, low game-show buzzer, buzzed twice, about a
+     second in all. Three square waves bunched close together (they rub
+     against each other, which is the rasp), a sawtooth an octave under them
+     for weight, all driven into a soft clipper so it growls, then a bandpass
+     that keeps it sounding like it comes out of a cheap speaker. The second
+     buzz runs a little longer and sags in pitch. Built from scratch, not a
+     copy of any show's buzzer. */
+  const WRONG_BUZZES = [[0, 0.38, false], [0.5, 0.5, true]];   // start, length, sag
   function wrongVoice(c, dest, t){
-    const len = 1.0, end = t + len;
     const drive = c.createWaveShaper();
     const curve = new Float32Array(1024);
     for(let i = 0; i < curve.length; i++){
@@ -88,21 +89,30 @@ const Sound = (() => {
     band.frequency.value = 900;
     band.Q.value = 0.6;
     const out = c.createGain();
-    out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(0.5, t + 0.01);
-    out.gain.setValueAtTime(0.5, end - 0.12);
-    out.gain.linearRampToValueAtTime(0, end);
+    out.gain.value = 0.5;
     drive.connect(band); band.connect(out); out.connect(dest);
-    [[131, 'square', 0.3], [138.5, 'square', 0.3], [196, 'square', 0.22],
-     [65.5, 'sawtooth', 0.35]].forEach(([f, type, gain]) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f, t);
-      o.frequency.setValueAtTime(f, end - 0.25);
-      o.frequency.exponentialRampToValueAtTime(f * 0.92, end);   // the sag
-      g.gain.value = gain;
-      o.connect(g); g.connect(drive);
-      o.start(t); o.stop(end + 0.02);
+
+    WRONG_BUZZES.forEach(([start, len, sag]) => {
+      const at = t + start, end = at + len;
+      const env = c.createGain();
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(1, at + 0.01);
+      env.gain.setValueAtTime(1, end - 0.05);
+      env.gain.linearRampToValueAtTime(0, end);
+      env.connect(drive);
+      [[131, 'square', 0.3], [138.5, 'square', 0.3], [196, 'square', 0.22],
+       [65.5, 'sawtooth', 0.35]].forEach(([f, type, gain]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, at);
+        if(sag){
+          o.frequency.setValueAtTime(f, end - 0.25);
+          o.frequency.exponentialRampToValueAtTime(f * 0.92, end);
+        }
+        g.gain.value = gain;
+        o.connect(g); g.connect(env);
+        o.start(at); o.stop(end + 0.02);
+      });
     });
   }
 
