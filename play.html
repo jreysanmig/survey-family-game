@@ -1674,6 +1674,7 @@ $('notHost').addEventListener('click', ()=>{ role = 'player'; remember(); startP
 function startHost(){
   paintSound();
   if(typeof Host === 'undefined' || !Host.signedIn()){ only('gate'); return; }
+  if(resumeGame()) return;              // a reload mid-game lands back in it
   showGames();
 }
 
@@ -1716,6 +1717,7 @@ const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 
 function showGames(){
+  forgetGame();                         // out of the game on purpose: nothing to come back to
   game = null; roundIx = 0; draft = null;
   games = readGames().slice()
     .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
@@ -1761,6 +1763,7 @@ $('toMaker').addEventListener('click', ()=>{ location.href = 'make.html'; });
    chooser never asks again. */
 $('hostOut').addEventListener('click', async ()=>{
   if(typeof Host !== 'undefined') await Host.signOut();
+  forgetGame();
   try { localStorage.removeItem(ROLE_KEY); } catch (err) {}
   role = null;
   me = { name: '', team: 0 };
@@ -2367,6 +2370,99 @@ function showBuzzed(who, team){
   $('buzzed').hidden = false;
 }
 $('buzzReset').addEventListener('click', ()=>{ if(buzzMode === 'locked') setBuzz('open'); });
+
+/* ---- surviving a reload ---- */
+/* A refresh, a dead battery, a phone that dropped the tab: the host lands back
+   on the same round, the same stage, the same scores. Everything the game needs
+   is written down after each thing the host does, and every one of those sends
+   something to the room, so the save rides on room.send. Leaving the game on
+   purpose (Back to my games, the end of the last round, signing out) throws the
+   copy away. The TV is not told anything on the way back, so nothing replays. */
+const LIVE_KEY = 'sfg-live-' + code;
+const LIVE_MAX_AGE = 12 * 60 * 60 * 1000;     // last night's party is not resumed
+let saveTimer = null;
+
+function inGame(){ return role === 'host' && (!$('live').hidden || !$('pick').hidden || !$('list').hidden); }
+
+function saveGame(){
+  saveTimer = null;
+  if(!inGame() || !current) return;
+  const snap = {
+    v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
+    game, roundIx, current, played: [...played], introNo,
+    teamNames, teamScore: teamScore.slice(),
+    phase, guessing, faceWinner, stealFrom, lastAward,
+    revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
+    wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
+    buzzMode, buzzSeq, verdict: { t: $('verdict').textContent, c: $('verdict').className }
+  };
+  try { localStorage.setItem(LIVE_KEY, JSON.stringify(snap)); } catch (err) {}
+}
+function saveSoon(){ if(!saveTimer) saveTimer = setTimeout(saveGame, 0); }
+function forgetGame(){
+  clearTimeout(saveTimer); saveTimer = null;
+  try { localStorage.removeItem(LIVE_KEY); } catch (err) {}
+}
+
+{
+  const send = room.send;
+  room.send = (type, data) => { const r = send(type, data); if(role === 'host') saveSoon(); return r; };
+}
+// the few host moves that tell the room nothing
+['showAns', 'tog0', 'tog1', 'ppBack'].forEach(id => $(id).addEventListener('click', saveSoon));
+window.addEventListener('pagehide', ()=>{ if(saveTimer){ clearTimeout(saveTimer); saveGame(); } });
+
+function resumeGame(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch (err) {}
+  if(!s || s.v !== 1 || !s.current || Date.now() - s.at > LIVE_MAX_AGE){ forgetGame(); return false; }
+
+  game = s.game; roundIx = s.roundIx || 0; current = s.current;
+  played.clear(); (s.played || []).forEach(q => played.add(q));
+  introNo = s.introNo || 0;
+  teamNames = s.teamNames || DEFAULT_TEAMS.slice();
+  teamScore[0] = s.teamScore[0]; teamScore[1] = s.teamScore[1];
+  buzzSeq = s.buzzSeq || 0;
+
+  if(s.screen === 'pick'){
+    phase = 'idle';
+    if(game) showRound();
+    else {
+      only('pick');
+      $('pickHead').textContent = 'Pick a question';
+      $('pickLead').textContent = 'Answers stay hidden unless you ask for them. ' +
+                                  'Show the board when the room is ready.';
+      $('another').hidden = false;
+      $('browse').hidden = false;
+      showPick(current);
+    }
+  } else {
+    resetRound();
+    phase = s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
+    stealFrom = s.stealFrom; lastAward = s.lastAward;
+    revealed = s.revealed || []; strikes = s.strikes || 0; score = s.score || 0;
+    roundOver = !!s.roundOver; endedByStrike = !!s.endedByStrike;
+    strikeCap = s.strikeCap || strikeCap; mult = s.mult || mult;
+    (s.wrongs || []).forEach(w => wrongs.add(w));
+    (s.lateShown || []).forEach(i => lateShown.add(i));
+    showAnswers = !!s.showAnswers;
+    only('live');
+    if(phase === 'faceoff' && faceWinner !== null){
+      $('ppHead').textContent = teamLabel(faceWinner) + ' won the face-off';
+      $('ppModal').hidden = false;
+    }
+    if(phase === 'done'){
+      const last = game && roundIx + 1 >= game.rounds.length;
+      $('next').textContent = last ? 'Finish the game' : 'Next round';
+      $('next').hidden = false;
+    }
+    paintLive();
+    if(s.verdict && s.verdict.t) say(s.verdict.t, (s.verdict.c || '').replace('verdict', '').trim());
+  }
+  sendTeams();
+  setBuzz(s.buzzMode === 'locked' ? 'open' : (s.buzzMode || 'closed'));
+  return true;
+}
 
 // the heartbeat: the host repeats the state, and lets a stale lock go
 setInterval(()=>{

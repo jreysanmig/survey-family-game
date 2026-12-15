@@ -31,6 +31,11 @@ The host can overrule at every step: switch the guessing team by tapping it,
 "That one was right" to undo a wrong call (including one that started or lost
 a steal), and the answer list can count any tile as right with one tap.
 
+If the host's phone reloads mid-game it comes back to the same round, stage
+and scores. The state is kept in that browser's local storage per room code,
+for up to 12 hours, and is cleared when the host leaves the game, the last
+round finishes, or they sign out.
+
 ## Games, rounds and teams
 
 A saved game is set up in the wizard: its name, the two team names, the strike
