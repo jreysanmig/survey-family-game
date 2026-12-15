@@ -37,13 +37,13 @@ const Sound = (() => {
   }
 
   /* The buzz-in: a modern phone ringing, the electronic trill of a desk or
-     office phone rather than an old bell. One unbroken ring of about two and a
-     half seconds, low and warm. It flips between two notes sixteen times a second, which
+     office phone rather than an old bell. One unbroken ring of about one and a
+     quarter seconds, low and warm. It flips between two notes sixteen times a second, which
      is what makes it trill, with a soft square wave under the sine to give
      it that small-speaker edge. Not any brand's ringtone, just the generic
      sound. Takes any context, so the same voice can be rendered offline. */
-  const BUZZ_LEN = 3;
-  const RINGS = [[0, 2.5]];                    // start, length: one ring, no gap
+  const BUZZ_LEN = 1.3;
+  const RINGS = [[0, 1.25]];                   // start, length: one ring, no gap
   function buzzVoice(c, dest, t){
     const hi = 440, lo = 349, rate = 16;        // the two notes and the trill speed
     RINGS.forEach(([start, len]) => {

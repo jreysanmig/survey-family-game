@@ -6,18 +6,30 @@ the round from their phone.
 ## How a round goes
 
 1. Open the site on a TV browser. It shows a QR code and a four-character room
-   code.
-2. The game master scans it, which opens `play.html#CODE` on their phone.
-3. The phone offers a random question, or Browse all questions to pick by
-   category, search the bank, and skip ones already played this session.
-4. Before starting, the master can tap Show the answers to see the board, or
-   leave it hidden and play along with everyone else.
-5. Tapping start puts the question on the TV with blank numbered tiles.
-6. The master types what players shout. Right answers flip the tile open; wrong
-   ones stamp a strike. The game's strike limit (three by default) ends the round.
-7. The board stays as it was. Each unopened answer gets an eye button on the
-   phone, so the master reveals them one at a time for effect, or taps Reveal
-   all to run them out in sequence. These flips carry no sound.
+   code. The host scans it and runs the game from their phone. Buzzer phones
+   are optional: they scan the same QR, choose "I am playing" and pick a team.
+2. Each round opens with its card on the TV (Round 1 also names the teams).
+3. **Show the board**: the tiles go up with the question hidden, and the
+   buzzers open for the face-off. Each buzz lights the team's lamp for five
+   seconds, then the buzzers reopen.
+4. **Start the round**: the question appears. Face-off answers are typed (or
+   tapped on the host's answer list). A miss shows a big X but is not a strike;
+   a hit opens the tile and adds to the board total.
+5. The host taps **who won the face-off**, then asks them **Pass or Play**.
+   Pass hands the board to the other team. The toggle becomes the guessing
+   team, and the buzzers close.
+6. The guessing team answers until the board is cleared or they reach the
+   game's strike limit. Then the other team gets **one** answer: the TV shows
+   CHANCE TO STEAL once the X's fade.
+7. The board total, times the round's value (x1, x2, x3), goes to whoever
+   won it: the guessing team for a cleared board or a failed steal, the
+   stealing team for a good steal. The board never shows the multiple.
+8. Unopened tiles can then be shown on the TV quietly. After the last round
+   the TV shows the winner.
+
+The host can overrule at every step: switch the guessing team by tapping it,
+"That one was right" to undo a wrong call (including one that started or lost
+a steal), and the answer list can count any tile as right with one tap.
 
 ## Games, rounds and teams
 
@@ -88,19 +100,25 @@ tables and no rows are written — messages are ephemeral and only reach devices
 on the same `survey-<CODE>` channel. The key in `game.js` is the publishable
 key, which is meant to be public.
 
-Messages, all phone to TV except the first:
+Messages, from the host's phone unless noted:
 
 | Message | Carries |
 | --- | --- |
-| `hello` / `tv-here` | pairing handshake, and whether the TV's audio is unlocked |
-| `audio` | TV telling the phone it has just been unlocked |
-| `sound` | phone muting or unmuting the TV |
-| `start` | question text and how many tiles to draw |
-| `reveal` | tile index, answer text, points, running score |
-| `strike` | strike count |
-| `roundover` | the closing line; the board is left as it stands |
-| `show` | one tile the master opens afterwards, flipped silently |
-| `showall` | the remaining tiles, flipped one after another, silently |
+| `hello` / `tv-here` | pairing handshake, and whether the TV's audio is unlocked; any phone sends `hello` when it connects or wakes |
+| `audio` / `sound` | TV unlocked; host muting or unmuting the TV |
+| `teams` | both team names and scores |
+| `roundintro` | the card between rounds: number, value, teams on Round 1 |
+| `start` | board size and round tag; the question is held back for the face-off |
+| `question` | the question, when the host starts the round |
+| `bz` | the buzzers' state (`off`, `closed`, `open`, `locked` with who), repeated every 3 seconds |
+| `buzz` | a buzzer phone pressing, to the host |
+| `turn` | which team is answering |
+| `reveal` / `strike` | an opened tile with the board total; the X's to flash |
+| `steal` | the other team's chance, shown once the X's fade |
+| `award` | the board total times the round's value, to one team |
+| `resume` | the host overruled a call; scores and turn put back |
+| `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
+| `winner` | the end of the game |
 | `lobby` | back to the QR screen |
 
 ## Answer matching
