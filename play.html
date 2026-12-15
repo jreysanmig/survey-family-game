@@ -307,6 +307,44 @@ textarea{resize:vertical;min-height:76px}
 .timeup .row{display:flex;gap:9px}
 .timeup .row button{flex:1;font-size:14px;padding:12px 10px;background:rgba(255,255,255,.2);color:#fff}
 .timeup .row button.yes{background:#fff;color:var(--red)}
+
+/* the round, stage by stage */
+.stage1{margin-top:14px;background:#fff3cf;padding:16px}
+.stage1 p{margin:0 0 12px;font-weight:700;font-size:15px;line-height:1.35}
+.buzzed .lamp{width:16px;height:16px;border-radius:50%;flex:none;background:var(--mint-c,#2FD6A4);
+  border:2px solid #fff}
+.buzzed .lamp.b{background:#FF57B4}
+.teamtog{margin-top:14px}
+.teamtog label{margin:0 0 6px}
+.tt{display:flex;gap:9px}
+.tt button{flex:1;min-width:0;padding:16px 8px;background:var(--slot);color:var(--ink);font-size:16px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:3px solid transparent}
+.tt button.a.on{background:#2FD6A4;border-color:var(--ink)}
+.tt button.b.on{background:#FF57B4;border-color:var(--ink)}
+.teamtog.steal label{color:var(--red)}
+.wrongbtn{margin-top:9px;background:var(--paper);border:2px solid var(--red);color:var(--red);font-size:16px}
+.scores{display:flex;gap:9px;margin-top:9px}
+.scores div{flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--slot);min-width:0}
+.scores div.a{border-left:6px solid #2FD6A4}
+.scores div.b{border-left:6px solid #FF57B4}
+.scores span{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scores strong{font-family:var(--font-display);font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+.ansbar{display:flex;align-items:center;gap:10px;margin-top:18px}
+.ansbar span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.ansbar .peek{margin:0 0 0 auto;width:auto;padding:8px 14px}
+.found li.cover{background:var(--paper);border:2px dashed var(--line);color:var(--ink-soft);font-weight:700}
+.found li .num{flex:none;width:1.6em;opacity:.7;font-family:var(--font-display);font-weight:400}
+.found li .rev.score{background:var(--green)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(20,14,40,.55);display:flex;align-items:flex-end;
+  justify-content:center;padding:16px}
+@media (min-width:700px){.modal{align-items:center}}
+.modal .sheet{background:var(--paper);width:100%;max-width:460px;padding:22px 20px 18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal h3{margin:0 0 6px;font-family:var(--font-display);font-weight:400;font-size:24px}
+.modal p{margin:0 0 16px;font-weight:600;color:var(--ink-soft);line-height:1.4}
+.modal .row{display:flex;gap:10px}
+.modal .row button{flex:1;padding:20px 8px;font-size:20px}
+.modal .ghost{margin-top:10px}
 </style>
 </head>
 <body>
@@ -394,8 +432,6 @@ textarea{resize:vertical;min-height:76px}
     <p class="lead">The host has already named the teams. Pick yours.</p>
     <label>Your team</label>
     <div class="teams" id="pTeams"></div>
-    <label for="pName">Your name <span class="opt">(optional)</span></label>
-    <input id="pName" maxlength="24" placeholder="Shown when you buzz" autocomplete="off">
     <div class="btns">
       <button class="go" id="pJoin">Join</button>
     </div>
@@ -513,14 +549,14 @@ textarea{resize:vertical;min-height:76px}
 <!-- pick a question -->
 <section id="pick">
   <h2 id="pickHead">Pick a question</h2>
-  <p class="lead" id="pickLead">Answers stay hidden unless you ask for them. Tap start when the room is ready.</p>
+  <p class="lead" id="pickLead">Answers stay hidden unless you ask for them. Show the board when the room is ready: it goes up with the question hidden, for the face-off.</p>
   <div class="qbox">
     <p id="qtext">—</p>
     <button type="button" class="peek" id="peek">Show the answers</button>
     <ol class="peeklist" id="peeklist" hidden></ol>
   </div>
   <div class="btns">
-    <button class="go" id="start">Start the round</button>
+    <button class="go" id="start">Show the board</button>
     <button id="another">Another question</button>
     <button id="browse">Browse all questions</button>
     <button id="toGames">Back to my games</button>
@@ -541,14 +577,38 @@ textarea{resize:vertical;min-height:76px}
 <!-- in play -->
 <section id="live" hidden>
   <div class="qbox">
-    <small>In play</small>
+    <small id="liveTag">In play</small>
     <p id="liveQ">—</p>
   </div>
-  <form class="guess" id="guessForm" autocomplete="off">
+
+  <!-- the face-off: board is up, buzzers are live, question still hidden -->
+  <div class="stage1" id="fbuzz" hidden>
+    <p>The board is up and the buzzers are live. The question is hidden on the TV.</p>
+    <button type="button" class="go" id="startQ">Start the round</button>
+  </div>
+
+  <div class="buzzed" id="buzzed" hidden>
+    <span class="lamp" id="buzzedLamp"></span>
+    <span id="buzzedWho"></span>
+    <button type="button" id="buzzReset">Clear</button>
+  </div>
+
+  <!-- who won the face-off, then who is guessing -->
+  <div class="teamtog" id="teamTog" hidden>
+    <label id="togLabel">Who won the face-off?</label>
+    <div class="tt">
+      <button type="button" id="tog0" class="a"></button>
+      <button type="button" id="tog1" class="b"></button>
+    </div>
+  </div>
+
+  <form class="guess" id="guessForm" autocomplete="off" hidden>
     <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false">
     <button type="submit">Go</button>
   </form>
-  <div class="clockbar" id="clockbar">
+  <button type="button" class="wrongbtn" id="wrongBtn" hidden>&#x2715;&nbsp; Wrong answer</button>
+
+  <div class="clockbar" id="clockbar" hidden>
     <label for="tsecs">Clock</label>
     <input id="tsecs" class="secs" type="number" min="3" max="120" step="1" value="5"
            inputmode="numeric" aria-label="Seconds on the clock">
@@ -562,17 +622,13 @@ textarea{resize:vertical;min-height:76px}
     </button>
   </div>
   <div class="timeup" id="timeup" hidden>
-    <p>Time is up. Give them a strike?</p>
+    <p>Time is up. Count it as wrong?</p>
     <div class="row">
-      <button type="button" class="yes" id="tStrike">Strike</button>
+      <button type="button" class="yes" id="tStrike">Wrong</button>
       <button type="button" id="tLetGo">Let it go</button>
     </div>
   </div>
-  <div class="verdict note" id="verdict">Type what they say.</div>
-  <div class="buzzed" id="buzzed" hidden>
-    <span id="buzzedWho"></span>
-    <button type="button" id="buzzReset">Clear</button>
-  </div>
+  <div class="verdict note" id="verdict"></div>
   <div class="fixit" id="fixit" hidden>
     <button type="button" id="fixBtn">That one was right</button>
     <ul class="fixup" id="fixup" hidden></ul>
@@ -581,14 +637,37 @@ textarea{resize:vertical;min-height:76px}
   <div class="tally score">
     <div><span>Found</span><strong id="mFound">0</strong></div>
     <div><span>Strikes</span><strong id="mStrikes">0</strong></div>
-    <div><span>Score</span><strong id="mScore">0</strong></div>
+    <div><span>Board</span><strong id="mScore">0</strong></div>
+  </div>
+  <div class="scores" id="liveScores">
+    <div class="a"><span id="lsA">Team 1</span><strong id="lsAn">0</strong></div>
+    <div class="b"><span id="lsB">Team 2</span><strong id="lsBn">0</strong></div>
+  </div>
+
+  <div class="ansbar">
+    <span>Answers</span>
+    <button type="button" class="peek" id="showAns" aria-pressed="false">Show answers</button>
   </div>
   <ul class="found" id="found"></ul>
+
   <div class="btns">
-    <button id="revealAll" hidden>Reveal all on the TV</button>
+    <button id="revealAll" hidden>Reveal the rest on the TV</button>
     <button class="go" id="next" hidden>Next question</button>
   </div>
 </section>
+
+<!-- the face-off winner chooses -->
+<div class="modal" id="ppModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ppHead">
+    <h3 id="ppHead">Team 1 won the face-off</h3>
+    <p>Ask them: do you want to play the board, or pass it to the other team?</p>
+    <div class="row">
+      <button type="button" id="ppPass">Pass</button>
+      <button type="button" class="go" id="ppPlay">Play</button>
+    </div>
+    <button type="button" class="ghost" id="ppBack">Wrong team, go back</button>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
@@ -866,46 +945,13 @@ const room = joinRoom(code, msg => {
 
   /* ---- the buzzer ---- */
   if(role === 'host'){
-    // a buzzer phone that just connected wants to know what the sides are called
-    if(msg.type === 'hello'){ sendTeams(); return; }
-    if(msg.type === 'join'){
-      roster.set(msg.name, msg.team);
-      sendTeams();                      // the new phone learns what its side is called
-      return;
-    }
-    // first buzz to reach this phone wins; the rest are told who beat them
-    if(msg.type === 'buzz'){
-      if(buzzWinner) return;               // one light at a time
-      buzzWinner = msg.name;
-      showBuzzed(msg.name, msg.team);
-      room.send('buzzed', { name: msg.name, team: msg.team, id: msg.id });
-      clearTimeout(buzzTimer);
-      buzzTimer = setTimeout(reopenBuzzers, BUZZ_HOLD);
-      return;
-    }
+    // a phone that just connected, or came back, is told where things stand
+    if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); sendBuzz(); return; }
+    if(msg.type === 'buzz'){ takeBuzz(msg); return; }
   }
 
   if(role === 'player'){
-    if(msg.type === 'start'){ enterBuzzer(); return; }
-    if(msg.type === 'buzzed'){
-      closeBuzzer(msg.name, msg.id ? msg.id === me.id : msg.name === whoAmI());
-      return;
-    }
-    if(msg.type === 'buzzopen'){ openBuzzer(); return; }
-    if(msg.type === 'roundover'){
-      $('pPlay').hidden = true;
-      $('pWait').hidden = false;
-      $('pWaitBig').textContent = 'Round over';
-      $('pWaitSub').textContent = 'Hang on for the next one.';
-      return;
-    }
-    if(msg.type === 'lobby'){
-      $('pPlay').hidden = true;
-      $('pWait').hidden = false;
-      $('pWaitBig').textContent = 'Waiting for the game to start';
-      $('pWaitSub').textContent = 'Keep this screen open. Your phone is the buzzer.';
-      return;
-    }
+    if(msg.type === 'bz'){ applyBuzz(msg); return; }
   }
 });
 
@@ -1044,99 +1090,290 @@ function paintPeek(){
 $('peek').addEventListener('click', ()=>{ peeking = !peeking; paintPeek(); });
 
 /* ---- play ---- */
+/* A round runs in stages, all on this phone; the TV is only told what to show.
+     buzz     the board is up with the question hidden, buzzers live
+     faceoff  the question is up; misses show an X but are not strikes
+     play     a team is guessing; misses are strikes
+     steal    the other team gets one answer
+     claim    the board was cleared during the face-off; the host says whose
+     done     the pot has gone to a team; tiles can be opened quietly
+   The board total is raw survey points. It is multiplied by the round's value
+   only when it goes to a team, and the board itself never shows the multiple. */
+let phase = 'idle';
+let guessing = null;          // the team answering now, 0 or 1
+let faceWinner = null;        // who won the face-off, while Pass or Play is asked
+let stealFrom = null;         // the team that struck out and may lose the pot
+let lastAward = null;         // { team, points }, so a mistake can be taken back
+let showAnswers = false;      // the host's own peek at the board
+const lateShown = new Set();  // tiles opened after the round, silently
 
-$('start').addEventListener('click', ()=>{
+const teamLabel = i => teamNames[i] || DEFAULT_TEAMS[i];
+
+function resetRound(){
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
   endedByStrike = false; clearFix();
-  // a saved game sets its own strike count and what each round is worth
+  guessing = null; faceWinner = null; stealFrom = null; lastAward = null;
+  lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? multFor(roundIx) : 1;     // from the round's place, never stored
-  $('found').innerHTML = '';
-  $('next').hidden = true;
-  $('revealAll').hidden = true;
-  $('liveQ').textContent = current.q;
   $('mFound').textContent = 0;
   $('mStrikes').textContent = 0;
   $('mScore').textContent = 0;
+  $('next').hidden = true;
+  $('revealAll').hidden = true;
+  $('ppModal').hidden = true;
+  stopTimer(true);
+}
+
+// step 1: the board goes up with the question hidden, and the buzzers open
+$('start').addEventListener('click', ()=>{
+  resetRound();
   played.add(current.q);
   introNo++;
-  say('Type what they say.', 'note');
-  buzzWinner = null;
-  clearTimeout(buzzTimer);
-  $('buzzed').hidden = true;
-  stopTimer(true);                      // the TV clears its own clock on start
   room.send('start', {
-    q: current.q,
+    q: null,
     count: current.answers.length,
-    mult,
     tag: game ? 'ROUND ' + (roundIx + 1) : null
   });
-  room.send('buzzopen', {});
-  $('pick').hidden = true;
-  $('live').hidden = false;
+  sendTeams();
+  setBuzz('open');
+  phase = 'buzz';
+  say('Face-off. Get one player from each team up front.', 'note');
+  only('live');
+  paintLive();
+});
+
+// step 2: the question goes up, and the face-off answers start
+$('startQ').addEventListener('click', ()=>{
+  if(phase !== 'buzz') return;
+  room.send('question', { q: current.q });
+  phase = 'faceoff';
+  say('Read the question. Type what the face-off players say, then pick who won.', 'note');
+  paintLive();
   $('guess').focus();
 });
 
 function say(t, kind){ $('verdict').textContent = t; $('verdict').className = 'verdict ' + (kind||'note'); }
 
-function addFound(text, points){
-  const li = document.createElement('li');
-  li.innerHTML = '<span></span><span></span>';
-  li.children[0].textContent = text;
-  li.children[1].textContent = points;
-  $('found').appendChild(li);
+function sendTurn(){ room.send('turn', { team: guessing }); }
+
+function paintScores(){
+  $('lsA').textContent = teamLabel(0); $('lsB').textContent = teamLabel(1);
+  $('lsAn').textContent = teamScore[0]; $('lsBn').textContent = teamScore[1];
 }
 
+/* Everything on the live screen follows from the stage, so it is all painted
+   here rather than toggled piecemeal. */
+function paintLive(){
+  const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
+  $('liveTag').textContent = phase === 'buzz' ? 'Face-off · question hidden on the TV'
+    : (game ? 'Round ' + (roundIx + 1) + (mult > 1 ? ' · ×' + mult + ' at the end' : '') : 'In play');
+  $('liveQ').textContent = current ? current.q : '—';
+  $('fbuzz').hidden = phase !== 'buzz';
+  $('guessForm').hidden = !answering;
+  $('wrongBtn').hidden = !answering;
+  $('clockbar').hidden = !answering;
+  if(!answering) $('timeup').hidden = true;
+
+  const tog = $('teamTog');
+  tog.hidden = !(answering || phase === 'claim' || phase === 'done');
+  tog.classList.toggle('steal', phase === 'steal');
+  $('togLabel').textContent =
+    phase === 'faceoff' ? 'Who won the face-off?' :
+    phase === 'claim'   ? 'Who gets the board?' :
+    phase === 'steal'   ? 'Chance to steal' : 'Guessing team';
+  [0, 1].forEach(i => {
+    const b = $('tog' + i);
+    b.textContent = teamLabel(i);
+    b.classList.toggle('on', phase !== 'faceoff' && phase !== 'claim' && guessing === i);
+    b.disabled = phase === 'done';
+  });
+  $('mStrikes').textContent = strikes;
+  $('mScore').textContent = score;
+  $('mFound').textContent = revealed.length;
+  paintScores();
+  paintHostBoard();
+}
+
+/* ---- the host's own view of the board ---- */
+/* Found answers are always listed. The rest stay covered until the host asks
+   to see them; then each has a button that counts it as a right answer, for a
+   host who would rather tap than type. Once the round is over the buttons
+   open tiles on the TV quietly instead. */
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>' +
   '<circle cx="12" cy="12" r="3"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 
-// one row per answer still face down, each with its own reveal button
-function listUnrevealed(){
+function paintHostBoard(){
+  const ul = $('found');
+  ul.innerHTML = '';
+  if(!current) return;
+  const btn = $('showAns');
+  btn.classList.toggle('on', showAnswers);
+  btn.textContent = showAnswers ? 'Hide answers' : 'Show answers';
+  btn.setAttribute('aria-pressed', String(showAnswers));
+  const done = phase === 'done';
+  const canScore = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   current.answers.forEach((a, i) => {
-    if(revealed.includes(i)) return;
     const li = document.createElement('li');
-    li.className = 'hidden-ans';
-    li.id = 'hid' + i;
-    li.innerHTML = '<span class="label"></span><span class="pts"></span>' +
-      '<button type="button" class="rev" aria-label="Reveal on the TV">' + EYE + '</button>';
-    li.querySelector('.label').textContent = a.t;
-    li.querySelector('.pts').textContent = a.p;
-    li.querySelector('.rev').addEventListener('click', ()=> revealOne(i));
-    $('found').appendChild(li);
+    const open = revealed.includes(i);
+    const see = open || showAnswers || done;
+    li.className = open ? '' : lateShown.has(i) ? 'late' : see ? 'hidden-ans' : 'cover';
+    li.innerHTML = '<span class="num"></span><span class="label"></span><span class="pts"></span>';
+    li.querySelector('.num').textContent = i + 1;
+    li.querySelector('.label').textContent = see ? a.t : 'Hidden';
+    li.querySelector('.pts').textContent = see ? a.p : '';
+    if(!open && see && !lateShown.has(i) && (canScore || done)){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rev' + (canScore ? ' score' : '');
+      b.innerHTML = canScore ? TICK : EYE;
+      b.setAttribute('aria-label', canScore ? 'Count "' + a.t + '" as right' : 'Show "' + a.t + '" on the TV');
+      b.addEventListener('click', ()=> canScore ? correct(i, null) : revealLate(i));
+      li.appendChild(b);
+    }
+    ul.appendChild(li);
   });
+  $('revealAll').hidden = !(done && current.answers.some((_, i) => !revealed.includes(i) && !lateShown.has(i)));
 }
 
-function revealOne(i){
-  const li = document.getElementById('hid' + i);
-  if(!li || li.classList.contains('done')) return;
-  li.classList.add('done');
+$('showAns').addEventListener('click', ()=>{ showAnswers = !showAnswers; paintHostBoard(); });
+
+function revealLate(i){
+  if(revealed.includes(i) || lateShown.has(i)) return;
+  lateShown.add(i);
   const a = current.answers[i];
   room.send('show', { i, t: a.t, p: a.p });
-  if(current.answers.every((_, n) => revealed.includes(n) || document.getElementById('hid'+n).classList.contains('done')))
-    $('revealAll').hidden = true;
+  paintHostBoard();
 }
 
 $('revealAll').addEventListener('click', ()=>{
   const left = current.answers
     .map((a, i) => ({ i, t: a.t, p: a.p }))
-    .filter(a => !revealed.includes(a.i) && !document.getElementById('hid'+a.i).classList.contains('done'));
+    .filter(a => !revealed.includes(a.i) && !lateShown.has(a.i));
   if(!left.length) return;
-  left.forEach(a => document.getElementById('hid'+a.i).classList.add('done'));
+  left.forEach(a => lateShown.add(a.i));
   room.send('showall', { answers: left });
-  $('revealAll').hidden = true;
+  paintHostBoard();
 });
 
-function endRound(title, sub, cleared){
+/* ---- the face-off winner, and Pass or Play ---- */
+function pickTeam(i){
+  if(phase === 'faceoff'){
+    faceWinner = i;
+    $('ppHead').textContent = teamLabel(i) + ' won the face-off';
+    $('ppPass').textContent = 'Pass';
+    $('ppPlay').textContent = 'Play';
+    $('ppModal').hidden = false;
+    return;
+  }
+  if(phase === 'claim'){ guessing = i; award(i, 'cleared'); return; }
+  if(phase === 'play' || phase === 'steal'){
+    // the host overruling who is answering; nothing else changes
+    guessing = i;
+    sendTurn();
+    say(teamLabel(i) + ' is answering.', 'note');
+    paintLive();
+  }
+}
+$('tog0').addEventListener('click', ()=> pickTeam(0));
+$('tog1').addEventListener('click', ()=> pickTeam(1));
+
+function beginPlay(team){
+  $('ppModal').hidden = true;
+  guessing = team;
+  phase = 'play';
+  strikes = 0;                      // face-off misses never counted
+  setBuzz('closed');
+  sendTurn();
+  say(teamLabel(team) + ' is guessing. ' + strikeCap + ' strikes and the other team can steal.', 'note');
+  paintLive();
+  $('guess').focus();
+}
+$('ppPlay').addEventListener('click', ()=> beginPlay(faceWinner));
+$('ppPass').addEventListener('click', ()=> beginPlay(1 - faceWinner));
+$('ppBack').addEventListener('click', ()=>{ $('ppModal').hidden = true; faceWinner = null; });
+
+/* ---- right and wrong ---- */
+function correct(i, phrase){
+  if(revealed.includes(i)) return;
+  const ans = current.answers[i];
+  revealed.push(i);
+  score += ans.p;
+  room.send('reveal', { i, t: ans.t, p: ans.p, score });
+  say('✔  ' + ans.t + ' — ' + ans.p + (phrase ? '' : ''), 'good');
+  $('timeup').hidden = true;
+  if(phase === 'steal'){ award(guessing, 'stole'); return; }
+  if(revealed.length === current.answers.length){
+    if(phase === 'play'){ award(guessing, 'cleared'); return; }
+    if(phase === 'faceoff'){
+      phase = 'claim';
+      setBuzz('closed');
+      say('Board cleared in the face-off. Who gets it?', 'note');
+    }
+  }
+  paintLive();
+}
+
+function wrong(label){
+  $('timeup').hidden = true;
+  if(phase === 'faceoff'){
+    room.send('strike', { strikes: 1 });          // a big X, but not a strike
+    say('✕  ' + label + ' (face-off, no strike)', 'bad');
+    return;
+  }
+  if(phase === 'play'){
+    strikes++;
+    room.send('strike', { strikes });
+    say('✕  ' + label, 'bad');
+    if(strikes >= strikeCap){
+      endedByStrike = true;
+      stealFrom = guessing;
+      guessing = 1 - guessing;
+      phase = 'steal';
+      stopTimer(true);
+      room.send('steal', { team: guessing, name: teamLabel(guessing) });
+      say(strikeCap + ' strikes. ' + teamLabel(guessing) + ' gets one answer to steal.', 'bad');
+    }
+    paintLive();
+    return;
+  }
+  if(phase === 'steal'){
+    room.send('strike', { strikes: 1 });
+    say('✕  ' + label + ' — no steal.', 'bad');
+    award(stealFrom, 'kept');
+  }
+}
+
+$('wrongBtn').addEventListener('click', ()=>{
+  if(!['faceoff', 'play', 'steal'].includes(phase)) return;
+  const was = phase;
+  wrong('Wrong answer');
+  offerFix(null, was);
+});
+
+/* The pot, times the round's value, goes to one team and the round is over. */
+function award(team, how){
+  const points = score * mult;
+  teamScore[team] += points;
+  lastAward = { team, points, how };
+  phase = 'done';
   roundOver = true;
-  stopTimer(true);                      // the TV stops its clock on roundover
-  room.send('roundover', { title, sub, cleared: !!cleared });
-  say(title, 'note');
-  listUnrevealed();
-  const anyLeft = current.answers.some((_, i) => !revealed.includes(i));
-  $('revealAll').hidden = !anyLeft;
+  guessing = team;
+  stopTimer(true);
+  setBuzz('closed');
+  room.send('award', { team, points, scores: teamScore.slice() });
+  room.send('roundover', { cleared: how === 'cleared' });
+  const sum = mult > 1 ? ' (' + score + ' × ' + mult + ')' : '';
+  say((how === 'stole' ? teamLabel(team) + ' stole it! ' :
+       how === 'kept' ? teamLabel(team) + ' keeps the board. ' :
+       'Board cleared! ') + teamLabel(team) + ' +' + points + sum, 'good');
+  const last = game && roundIx + 1 >= game.rounds.length;
+  $('next').textContent = last ? 'Finish the game' : 'Next round';
   $('next').hidden = false;
   $('guess').blur();
+  paintLive();
 }
 
 /* ---- host override ---- */
@@ -1219,9 +1456,15 @@ if(typeof Host !== 'undefined'){
   });
 }
 
-function offerFix(phrase){
+/* "That one was right": the host overrules the last wrong call. Whatever that
+   call set off is undone first: the strike, a steal it started, or a pot it
+   handed to the other team. Then the answer counts as right. */
+let fixFrom = null;               // the stage the wrong call was made in
+
+function offerFix(phrase, from){
   lastWrong = phrase;
-  $('fixBtn').textContent = 'Was "' + phrase + '" right?';
+  fixFrom = from;
+  $('fixBtn').textContent = phrase ? 'Was "' + phrase + '" right?' : 'That one was right';
   $('fixit').hidden = false;
   $('fixup').hidden = true;
   $('fixnote').hidden = true;
@@ -1229,6 +1472,7 @@ function offerFix(phrase){
 
 function clearFix(){
   lastWrong = null;
+  fixFrom = null;
   $('fixit').hidden = true;
   $('fixup').hidden = true;
   $('fixnote').hidden = true;
@@ -1252,109 +1496,70 @@ $('fixBtn').addEventListener('click', ()=>{
     list.appendChild(li);
   });
   list.hidden = false;
-  $('fixnote').hidden = false;
+  $('fixnote').hidden = !lastWrong;
 });
 
 function acceptFix(i){
-  const phrase = lastWrong;
-  if(phrase === null || !current) return;
+  if(!current || fixFrom === null) return;
+  const phrase = lastWrong, from = fixFrom;
+  if(phrase) wrongs.delete(norm(phrase));
 
-  if(strikes > 0){
-    strikes--;
-    $('mStrikes').textContent = strikes;
-    room.send('strike', { strikes });
+  if(from === 'play'){
+    if(strikes > 0) strikes--;
+    if(phase === 'steal'){                   // that strike had started the steal
+      guessing = stealFrom; stealFrom = null; phase = 'play'; endedByStrike = false;
+    }
+    room.send('resume', { team: guessing });
   }
-  wrongs.delete(norm(phrase));
-
-  // if that strike had just ended the round, put the round back
-  if(roundOver && endedByStrike){
-    roundOver = false;
-    endedByStrike = false;
-    [...$('found').querySelectorAll('.hidden-ans')].forEach(el => el.remove());
-    $('revealAll').hidden = true;
+  if(from === 'steal' && phase === 'done' && lastAward && lastAward.how === 'kept'){
+    // the failed steal had given the pot away; take it back and let it stand
+    teamScore[lastAward.team] -= lastAward.points;
+    guessing = 1 - stealFrom;
+    phase = 'steal'; roundOver = false; lastAward = null;
     $('next').hidden = true;
-    room.send('resume', {});
+    room.send('resume', { team: guessing, scores: teamScore.slice() });
   }
+  room.send('strike', { strikes: 0 });
 
-  const ans = current.answers[i];
-  const won = ans.p * mult;
-  revealed.push(i);
-  score += won;
-  $('mFound').textContent = revealed.length;
-  $('mScore').textContent = score;
-  addFound(ans.t, won);
-  room.send('reveal', { i, t: ans.t, p: won, score });
-
-  saveAlias(current.q, ans.t, phrase);
-  ans.a = (ans.a || []).concat(phrase);        // counts for the rest of tonight too
-  say('\u2714  ' + ans.t + ' \u2014 ' + ans.p + '  (saved "' + phrase + '")', 'good');
+  if(phrase){
+    saveAlias(current.q, current.answers[i].t, phrase);
+    const ans = current.answers[i];
+    ans.a = (ans.a || []).concat(phrase);       // counts for the rest of tonight too
+  }
   clearFix();
-
-  if(revealed.length === current.answers.length)
-    endRound('Board cleared', (strikeCap - strikes) + ' strike(s) to spare.', true);
+  correct(i, phrase);
+  if(phrase && !roundOver) say('✔  ' + current.answers[i].t + '  (saved "' + phrase + '")', 'good');
 }
 
 $('guessForm').addEventListener('submit', e=>{
   e.preventDefault();
-  if(roundOver || !current) return;
+  if(!current || !['faceoff', 'play', 'steal'].includes(phase)) return;
   const raw = $('guess').value.trim();
   if(!raw) return;
   $('guess').value = '';
-  $('timeup').hidden = true;            // they answered, so the clock is moot
+  const from = phase;
 
   const idx = bestMatch(raw, current.answers);
-
   if(idx === -1){
     const key = norm(raw);
     if(wrongs.has(key)){ say('Already tried "' + raw + '".', 'note'); return; }
     wrongs.add(key);
-    strikes++;
-    $('mStrikes').textContent = strikes;
-    room.send('strike', { strikes });
-    say('✕  "' + raw + '" is not up there.', 'bad');
-    if(strikes >= strikeCap){
-      endedByStrike = true;
-      endRound(strikeCap + ' strikes — round over',
-               'Found ' + revealed.length + ' of ' + current.answers.length + '.');
-    }
-    offerFix(raw);
+    wrong('"' + raw + '" is not up there.');
+    offerFix(raw, from);
     return;
   }
-
-  // a repeat of something already on the board is a strike, same as the show
-  if(revealed.includes(idx)){
-    clearFix();
-    strikes++;
-    $('mStrikes').textContent = strikes;
-    room.send('strike', { strikes });
-    say('✕  Nasabi na — that one is already up.', 'bad');
-    if(strikes >= strikeCap){
-      endRound(strikeCap + ' strikes — round over',
-               'Found ' + revealed.length + ' of ' + current.answers.length + '.');
-    }
-    return;
-  }
-
   clearFix();
-  const ans = current.answers[idx];
-  const won = ans.p * mult;
-  revealed.push(idx);
-  score += won;
-  $('mFound').textContent = revealed.length;
-  $('mScore').textContent = score;
-  addFound(ans.t, won);
-  room.send('reveal', { i: idx, t: ans.t, p: won, score });
-  say('✔  ' + ans.t + ' — ' + won, 'good');
-
-  if(revealed.length === current.answers.length){
-    endRound('Board cleared', (strikeCap - strikes) + ' strike(s) to spare.', true);
-  }
+  // a repeat of something already on the board is wrong, same as the show
+  if(revealed.includes(idx)){ wrong('Nasabi na — that one is already up.'); return; }
+  correct(idx, null);
 });
 
-/* Between rounds the TV shows what is coming next, not the QR screen the room
-   joined from half an hour ago. The QR only comes back when a game is over. */
+/* Between rounds the TV shows what is coming next. After the last round it
+   shows who won. */
 $('next').addEventListener('click', ()=>{
   stopTimer(true);
+  phase = 'idle';
+  setBuzz('closed');
   if(!game){
     showPick(randomQuestion());
     room.send('roundintro', { n: introNo + 1 });
@@ -1366,11 +1571,19 @@ $('next').addEventListener('click', ()=>{
     sendIntro();
     return;
   }
-  const done = game.name || 'That game';
-  room.send('lobby', {});
-  showGames();
-  $('gamesNote').textContent = '"' + done + '" is finished. Nice one.';
+  finishGame();
 });
+
+function finishGame(){
+  const done = game ? (game.name || 'That game') : 'That game';
+  const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
+  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice() });
+  setBuzz('off');
+  showGames();
+  $('gamesNote').textContent = w === null
+    ? '"' + done + '" ends in a tie, ' + teamScore[0] + ' each.'
+    : teamLabel(w) + ' win "' + done + '", ' + teamScore[w] + ' to ' + teamScore[1 - w] + '.';
+}
 
 /* ---- the clock ---- */
 /* The host starts it, the TV counts it down, and running out does nothing on
@@ -1409,7 +1622,7 @@ function startTimer(){
     tTimer = null;
     tLeft = 0;
     paintTimer();
-    if(!roundOver) $('timeup').hidden = false;
+    if(['faceoff', 'play', 'steal'].includes(phase)) $('timeup').hidden = false;
   }, 1000);
   paintTimer();
   room.send('timer', { secs });
@@ -1421,16 +1634,10 @@ $('tgo').addEventListener('click', ()=>{
 
 $('tStrike').addEventListener('click', ()=>{
   $('timeup').hidden = true;
-  if(roundOver || !current) return;
-  strikes++;
-  $('mStrikes').textContent = strikes;
-  room.send('strike', { strikes });
-  say('✕  Out of time.', 'bad');
-  if(strikes >= strikeCap){
-    endedByStrike = true;
-    endRound(strikeCap + ' strikes — round over',
-             'Found ' + revealed.length + ' of ' + current.answers.length + '.');
-  }
+  if(!['faceoff', 'play', 'steal'].includes(phase)) return;
+  const was = phase;
+  wrong('Out of time.');
+  offerFix(null, was);
 });
 
 $('tLetGo').addEventListener('click', ()=>{ $('timeup').hidden = true; });
@@ -1561,18 +1768,24 @@ $('hostOut').addEventListener('click', async ()=>{
   askRole();
 });
 $('quickPlay').addEventListener('click', quickPlay);
-$('toGames').addEventListener('click', showGames);
+// leaving a game part way: buzzers off, TV back to its QR screen
+$('toGames').addEventListener('click', ()=>{
+  setBuzz('off');
+  room.send('lobby', {});
+  showGames();
+});
 
 function quickPlay(){
   game = null; roundIx = 0;
   teamNames = DEFAULT_TEAMS.slice();
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
+  setBuzz('closed');                    // phones joining now show their buzzer
   room.send('roundintro', { n: introNo + 1, teams: teamNames });
   only('pick');
   $('pickHead').textContent = 'Pick a question';
   $('pickLead').textContent = 'Answers stay hidden unless you ask for them. ' +
-                              'Tap start when the room is ready.';
+                              'Show the board when the room is ready.';
   $('another').hidden = false;
   $('browse').hidden = false;
   showPick(current || randomQuestion());
@@ -1583,6 +1796,7 @@ function playGame(g){
   teamNames = teamsOf(g);
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
+  setBuzz('closed');                    // phones joining now show their buzzer
   showRound();
   sendIntro();                          // Round 1 gets its card too
 }
@@ -1996,21 +2210,20 @@ function startPlayer(){
   paintSound();                       // a player has no business muting the TV
   only('player');
   paintTeamPicker();
-  $('pName').value = me.name || '';
   if(me.joined || me.name){ enterLobby(); }   // older phones only kept a name
   else { $('pSetup').hidden = false; $('pWait').hidden = true; $('pPlay').hidden = true; }
 }
 
 $('pJoin').addEventListener('click', ()=>{
-  me.name = $('pName').value.trim().slice(0, 24);
+  me.name = '';
   me.joined = true;
   if(!me.id) me.id = uid();
   remember();
   enterLobby();
 });
 
-// who this phone is, as the room sees it: "Ana · Team Tita", or just the team
-const whoAmI = () => (me.name ? me.name + ' · ' : '') + teamNames[me.team];
+// a buzzer phone is just its team; the room knows it by the team's name
+const whoAmI = () => teamNames[me.team];
 function paintMine(){
   $('pMine').textContent = whoAmI() + ' (' + SIDES[me.team] + ')';
   $('pMine2').textContent = whoAmI();
@@ -2025,12 +2238,47 @@ function enterLobby(){
   room.send('join', { name: whoAmI(), team: me.team });
 }
 
+/* The host repeats the buzzers' state every few seconds and whenever a phone
+   connects, so a phone that slept, reconnected or joined late shows the right
+   thing within a moment instead of waiting for the next round. */
+let pressedAt = 0, localOpen = null;
+
 function enterBuzzer(){
   $('pSetup').hidden = true;
   $('pWait').hidden = true;
   $('pPlay').hidden = false;
   paintMine();
-  openBuzzer();
+}
+
+function applyBuzz(msg){
+  if(Array.isArray(msg.teams)){ teamNames = msg.teams.slice(0, 2); paintTeamPicker(); paintMine(); }
+  if(!me.joined && !me.name) return;            // still choosing a side
+  clearTimeout(localOpen);
+  if(msg.mode === 'off'){
+    $('pPlay').hidden = true;
+    $('pWait').hidden = false;
+    $('pWaitBig').textContent = 'Waiting for the game to start';
+    $('pWaitSub').textContent = 'Keep this screen open. Your phone is the buzzer.';
+    return;
+  }
+  enterBuzzer();
+  if(msg.mode === 'locked'){
+    closeBuzzer(msg.name, msg.id ? msg.id === me.id : msg.team === me.team);
+    // a backstop: if the host's reopen never arrives, open again by ourselves
+    localOpen = setTimeout(openBuzzer, Math.max(0, (msg.left || 5000)) + 1500);
+    return;
+  }
+  if(msg.mode === 'open'){
+    if(Date.now() - pressedAt < 1500 && $('buzz').disabled) return;   // our press is in flight
+    openBuzzer();
+    return;
+  }
+  // closed: the round is on, but nobody is buzzing right now
+  buzzWinner = null;
+  $('buzz').disabled = true;
+  $('buzz').textContent = 'BUZZ';
+  $('buzzState').textContent = 'Buzzers open for the next face-off.';
+  $('buzzState').className = 'buzzstate';
 }
 
 function openBuzzer(){
@@ -2049,10 +2297,16 @@ function closeBuzzer(who, mine){
   $('buzzState').className = 'buzzstate ' + (mine ? 'mine' : 'theirs');
 }
 
+// coming back to the page: ask the host where things stand
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible') room.send('hello', {});
+});
+
 $('buzz').addEventListener('click', ()=>{
   if($('buzz').disabled) return;
   $('buzz').disabled = true;                       // stop double taps while the host decides
   $('buzzState').textContent = 'Buzzed…';
+  pressedAt = Date.now();
   room.send('buzz', { name: whoAmI(), team: me.team, id: me.id });
 });
 
@@ -2061,22 +2315,65 @@ $('buzz').addEventListener('click', ()=>{
    somebody has to pick. First message to arrive wins. */
 const roster = new Map();
 
+/* The buzzers have one state, kept here and sent to everyone:
+     off      no game running
+     closed   a game is on, but nobody is buzzing (between rounds, or after
+              the face-off is settled)
+     open     anyone can buzz
+     locked   somebody got in first; it opens again by itself after 5 seconds
+   It is sent again every few seconds, so a lost message heals itself. The
+   lock is a time, not just a timer, so a phone whose timers were paused
+   while asleep still opens up once the time has passed. */
+const BUZZ_HOLD = 5000;
+let buzzMode = 'off', buzzLock = null, buzzSeq = 0, buzzTimer = null;
+
+function sendBuzz(){
+  const m = { mode: buzzMode, teams: teamNames.slice() };
+  if(buzzMode === 'locked' && buzzLock){
+    Object.assign(m, { name: buzzLock.name, team: buzzLock.team, id: buzzLock.id,
+                       seq: buzzLock.seq, left: buzzLock.until - Date.now() });
+  }
+  room.send('bz', m);
+}
+
+function setBuzz(mode){
+  clearTimeout(buzzTimer);
+  buzzMode = mode;
+  if(mode !== 'locked'){ buzzLock = null; buzzWinner = null; $('buzzed').hidden = true; }
+  sendBuzz();
+}
+
+function takeBuzz(msg){
+  if(buzzMode === 'locked' && buzzLock && Date.now() >= buzzLock.until) setBuzz('open');
+  if(buzzMode !== 'open') return;                 // one light at a time
+  buzzLock = { name: msg.name, team: msg.team === 1 ? 1 : 0, id: msg.id,
+               seq: ++buzzSeq, until: Date.now() + BUZZ_HOLD };
+  buzzWinner = msg.name;
+  buzzMode = 'locked';
+  showBuzzed(msg.name, buzzLock.team);
+  sendBuzz();
+  clearTimeout(buzzTimer);
+  buzzTimer = setTimeout(reopenBuzzers, BUZZ_HOLD);
+}
+
+function reopenBuzzers(){
+  if(buzzMode !== 'locked') return;
+  setBuzz('open');
+}
+
 function showBuzzed(who, team){
-  $('buzzedWho').textContent = who + ' buzzed in';
+  $('buzzedWho').textContent = who + ' buzzed first';
+  $('buzzedLamp').className = 'lamp' + (team === 1 ? ' b' : '');
   $('buzzed').hidden = false;
 }
-/* Whoever got in first holds it for five seconds, then every buzzer opens
-   again by itself. Clear does the same straight away. */
-const BUZZ_HOLD = 5000;
-let buzzTimer = null;
-function reopenBuzzers(){
-  clearTimeout(buzzTimer);
-  buzzTimer = null;
-  buzzWinner = null;
-  $('buzzed').hidden = true;
-  room.send('buzzopen', {});
-}
-$('buzzReset').addEventListener('click', reopenBuzzers);
+$('buzzReset').addEventListener('click', ()=>{ if(buzzMode === 'locked') setBuzz('open'); });
+
+// the heartbeat: the host repeats the state, and lets a stale lock go
+setInterval(()=>{
+  if(role !== 'host' || buzzMode === 'off') return;
+  if(buzzMode === 'locked' && buzzLock && Date.now() >= buzzLock.until){ setBuzz('open'); return; }
+  sendBuzz();
+}, 3000);
 
 /* ---- start ---- */
 if(code){

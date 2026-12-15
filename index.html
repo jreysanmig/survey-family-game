@@ -233,6 +233,51 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   .intro .r,.intro .m,.intro .q{animation:none}
 }
 
+/* the face-off: the question card waits, blank, until the host starts */
+.ask.waiting h1{color:rgba(26,16,51,.38);letter-spacing:.2em}
+.ask h1.in{animation:fadeUp .45s ease-out both}
+
+/* whose turn it is: the guessing team's pill wears a gold ring */
+.team.turn .who{outline:clamp(4px,.45vw,7px) solid var(--sun);outline-offset:4px}
+
+/* CHANCE TO STEAL, after the strike tiles fade */
+.steal{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:clamp(14px,2.4vh,30px);pointer-events:none;background:rgba(22,13,46,.66)}
+.steal b{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,8vw,140px);line-height:1;
+  color:var(--ink);background:var(--sun);border:9px solid var(--ink);border-radius:30px;
+  box-shadow:16px 16px 0 var(--ink);padding:clamp(10px,2vh,24px) clamp(26px,4vw,64px);
+  animation:stealIn .7s cubic-bezier(.2,1.7,.4,1) both, wobble .9s ease-in-out .7s infinite alternate}
+.steal span{font-family:var(--font-display);font-size:clamp(20px,3vw,52px);color:var(--ink);
+  background:var(--mint);border:var(--line) solid var(--ink);border-radius:999px;
+  box-shadow:var(--drop) var(--drop) 0 var(--ink);padding:clamp(6px,1vh,12px) clamp(22px,2.6vw,44px);
+  animation:fadeUp .5s ease-out .35s both}
+.steal span.b{background:var(--rose)}
+@keyframes stealIn{0%{transform:scale(.2) rotate(-14deg);opacity:0}
+  65%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(-2deg)}}
+@keyframes wobble{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(2deg) scale(1.04)}}
+
+/* the pot going to a team: its score box pops as the number climbs */
+.team .box.gain{animation:gain .6s cubic-bezier(.2,1.7,.4,1)}
+@keyframes gain{0%{transform:scale(1)}40%{transform:scale(1.22);background:var(--sun)}100%{transform:scale(1)}}
+
+/* the end of the game */
+.win{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(18px,3vh,40px);text-align:center}
+.win .w{font-family:var(--font-display);color:var(--cream);font-size:clamp(40px,8.5vw,150px);
+  line-height:1;text-shadow:0 10px 0 rgba(0,0,0,.28);animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both}
+.win .w em{display:block;font-style:normal;font-size:.42em;letter-spacing:.14em;color:var(--sun);margin-top:.25em}
+.win .sc{display:flex;gap:clamp(20px,3vw,60px);animation:fadeUp .5s ease-out .5s both}
+.win .sc div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.win .sc .who{background:var(--mint);border:var(--line) solid var(--ink);border-radius:999px;
+  box-shadow:6px 6px 0 var(--ink);padding:8px 26px;font-family:var(--font-display);
+  font-size:clamp(16px,2vw,34px);color:var(--ink)}
+.win .sc div+div .who{background:var(--rose)}
+.win .sc .n{font-family:var(--font-display);font-size:clamp(30px,4.4vw,76px);color:var(--cream)}
+.win .sc .top .n{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){
+  .steal b,.steal span,.win .w,.win .sc,.team .box.gain{animation:none}
+}
+
 /* every tile up: confetti and a stamped card */
 .party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .party i{position:absolute;top:-10vh;display:block;border:3px solid var(--ink);
@@ -258,13 +303,13 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 /* strikes: the strike tile blown up, one per strike so far */
 .flash{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
   gap:clamp(18px,3vw,48px);pointer-events:none;background:rgba(22,13,46,.62)}
-.flash.go{display:flex;animation:flashOut 5s ease-out forwards}
+.flash.go{display:flex;animation:flashOut 3s ease-out forwards}
 .flash i{width:clamp(110px,17vw,244px);height:clamp(110px,17vw,244px);display:grid;place-items:center;
   font-style:normal;font-family:var(--font-display);font-size:clamp(76px,12vw,170px);color:#fff;
   background:var(--coral);border:9px solid var(--ink);border-radius:38px;box-shadow:16px 16px 0 var(--ink);
   animation:stamp .45s cubic-bezier(.2,1.6,.4,1) backwards}
 @keyframes stamp{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:none}}
-@keyframes flashOut{0%,74%{opacity:1}100%{opacity:0}}
+@keyframes flashOut{0%,70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .flash.go{animation:none}
   .flash i{animation:none}
@@ -276,6 +321,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 <div class="dots" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 <div class="party" id="party" aria-hidden="true" hidden></div>
+<div class="steal" id="steal" hidden><b>CHANCE TO STEAL</b><span id="stealWho"></span></div>
 
 <div class="shell">
 
@@ -301,7 +347,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   </div>
 
   <div id="stage" hidden style="display:flex;flex-direction:column;gap:inherit;flex:1;min-height:0">
-    <div class="ask card">
+    <div class="ask card" id="ask">
       <span class="tag" id="tag">ROUND 1</span>
       <h1 id="question">—</h1>
     </div>
@@ -323,6 +369,15 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
         <span class="who" id="nameB">TEAM 2</span>
         <div class="box"><span class="num" id="scoreB">0</span></div>
       </div>
+    </div>
+  </div>
+
+  <!-- the end of the game -->
+  <div class="win" id="win" hidden>
+    <p class="w" id="winW">TEAM 1<em>WINS!</em></p>
+    <div class="sc">
+      <div id="winA"><span class="who"></span><span class="n"></span></div>
+      <div id="winB"><span class="who"></span><span class="n"></span></div>
     </div>
   </div>
 
@@ -454,7 +509,7 @@ function reveal(i, text, points, late){
 const PARTY_COLOURS = ['--sun','--sky','--coral','--mint','--rose','--cream'];
 let partyTimer = null;
 
-function celebrate(){
+function celebrate(text){
   const layer = $('party');
   clearTimeout(partyTimer);
   layer.innerHTML = '';
@@ -477,8 +532,9 @@ function celebrate(){
   }
 
   const shout = document.createElement('div');
+  if(text === '') shout.hidden = true;
   shout.className = 'shout';
-  shout.textContent = 'BOARD CLEARED';
+  shout.textContent = text || 'BOARD CLEARED';
   layer.appendChild(shout);
 
   partyTimer = setTimeout(()=>{ layer.hidden = true; layer.innerHTML = ''; }, 5600);
@@ -551,12 +607,12 @@ const room = joinRoom(code, msg => {
   }
   if(msg.type === 'start'){
     showScreen('stage');
-    $('question').textContent = msg.q;
+    setQuestion(msg.q, false);
+    setTurn(null);
+    hideSteal();
     $('tag').textContent = msg.tag || ('ROUND ' + (roundNo || ++roundNo));
     $('score').textContent = 0;
-    const mult = Number(msg.mult) || 1;
-    $('mult').hidden = mult <= 1;
-    $('mult').textContent = '×' + mult;
+    $('mult').hidden = true;            // the board never shows what the round is worth
     strikeTo(0);
     stopParty();
     stopClock();
@@ -564,6 +620,14 @@ const room = joinRoom(code, msg => {
     buildBoard(msg.count);
     return;
   }
+  // the host started the round: the question appears
+  if(msg.type === 'question'){ setQuestion(msg.q, true); return; }
+  // who is answering now
+  if(msg.type === 'turn'){ setTurn(msg.team); return; }
+  // the guessing team struck out; the other side gets one answer
+  if(msg.type === 'steal'){ setTurn(msg.team); showSteal(msg.team, msg.name); return; }
+  if(msg.type === 'award'){ award(msg.team, msg.points, msg.scores); return; }
+  if(msg.type === 'winner'){ showWinner(msg); return; }
   // the game master's clock
   if(msg.type === 'timer'){ runClock(msg.secs); return; }
   if(msg.type === 'timerstop'){ stopClock(); return; }
@@ -583,10 +647,15 @@ const room = joinRoom(code, msg => {
       setTimeout(()=>reveal(a.i, a.t, a.p, true), n * 380));   // one after another
     return;
   }
-  // the host decided who got in first
-  if(msg.type === 'buzzed'){
-    const b = $('buzz'), side = msg.team === 1 ? 'b' : 'a';
+  /* The buzzers' state, which the host repeats every few seconds. Only a new
+     lock lights the lamp and plays the sound; a repeat changes nothing. */
+  if(msg.type === 'bz'){
+    if(msg.mode !== 'locked'){ clearBuzz(); return; }
+    const key = msg.seq + ':' + msg.team;
+    if(key === litKey) return;
     clearBuzz();
+    litKey = key;
+    const b = $('buzz'), side = msg.team === 1 ? 'b' : 'a';
     b.classList.add(side);
     b.setAttribute('aria-label', (msg.name || 'A team') + ' buzzed in');
     void b.offsetWidth;
@@ -594,16 +663,12 @@ const room = joinRoom(code, msg => {
     $(side === 'a' ? 'teamA' : 'teamB').classList.add('lit');
     Sound.buzz();
     // the host reopens the buzzers at 5s; this is the backstop if that is lost
-    clearTimeout(buzzOff);
-    buzzOff = setTimeout(clearBuzz, BUZZ_HOLD + 1000);
-    return;
-  }
-  if(msg.type === 'buzzopen'){
-    clearBuzz();
+    buzzOff = setTimeout(clearBuzz, BUZZ_HOLD + 1500);
     return;
   }
   if(msg.type === 'strike'){
     strikeTo(msg.strikes);
+    flashEnds = Date.now() + FLASH_MS;
     Sound.wrong();
     return;
   }
@@ -616,6 +681,9 @@ const room = joinRoom(code, msg => {
   // the game master took a strike back and the round is live again
   if(msg.type === 'resume'){
     stopParty();
+    hideSteal();
+    if(typeof msg.team === 'number') setTurn(msg.team);
+    if(msg.scores) paintScores(msg.scores);
     return;
   }
   if(msg.type === 'lobby'){
@@ -627,18 +695,101 @@ const room = joinRoom(code, msg => {
 
 // put the buzzer light out and stop the team pill glowing
 const BUZZ_HOLD = 5000;
-let buzzOff = null;
+let buzzOff = null, litKey = null;
 function clearBuzz(){
   clearTimeout(buzzOff);
+  litKey = null;
   $('buzz').className = 'buzz';
   $('teamA').classList.remove('lit');
   $('teamB').classList.remove('lit');
 }
 
+/* The question card. During the face-off it holds a placeholder so the room
+   cannot read ahead; the host's Start the round drops the question in. */
+function setQuestion(q, animate){
+  const h = $('question');
+  $('ask').classList.toggle('waiting', !q);
+  h.textContent = q || 'FACE-OFF';
+  h.classList.remove('in');
+  if(animate){ void h.offsetWidth; h.classList.add('in'); }
+}
+
+// gold ring round the team that is answering; null for nobody
+function setTurn(team){
+  $('teamA').classList.toggle('turn', team === 0);
+  $('teamB').classList.toggle('turn', team === 1);
+}
+
+/* CHANCE TO STEAL waits for the strike tiles to fade, then holds three
+   seconds. */
+const FLASH_MS = 3000, STEAL_MS = 3000;
+let flashEnds = 0, stealT1 = null, stealT2 = null;
+function showSteal(team, name){
+  hideSteal();
+  const wait = Math.max(0, flashEnds - Date.now());
+  stealT1 = setTimeout(()=>{
+    $('stealWho').textContent = name || '';
+    $('stealWho').className = team === 1 ? 'b' : '';
+    $('steal').hidden = false;
+    restart($('steal').querySelector('b'), $('stealWho'));
+    Sound.roundIntro();
+    stealT2 = setTimeout(hideSteal, STEAL_MS);
+  }, wait);
+}
+function hideSteal(){
+  clearTimeout(stealT1); clearTimeout(stealT2);
+  $('steal').hidden = true;
+}
+
+function paintScores(scores){
+  if(!scores) return;
+  $('scoreA').textContent = scores[0];
+  $('scoreB').textContent = scores[1];
+}
+
+/* The pot goes to a team: the board total counts down as that team's score
+   counts up, and the box pops. */
+function award(team, points, scores){
+  const box = $(team === 1 ? 'scoreB' : 'scoreA');
+  const to = scores ? scores[team] : (Number(box.textContent) || 0) + points;
+  const from = to - points, pot = Number($('score').textContent) || 0;
+  const t0 = performance.now(), dur = 1200;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    box.textContent = Math.round(from + points * k);
+    $('score').textContent = Math.round(pot * (1 - k));
+    if(k < 1) requestAnimationFrame(step);
+    else paintScores(scores);
+  };
+  requestAnimationFrame(step);
+  const card = box.parentElement;
+  card.classList.remove('gain'); void card.offsetWidth; card.classList.add('gain');
+  setTurn(null);
+}
+
+function showWinner(msg){
+  stopClock(); hideSteal(); clearBuzz();
+  const t = msg.teams || ['Team 1', 'Team 2'], sc = msg.scores || [0, 0];
+  const w = $('winW');
+  if(msg.winner === 0 || msg.winner === 1){
+    w.innerHTML = '<span></span><em>WINS!</em>';
+    w.firstChild.textContent = t[msg.winner];
+  } else w.innerHTML = 'IT\u2019S A TIE';
+  [['winA', 0], ['winB', 1]].forEach(([id, i]) => {
+    $(id).querySelector('.who').textContent = t[i];
+    $(id).querySelector('.n').textContent = sc[i];
+    $(id).classList.toggle('top', msg.winner === i);
+  });
+  showScreen('win');
+  restart(w, $('win').querySelector('.sc'));
+  celebrate('');
+  Sound.fanfare();
+}
+
 /* One of the three screens at a time: the QR to join by, the card between
    rounds, or the board. */
 function showScreen(which){
-  ['lobby','intro','stage'].forEach(id => { $(id).hidden = id !== which; });
+  ['lobby','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
 }
 
 // replay a CSS entrance on an element that is already in the document
