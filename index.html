@@ -102,9 +102,16 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .back{background:var(--sky);transform:rotateX(180deg)}
 .back .txt{flex:1;min-width:0;font-size:clamp(18px,2.4vw,44px);font-weight:800;line-height:1.05;color:#fff;
   text-transform:uppercase;white-space:nowrap;overflow:hidden;text-shadow:0 4px 0 rgba(26,16,51,.45)}
-.back .pt{flex:none;font-family:var(--font-display);font-size:clamp(16px,2vw,38px);color:var(--ink);
-  background:var(--sun);border:5px solid var(--ink);border-radius:14px;
-  min-width:clamp(56px,6vw,98px);text-align:center;padding:8px 0;font-variant-numeric:tabular-nums}
+/* the points badge is sized from the tile's height, not the window's width, and
+   sits the same distance from the right edge as from the top and bottom, so it
+   keeps its frame in a small browser window as well as full screen */
+.back{padding-right:0}
+.back .pt{flex:none;box-sizing:border-box;display:grid;place-items:center;
+  height:calc(var(--tile-h) * .52);margin-right:calc(var(--tile-h) * .24 - 6px);
+  min-width:min(clamp(56px,6vw,98px), calc(var(--tile-h) * .82));padding:0 .3em;
+  font-family:var(--font-display);font-size:min(clamp(16px,2vw,38px), calc(var(--tile-h) * .27));
+  line-height:1;color:var(--ink);background:var(--sun);border:5px solid var(--ink);border-radius:14px;
+  font-variant-numeric:tabular-nums}
 /* a tile the game master opened after the round: no celebration */
 .slot.late .back{background:#9FB0D6}
 .slot.late .back .pt{background:#E4D9BE}
