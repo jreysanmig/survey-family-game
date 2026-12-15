@@ -130,17 +130,6 @@ textarea{resize:vertical;min-height:76px}
 .rowline input.a{flex:1;min-width:0}
 .rowline input.p{width:76px;flex:none;text-align:center}
 
-.mic{width:auto;flex:none;padding:0 16px;background:var(--slot);display:grid;place-items:center}
-.mic svg{width:24px;height:24px;display:block;fill:var(--ink);stroke:var(--ink)}
-.mic.live{background:var(--red);animation:pulse 1.1s ease-in-out infinite}
-.mic.live svg{fill:#fff;stroke:#fff}
-@keyframes pulse{50%{opacity:.6}}
-@media (prefers-reduced-motion:reduce){.mic.live{animation:none}}
-.miclang{display:flex;align-items:center;gap:9px;margin-top:9px}
-.miclang label{margin:0}
-.miclang select{flex:none;font-family:var(--font-body);font-size:14px;font-weight:600;
-  padding:7px 9px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
-
 .guess{display:flex;gap:9px;margin-top:14px}
 .guess input{flex:1;min-width:0;font-size:19px}
 .guess button{width:auto;flex:none;padding:0 22px;background:var(--blue);color:#fff}
@@ -465,25 +454,8 @@ textarea{resize:vertical;min-height:76px}
   </div>
   <form class="guess" id="guessForm" autocomplete="off">
     <input id="guess" placeholder="Type the answer…" aria-label="Answer" autocomplete="off" spellcheck="false">
-    <button type="button" id="mic" class="mic" aria-label="Speak the answer" title="Speak the answer">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="9" y="2" width="6" height="11" rx="3"/>
-        <path d="M5 10v1a7 7 0 0 0 14 0v-1" fill="none" stroke-width="2" stroke-linecap="round"/>
-        <line x1="12" y1="19" x2="12" y2="22" stroke-width="2" stroke-linecap="round"/>
-        <line x1="8" y1="22" x2="16" y2="22" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </button>
     <button type="submit">Go</button>
   </form>
-  <div class="miclang" id="miclang" hidden>
-    <label for="lang">Mic language</label>
-    <select id="lang">
-      <option value="en-PH">English</option>
-      <option value="en-AU">English (AU)</option>
-      <option value="">Phone default</option>
-      <option value="fil-PH">Filipino</option>
-    </select>
-  </div>
   <div class="clockbar" id="clockbar">
     <label for="tsecs">Clock</label>
     <input id="tsecs" class="secs" type="number" min="3" max="120" step="1" value="5"
@@ -504,7 +476,7 @@ textarea{resize:vertical;min-height:76px}
       <button type="button" id="tLetGo">Let it go</button>
     </div>
   </div>
-  <div class="verdict note" id="verdict">Say it, then type it.</div>
+  <div class="verdict note" id="verdict">Type what they say.</div>
   <div class="buzzed" id="buzzed" hidden>
     <span id="buzzedWho"></span>
     <button type="button" id="buzzReset">Clear</button>
@@ -883,7 +855,7 @@ $('start').addEventListener('click', ()=>{
   $('mStrikes').textContent = 0;
   $('mScore').textContent = 0;
   played.add(current.q);
-  say('Say it, then type it.', 'note');
+  say('Type what they say.', 'note');
   buzzWinner = null;
   $('buzzed').hidden = true;
   stopTimer(true);                      // the TV clears its own clock on start
@@ -1241,132 +1213,6 @@ $('tStrike').addEventListener('click', ()=>{
 });
 
 $('tLetGo').addEventListener('click', ()=>{ $('timeup').hidden = true; });
-
-/* ---- speaking the answer ---- */
-/* The browser's own recogniser, so there is no key and no cost. It takes one
-   language at a time, which is why Taglish comes back patchy — the transcript
-   lands in the box to be fixed rather than being submitted straight away. */
-(function(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mic = $('mic');
-  if(!SR){
-    mic.hidden = true;                       // older browsers: typing only
-    return;
-  }
-  $('miclang').hidden = false;
-
-  let rec = null, listening = false, heard = false, usedDefaultLang = false;
-  let watchdog = null, retried = false;
-
-  function idle(){
-    clearTimeout(watchdog);
-    watchdog = null;
-    listening = false;
-    mic.classList.remove('live');
-  }
-
-  // Safari leaves a used recogniser in a state where start() does nothing,
-  // so each attempt gets a fresh one and the old is cut loose
-  function discard(){
-    if(!rec) return;
-    rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
-    try { rec.abort(); } catch (err) { /* already gone */ }
-    rec = null;
-  }
-
-  function listen(lang){
-    heard = false;
-    discard();
-    rec = new SR();
-    // an empty lang leaves it to the device, which is the only thing
-    // Safari reliably accepts — fil-PH it often refuses outright
-    if(lang) rec.lang = lang;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-    rec.continuous = false;
-
-    rec.onstart = ()=>{
-      clearTimeout(watchdog);
-      watchdog = null;
-      listening = true;
-      retried = false;
-      mic.classList.add('live');
-      say('Listening…', 'note');
-    };
-    rec.onresult = e => {
-      let text = '';
-      for(const r of e.results) text += r[0].transcript;
-      heard = true;
-      $('guess').value = text.trim();
-    };
-
-    rec.onerror = e => {
-      // Safari refuses some languages outright — fall back to the device's own
-      if((e.error === 'language-not-supported' || e.error === 'bad-grammar') && !usedDefaultLang){
-        usedDefaultLang = true;
-        say('That language is not supported here — using your phone’s.', 'note');
-        setTimeout(()=>listen(''), 150);
-        return;
-      }
-      const why = {
-        'no-speech': 'Heard nothing — tap, then speak straight away.',
-        'not-allowed': 'Mic blocked. Safari: aA icon → Website Settings → Microphone → Allow.',
-        'service-not-allowed': 'Dictation is off. iPhone: Settings → General → Keyboard → Enable Dictation.',
-        'network': 'Speech service unreachable — needs a connection.',
-        'audio-capture': 'No microphone found.',
-        'language-not-supported': 'This phone cannot do that language. Type it instead.',
-        'aborted': ''
-      }[e.error];
-      idle();
-      if(why === '') return;                       // stopped on purpose
-      say(why || ('Mic error: ' + e.error), 'note');
-    };
-
-    rec.onend = ()=>{
-      idle();
-      if(heard) $('guess').focus();                // check it, then hit Go
-    };
-
-    try { rec.start(); }
-    catch (err) {
-      // "already started" on a stale instance — bin it and go once more
-      if(!retried){
-        retried = true;
-        discard();
-        setTimeout(()=>listen(lang), 120);
-        return;
-      }
-      idle();
-      say('Mic would not start. Reload the page.', 'note');
-      return;
-    }
-
-    // if it never comes alive, assume Safari swallowed it and try once more
-    clearTimeout(watchdog);
-    watchdog = setTimeout(()=>{
-      if(listening) return;
-      if(!retried){
-        retried = true;
-        discard();
-        listen(lang);
-      } else {
-        idle();
-        say('Mic did not open. Tap again, or type it.', 'note');
-      }
-    }, 1200);
-  }
-
-  mic.addEventListener('click', ()=>{
-    if(listening){
-      try { rec && rec.stop(); } catch (err) { /* ignore */ }
-      idle();
-      return;
-    }
-    retried = false;
-    usedDefaultLang = false;
-    listen($('lang').value);
-  });
-})();
 
 /* ---- who is on this phone ---- */
 /* One room, two kinds of phone. The host runs the board and has to be signed in;
