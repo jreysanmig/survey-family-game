@@ -322,7 +322,7 @@ textarea{resize:vertical;min-height:76px}
            placeholder="you@example.com" aria-label="Email">
     <button type="button" id="hostLink">Send link</button>
   </div>
-  <button type="button" class="gbtn" id="hostGoogle">
+  <button type="button" class="gbtn" id="hostGoogle" hidden>
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.7-9.1 6.7-15.5z"/>
       <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8 41.3 15.4 46 24 46z"/>
@@ -1565,8 +1565,15 @@ $('hostLink').addEventListener('click', async ()=>{
 $('hostGoogle').addEventListener('click', async ()=>{
   const r = await Host.signInGoogle();
   if(r && r.error) $('gateNote').textContent =
-    'Google sign-in is not set up yet: ' + (r.error.message || r.error);
+    'Google sign-in did not start: ' + (r.error.message || r.error);
 });
+
+/* The Google button only appears once the server confirms that provider is on.
+   A button that walks the host to a page of raw JSON is worse than no button,
+   and the email link works either way. */
+if(typeof Host !== 'undefined' && Host.providers){
+  Host.providers().then(w => { $('hostGoogle').hidden = !(w && w.google); });
+}
 
 /* ---- the player ---- */
 function paintTeamPicker(){

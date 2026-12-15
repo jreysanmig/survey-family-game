@@ -178,6 +178,25 @@ const Host = (() => {
     try { await pushAliases(readAliases()); } catch (err) {}
   }
 
+  /* ---- which ways in are actually switched on ---- */
+  /* Asking the browser to start an OAuth flow that is not configured does not
+     fail quietly: it walks the host to a page of raw JSON. So the buttons for
+     anything but email stay hidden until the server says that provider is on,
+     and they come back by themselves once it is. */
+  let ways = null;
+
+  async function providers(){
+    if(ways) return ways;
+    try {
+      const r = await fetch(SUPABASE_URL + '/auth/v1/settings', {
+        headers: { apikey: SUPABASE_KEY }
+      });
+      if(!r.ok) return (ways = {});
+      const s = await r.json();
+      return (ways = (s && s.external) || {});
+    } catch (err) { return (ways = {}); }   // offline or blocked: email only
+  }
+
   /* ---- auth ---- */
   function tell(){ listeners.forEach(fn => { try { fn(user); } catch (err) {} }); }
 
@@ -203,6 +222,7 @@ const Host = (() => {
     onChange(cb){ listeners.push(cb); watch(); cb(user); },
     user(){ return user; },
     signedIn(){ return !!user; },
+    providers,
 
     async signInGoogle(){
       const c = db();
