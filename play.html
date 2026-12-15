@@ -76,6 +76,9 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .teams{display:flex;gap:10px;margin-top:10px}
 .teams button{flex:1;padding:16px 10px;background:var(--slot);font-size:16px}
 .teams button.on{background:var(--ink);color:#fff}
+.teams button .tn{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teams button .sd{display:block;margin-top:3px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+label .opt{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
 
 .waiting{margin-top:22px;text-align:center}
 .waiting .big{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2}
@@ -239,6 +242,38 @@ textarea{resize:vertical;min-height:76px}
 .pills button.on{background:var(--ink);color:#fff}
 .review li .worth{margin-left:auto;flex:none;font-family:var(--font-display);font-size:13px;
   color:var(--violet)}
+/* review rows: number, question (tap to edit), worth, then the two arrows */
+.review li.rrow{padding:6px 6px 6px 14px;align-items:center;gap:8px}
+.review li.rrow::before{content:none}
+.review li.rrow .no{flex:none;font-family:var(--font-display);font-size:15px;color:var(--violet);
+  min-width:1.2em}
+.review li.rrow .qbtn{flex:1;min-width:0;width:auto;background:none;padding:0 2px;margin:6px 0;text-align:left;
+  font-family:var(--font-body);font-size:15px;font-weight:700;line-height:1.3;max-height:2.6em;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.review li.rrow .qbtn:hover{text-decoration:underline}
+.review li.rrow .worth{margin-left:0;min-width:3.4em;text-align:right}
+.review li.rrow .arw{width:44px;height:44px;flex:none;padding:0;background:var(--paper);
+  border:2px solid var(--line);display:grid;place-items:center}
+.review li.rrow .arw[disabled]{opacity:.3;cursor:default}
+.review li.rrow .arw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round}
+.review li.rrow.flash{animation:moved .5s ease-out}
+@keyframes moved{from{background:#fff3cf}to{background:var(--slot)}}
+@media (prefers-reduced-motion:reduce){.review li.rrow.flash{animation:none}}
+/* what a round is worth: set by its place, never picked */
+.worthtag{flex:none;background:var(--ink);color:#fff;padding:4px 10px;font-size:12px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase}
+.worthtag.x1{background:var(--slot);color:var(--ink-soft)}
+.mover{display:flex;gap:9px;margin-top:10px}
+.mover button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--paper);border:2px solid var(--line);padding:10px 8px;
+  font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0;color:var(--ink);
+  white-space:nowrap;min-width:0}
+.mover button[hidden]{display:none}
+.mover svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round}
+.teamset{display:flex;gap:10px}
+.teamset>div{flex:1;min-width:0}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
@@ -352,11 +387,12 @@ textarea{resize:vertical;min-height:76px}
 <!-- the player phone -->
 <section id="player" hidden>
   <div id="pSetup">
-    <h2>Join the game</h2>
-    <label for="pName">Team name</label>
-    <input id="pName" maxlength="24" placeholder="Team Tita" autocomplete="off">
-    <label>Which side</label>
+    <h2>Join as a buzzer</h2>
+    <p class="lead">The host has already named the teams. Pick yours.</p>
+    <label>Your team</label>
     <div class="teams" id="pTeams"></div>
+    <label for="pName">Your name <span class="opt">(optional)</span></label>
+    <input id="pName" maxlength="24" placeholder="Shown when you buzz" autocomplete="off">
     <div class="btns">
       <button class="go" id="pJoin">Join</button>
     </div>
@@ -398,6 +434,18 @@ textarea{resize:vertical;min-height:76px}
     <div class="wizhead"><h2>Set up the game</h2></div>
     <label for="wizName">Game name</label>
     <input id="wizName" maxlength="60">
+    <div class="teamset">
+      <div>
+        <label for="wizTeamA">Left team</label>
+        <input id="wizTeamA" maxlength="24" placeholder="Team 1" autocomplete="off">
+      </div>
+      <div>
+        <label for="wizTeamB">Right team</label>
+        <input id="wizTeamB" maxlength="24" placeholder="Team 2" autocomplete="off">
+      </div>
+    </div>
+    <p class="wiznote">Both teams play whether or not anyone joins with a phone. Buzzer
+      phones are extras: they scan the QR and pick a side.</p>
     <label for="wizStrikes">Strikes before a round ends</label>
     <div class="pills" id="wizStrikes"></div>
     <p class="wiznote">Three is the usual. Fewer makes it brutal, more makes it gentle.</p>
@@ -410,12 +458,19 @@ textarea{resize:vertical;min-height:76px}
   <div id="wizRound" hidden>
     <div class="wizhead">
       <h2 id="wizTitle">Round 1</h2>
+      <span class="worthtag" id="wizWorth"></span>
       <em id="wizOf"></em>
+    </div>
+    <div class="mover" id="wizMover">
+      <button type="button" id="wizEarlier" aria-label="Swap with the round before">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span id="wizEarlierT">Swap with Round 1</span></button>
+      <button type="button" id="wizLater" aria-label="Swap with the round after">
+        <span id="wizLaterT">Swap with Round 3</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <label for="wizQ">The question</label>
     <textarea id="wizQ" placeholder="Name something…"></textarea>
-    <label>What this round is worth</label>
-    <div class="pills" id="wizMult"></div>
     <div class="swap">
       <button type="button" id="wizAnother">Another board</button>
       <button type="button" id="wizClear">Start blank</button>
@@ -435,6 +490,9 @@ textarea{resize:vertical;min-height:76px}
     <div class="wizhead"><h2>Ready to save</h2></div>
     <p class="lead" id="wizSum"></p>
     <label>The rounds</label>
+    <p class="wiznote">Use the arrows to swap questions between rounds. What a round is
+      worth stays with its place: Round 1 is normal, Round 2 double, Round 3 triple.
+      Tap a question to edit it.</p>
     <ol class="review" id="wizReview"></ol>
     <div class="swap">
       <button type="button" id="wizMore">Add a round</button>
@@ -727,7 +785,17 @@ let role = null, me = { name: '', team: 0 }, buzzWinner = null;
 /* A phone is a team now, so it brings its own name. The sides are just the
    two ends of the TV, which is how the room talks about them anyway. */
 const SIDES = ['Left', 'Right'];
-const sideName = [null, null];          // what each side called itself
+/* The two teams belong to the game, set in the wizard, so there are always two
+   whether or not any buzzer phone turns up. A phone joining just picks a side. */
+let teamNames = ['Team 1', 'Team 2'];
+const teamScore = [0, 0];
+
+function sendTeams(){
+  room.send('teams', {
+    a: { name: teamNames[0], score: teamScore[0] },
+    b: { name: teamNames[1], score: teamScore[1] }
+  });
+}
 
 /* ---- sound, controlled from here ---- */
 /* The TV cannot start audio on its own — browsers need a press on that page —
@@ -785,16 +853,21 @@ const room = joinRoom(code, msg => {
     return;
   }
 
+  // what the sides are called, kept even before this phone has picked a role
+  if(msg.type === 'teams' && role !== 'host'){
+    teamNames = [ (msg.a && msg.a.name) || teamNames[0], (msg.b && msg.b.name) || teamNames[1] ];
+    paintTeamPicker();
+    paintMine();
+    return;
+  }
+
   /* ---- the buzzer ---- */
   if(role === 'host'){
+    // a buzzer phone that just connected wants to know what the sides are called
+    if(msg.type === 'hello'){ sendTeams(); return; }
     if(msg.type === 'join'){
       roster.set(msg.name, msg.team);
-      // once somebody has joined, the TV can show the team names
-      if(msg.name) sideName[msg.team] = msg.name;
-      room.send('teams', {
-        a: { name: sideName[0] || 'Team 1', score: 0 },
-        b: { name: sideName[1] || 'Team 2', score: 0 }
-      });
+      sendTeams();                      // the new phone learns what its side is called
       return;
     }
     // first buzz to reach this phone wins; the rest are told who beat them
@@ -802,14 +875,17 @@ const room = joinRoom(code, msg => {
       if(buzzWinner) return;
       buzzWinner = msg.name;
       showBuzzed(msg.name, msg.team);
-      room.send('buzzed', { name: msg.name, team: msg.team });
+      room.send('buzzed', { name: msg.name, team: msg.team, id: msg.id });
       return;
     }
   }
 
   if(role === 'player'){
     if(msg.type === 'start'){ enterBuzzer(); return; }
-    if(msg.type === 'buzzed'){ closeBuzzer(msg.name, msg.name === me.name); return; }
+    if(msg.type === 'buzzed'){
+      closeBuzzer(msg.name, msg.id ? msg.id === me.id : msg.name === whoAmI());
+      return;
+    }
     if(msg.type === 'buzzopen'){ openBuzzer(); return; }
     if(msg.type === 'roundover'){
       $('pPlay').hidden = true;
@@ -969,7 +1045,7 @@ $('start').addEventListener('click', ()=>{
   endedByStrike = false; clearFix();
   // a saved game sets its own strike count and what each round is worth
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
-  mult = (game && current && current.mult) || 1;
+  mult = game ? multFor(roundIx) : 1;     // from the round's place, never stored
   $('found').innerHTML = '';
   $('next').hidden = true;
   $('revealAll').hidden = true;
@@ -1281,10 +1357,7 @@ $('next').addEventListener('click', ()=>{
   if(roundIx + 1 < game.rounds.length){
     roundIx++;
     showRound();
-    const r = game.rounds[roundIx];
-    room.send('roundintro', {
-      n: roundIx + 1, of: game.rounds.length, mult: r.mult || 1
-    });
+    sendIntro();
     return;
   }
   const done = game.name || 'That game';
@@ -1486,6 +1559,10 @@ $('toGames').addEventListener('click', showGames);
 
 function quickPlay(){
   game = null; roundIx = 0;
+  teamNames = DEFAULT_TEAMS.slice();
+  teamScore[0] = teamScore[1] = 0;
+  sendTeams();
+  room.send('roundintro', { n: introNo + 1, teams: teamNames });
   only('pick');
   $('pickHead').textContent = 'Pick a question';
   $('pickLead').textContent = 'Answers stay hidden unless you ask for them. ' +
@@ -1497,12 +1574,27 @@ function quickPlay(){
 
 function playGame(g){
   game = g; roundIx = 0;
+  teamNames = teamsOf(g);
+  teamScore[0] = teamScore[1] = 0;
+  sendTeams();
   showRound();
+  sendIntro();                          // Round 1 gets its card too
+}
+
+/* The card on the TV for the round the host is about to start. Round 1 also
+   names who is playing. */
+function sendIntro(){
+  room.send('roundintro', {
+    n: roundIx + 1, of: game.rounds.length, mult: multFor(roundIx),
+    teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
+  });
 }
 
 function showRound(){
   only('pick');
-  $('pickHead').textContent = 'Round ' + (roundIx + 1) + ' of ' + game.rounds.length;
+  const m = multFor(roundIx);
+  $('pickHead').textContent = 'Round ' + (roundIx + 1) + ' of ' + game.rounds.length +
+    (m > 1 ? ' · ' + worthLabel(m) + ' points' : '');
   $('pickLead').textContent = game.name || 'Untitled game';
   $('another').hidden = true;
   $('browse').hidden = true;
@@ -1518,17 +1610,28 @@ function defaultName(){
 }
 
 /* Rounds climb in value the way the show does, so the last one can still turn
-   the game around. The host can set any round to any of them. */
-const MULTS = [1, 2, 3];
-const defaultMult = i => MULTS[Math.min(i, MULTS.length - 1)];
+   the game around. What a round pays belongs to its place in the game, not to
+   the question in it: Round 1 is normal, Round 2 double, Round 3 (and anything
+   added after it) triple. Remove a round and the rest close up and take the
+   value of their new place; swap two questions and each takes the value of
+   the slot it lands in. Nobody picks it, so it can never come out of order. */
+const multFor = i => Math.min(i + 1, 3);
+const worthLabel = m => m === 1 ? 'Normal' : m === 2 ? 'Double' : 'Triple';
+const DEFAULT_TEAMS = ['Team 1', 'Team 2'];
+function teamsOf(g){
+  const t = (g && Array.isArray(g.teams)) ? g.teams : [];
+  return [0, 1].map(i => String(t[i] || '').trim() || DEFAULT_TEAMS[i]);
+}
+// stored values are rewritten from position, so a saved game always agrees
+function renumber(rounds){ rounds.forEach((r, i) => { r.mult = multFor(i); }); }
 
 function copyRound(q, i){
-  return { q: q.q, c: q.c || 'everyday', mult: defaultMult(i),
+  return { q: q.q, c: q.c || 'everyday', mult: multFor(i),
            answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) };
 }
 
 function blankRound(i){
-  return { q: '', c: 'everyday', mult: defaultMult(i),
+  return { q: '', c: 'everyday', mult: multFor(i),
            answers: [0,0,0,0].map(()=>({ t: '', p: 0, a: [] })) };
 }
 
@@ -1547,22 +1650,23 @@ function openWizard(existing){
   if(existing){
     draft = { id: existing.id, name: existing.name || defaultName(),
               strikes: existing.strikes || STRIKE_LIMIT,
+              teams: teamsOf(existing),
               created: existing.created || Date.now(),
               rounds: JSON.parse(JSON.stringify(existing.rounds || [])) };
   } else {
     const used = new Set();
     draft = { id: uid(), name: defaultName(), strikes: STRIKE_LIMIT,
-              created: Date.now(), rounds: [] };
+              teams: DEFAULT_TEAMS.slice(), created: Date.now(), rounds: [] };
     for(let i = 0; i < WIZ_ROUNDS; i++) draft.rounds.push(seedRound(used, i));
   }
   if(!draft.rounds.length) draft.rounds.push(blankRound(0));
-  draft.rounds.forEach((r, i) => { if(!r.mult) r.mult = defaultMult(i); });
+  renumber(draft.rounds);
   step = 0;
   only('wiz');
   paintStep();
 }
 
-// one row of tappable choices, used for strikes and for round value
+// one row of tappable choices, used for the strike count
 function pills(box, values, current, label, pick){
   box.innerHTML = '';
   values.forEach(v => {
@@ -1627,11 +1731,17 @@ function paintStep(){
   const r = atRound();
   $('wizTitle').textContent = 'Round ' + step;
   $('wizOf').textContent = 'of ' + draft.rounds.length;
+  const m = multFor(step - 1);
+  $('wizWorth').textContent = m === 1 ? 'Normal' : worthLabel(m) + ' points ×' + m;
+  $('wizWorth').className = 'worthtag x' + m;
   $('wizQ').value = r.q || '';
-  pills($('wizMult'), MULTS, r.mult || 1,
-        v => v === 1 ? 'Normal' : v + '× points',
-        v => { r.mult = v; paintStep(); });
-  $('wizDrop').hidden = draft.rounds.length <= 1;
+  const n = draft.rounds.length;
+  $('wizMover').hidden = n <= 1;
+  $('wizEarlier').hidden = step <= 1;
+  $('wizLater').hidden = step >= n;
+  $('wizEarlierT').textContent = 'Swap with Round ' + (step - 1);
+  $('wizLaterT').textContent = 'Swap with Round ' + (step + 1);
+  $('wizDrop').hidden = n <= 1;
   paintAnswers();
   note('Tap through if these suit you. Points are shared out for you.');
 }
@@ -1639,6 +1749,10 @@ function paintStep(){
 function paintSetup(){
   only3('wizSetup');
   if($('wizName').value !== draft.name) $('wizName').value = draft.name;
+  const t = draft.teams || DEFAULT_TEAMS;
+  // an untouched default shows as the placeholder, so typing replaces it
+  $('wizTeamA').value = t[0] === DEFAULT_TEAMS[0] ? '' : t[0];
+  $('wizTeamB').value = t[1] === DEFAULT_TEAMS[1] ? '' : t[1];
   pills($('wizStrikes'), [2, 3, 4, 5], draft.strikes || STRIKE_LIMIT,
         v => String(v), v => { draft.strikes = v; paintSetup(); });
 }
@@ -1647,29 +1761,82 @@ function paintSetup(){
 $('wizName').addEventListener('input', ()=>{
   if(draft) draft.name = $('wizName').value;
 });
+['wizTeamA', 'wizTeamB'].forEach((id, i) => $(id).addEventListener('input', ()=>{
+  if(!draft) return;
+  draft.teams = teamsOf(draft);
+  draft.teams[i] = $(id).value.trim() || DEFAULT_TEAMS[i];
+}));
 
 function paintReview(){
   only3('wizDone');
   const n = draft.rounds.length;
-  const worth = draft.rounds.map(r => '×' + (r.mult || 1)).join(' ');
-  $('wizSum').textContent = '"' + draft.name + '" · ' +
-    n + (n === 1 ? ' round · ' : ' rounds · ') +
-    draft.strikes + ' strikes · ' + worth;
-  const ol = $('wizReview');
-  ol.innerHTML = '';
-  draft.rounds.forEach(r => {
-    const li = document.createElement('li');
-    li.innerHTML = '<span></span><span class="worth"></span>';
-    li.children[0].textContent = r.q;
-    li.children[1].textContent = (r.mult || 1) > 1 ? '×' + r.mult : '';
-    ol.appendChild(li);
-  });
+  const t = teamsOf(draft);
+  $('wizSum').textContent = '"' + draft.name + '" · ' + t[0] + ' vs ' + t[1] + ' · ' +
+    n + (n === 1 ? ' round · ' : ' rounds · ') + draft.strikes + ' strikes';
+  paintReviewList();
   const known = games.some(g => g.id === draft.id);
   $('wizCancel').textContent = known ? 'Delete this game' : 'Throw this away';
 }
 
+const UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+/* Swap two rounds' contents. The slots stay put, so the question that moves
+   takes the value of the slot it lands in. */
+function swapRounds(a, b){
+  const rs = draft.rounds;
+  if(a < 0 || b < 0 || a >= rs.length || b >= rs.length || a === b) return false;
+  [rs[a], rs[b]] = [rs[b], rs[a]];
+  renumber(rs);
+  return true;
+}
+
+function paintReviewList(flash){
+  const ol = $('wizReview');
+  ol.innerHTML = '';
+  const n = draft.rounds.length;
+  draft.rounds.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
+    li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
+      '<span class="worth"></span>' +
+      '<button type="button" class="arw up">' + UP + '</button>' +
+      '<button type="button" class="arw down">' + DOWN + '</button>';
+    li.querySelector('.no').textContent = i + 1;
+    const q = li.querySelector('.qbtn');
+    q.textContent = r.q || '(no question yet)';
+    q.setAttribute('aria-label', 'Edit round ' + (i + 1) + ': ' + (r.q || 'no question'));
+    q.addEventListener('click', ()=>{ step = i + 1; paintStep(); });
+    const m = multFor(i);
+    li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
+    const up = li.querySelector('.up'), down = li.querySelector('.down');
+    up.disabled = i === 0;
+    down.disabled = i === n - 1;
+    up.setAttribute('aria-label', 'Swap round ' + (i + 1) + ' with round ' + i);
+    down.setAttribute('aria-label', 'Swap round ' + (i + 1) + ' with round ' + (i + 2));
+    up.addEventListener('click', ()=>{ if(swapRounds(i, i - 1)) paintReviewList([i - 1, i]); });
+    down.addEventListener('click', ()=>{ if(swapRounds(i, i + 1)) paintReviewList([i, i + 1]); });
+    ol.appendChild(li);
+  });
+}
+
+// the same swap from inside a round, so the host can follow the question
+function moveFromStep(by){
+  atRound().q = $('wizQ').value;
+  const from = step - 1, to = from + by;
+  if(!swapRounds(from, to)) return;
+  step = to + 1;
+  paintStep();
+  note('Moved to Round ' + step + '. It is worth ' +
+       (multFor(step - 1) === 1 ? 'normal points' : '×' + multFor(step - 1)) + ' here.');
+}
+$('wizEarlier').addEventListener('click', ()=> moveFromStep(-1));
+$('wizLater').addEventListener('click', ()=> moveFromStep(1));
+
 $('wizGo').addEventListener('click', ()=>{
   draft.name = ($('wizName').value || '').trim() || defaultName();
+  draft.teams = [$('wizTeamA').value, $('wizTeamB').value]
+    .map((v, i) => v.trim() || DEFAULT_TEAMS[i]);
   step = 1;
   paintStep();
 });
@@ -1707,20 +1874,19 @@ $('wizAdd').addEventListener('click', ()=>{
 
 $('wizAnother').addEventListener('click', ()=>{
   const used = new Set(draft.rounds.map(r => r.q));
-  const keep = atRound().mult;
   draft.rounds[step - 1] = seedRound(used, step - 1);
-  draft.rounds[step - 1].mult = keep;
   paintStep();
 });
 
-/* Rounds can go, down to one. The ones after it keep their own value rather
-   than sliding up a rung, since the host set those deliberately. */
+/* Rounds can go, down to one. The ones after it close up and take the number
+   and value of their new place, so a game never runs Round 1 then Round 3. */
 $('wizDrop').addEventListener('click', ()=>{
   if(draft.rounds.length <= 1){
     note('A game needs at least one round.', true);
     return;
   }
   draft.rounds.splice(step - 1, 1);
+  renumber(draft.rounds);
   if(step > draft.rounds.length) step = draft.rounds.length;
   paintStep();
   note('Round removed. ' + draft.rounds.length +
@@ -1728,9 +1894,7 @@ $('wizDrop').addEventListener('click', ()=>{
 });
 
 $('wizClear').addEventListener('click', ()=>{
-  const keep = atRound().mult;
   draft.rounds[step - 1] = blankRound(step - 1);
-  draft.rounds[step - 1].mult = keep;
   paintStep();
   $('wizQ').focus();
 });
@@ -1757,12 +1921,15 @@ $('wizBack2').addEventListener('click', ()=>{ step--; paintStep(); });
 $('wizMore').addEventListener('click', ()=>{
   const used = new Set(draft.rounds.map(r => r.q));
   draft.rounds.push(seedRound(used, draft.rounds.length));
+  renumber(draft.rounds);
   step = draft.rounds.length;
   paintStep();
 });
 
 $('wizSave').addEventListener('click', ()=>{
   const keep = draft;
+  renumber(keep.rounds);
+  keep.teams = teamsOf(keep);
   const list = readGames().filter(g => g.id !== keep.id);
   list.push(keep);
   writeGames(list, keep);
@@ -1807,10 +1974,12 @@ if(typeof Host !== 'undefined' && Host.providers){
 function paintTeamPicker(){
   const box = $('pTeams');
   box.innerHTML = '';
-  SIDES.forEach((name, i) => {
+  SIDES.forEach((side, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = name;
+    b.innerHTML = '<span class="tn"></span><span class="sd"></span>';
+    b.children[0].textContent = teamNames[i];
+    b.children[1].textContent = side;
     b.className = me.team === i ? 'on' : '';
     b.addEventListener('click', ()=>{ me.team = i; paintTeamPicker(); });
     box.appendChild(b);
@@ -1822,32 +1991,39 @@ function startPlayer(){
   only('player');
   paintTeamPicker();
   $('pName').value = me.name || '';
-  if(me.name){ enterLobby(); }
+  if(me.joined || me.name){ enterLobby(); }   // older phones only kept a name
   else { $('pSetup').hidden = false; $('pWait').hidden = true; $('pPlay').hidden = true; }
 }
 
 $('pJoin').addEventListener('click', ()=>{
-  const name = $('pName').value.trim();
-  if(!name){ $('pName').focus(); return; }
-  me.name = name.slice(0, 24);
+  me.name = $('pName').value.trim().slice(0, 24);
+  me.joined = true;
+  if(!me.id) me.id = uid();
   remember();
   enterLobby();
-  room.send('join', { name: me.name, team: me.team });
 });
 
+// who this phone is, as the room sees it: "Ana · Team Tita", or just the team
+const whoAmI = () => (me.name ? me.name + ' · ' : '') + teamNames[me.team];
+function paintMine(){
+  $('pMine').textContent = whoAmI() + ' (' + SIDES[me.team] + ')';
+  $('pMine2').textContent = whoAmI();
+}
+
 function enterLobby(){
+  if(!me.id){ me.id = uid(); remember(); }
   $('pSetup').hidden = true;
   $('pPlay').hidden = true;
   $('pWait').hidden = false;
-  $('pMine').textContent = me.name + ' · ' + SIDES[me.team];
-  room.send('join', { name: me.name, team: me.team });
+  paintMine();
+  room.send('join', { name: whoAmI(), team: me.team });
 }
 
 function enterBuzzer(){
   $('pSetup').hidden = true;
   $('pWait').hidden = true;
   $('pPlay').hidden = false;
-  $('pMine2').textContent = me.name + ' · ' + SIDES[me.team];
+  paintMine();
   openBuzzer();
 }
 
@@ -1871,7 +2047,7 @@ $('buzz').addEventListener('click', ()=>{
   if($('buzz').disabled) return;
   $('buzz').disabled = true;                       // stop double taps while the host decides
   $('buzzState').textContent = 'Buzzed…';
-  room.send('buzz', { name: me.name, team: me.team });
+  room.send('buzz', { name: whoAmI(), team: me.team, id: me.id });
 });
 
 /* ---- the host's side of the buzzer ---- */
@@ -1880,7 +2056,7 @@ $('buzz').addEventListener('click', ()=>{
 const roster = new Map();
 
 function showBuzzed(who, team){
-  $('buzzedWho').textContent = who + ' (' + SIDES[team] + ') buzzed in';
+  $('buzzedWho').textContent = who + ' buzzed in';
   $('buzzed').hidden = false;
 }
 $('buzzReset').addEventListener('click', ()=>{

@@ -14,10 +14,31 @@ the round from their phone.
    leave it hidden and play along with everyone else.
 5. Tapping start puts the question on the TV with blank numbered tiles.
 6. The master types what players shout. Right answers flip the tile open; wrong
-   ones stamp a strike. Four strikes ends the round.
+   ones stamp a strike. The game's strike limit (three by default) ends the round.
 7. The board stays as it was. Each unopened answer gets an eye button on the
    phone, so the master reveals them one at a time for effect, or taps Reveal
    all to run them out in sequence. These flips carry no sound.
+
+## Games, rounds and teams
+
+A saved game is set up in the wizard: its name, the two team names, the strike
+limit, then its rounds. There are always two teams. Buzzer phones are extras
+that scan the QR, join as a player and pick the left or right team, and the
+host can start without any of them.
+
+What a round is worth comes from its place, not from the question in it:
+Round 1 is normal, Round 2 double, Round 3 (and any round after it) triple.
+Removing a round closes the gap, so the rounds after it move up a number and
+take the value of their new place. The arrows on the review screen, and the
+Swap buttons on each round, move a question to a different round. The
+question then takes the value of the round it moves into.
+
+The `games` table only has `name` and `rounds`, so the team names and strike
+count are stored on the first round under `_game` when they sync, and taken
+off again when they load (`host.js`).
+
+The plan for automated turns (face-off, play or pass, strikes, steal, award)
+is in [`docs/turn-flow-plan.md`](docs/turn-flow-plan.md).
 
 ## Files
 
