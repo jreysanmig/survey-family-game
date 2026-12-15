@@ -222,10 +222,11 @@ textarea{resize:vertical;min-height:76px}
 .wizbtns{display:flex;gap:9px;margin-top:18px}
 .wizbtns button{flex:1}
 .wizbtns .go{flex:2}
-.swap{display:flex;gap:9px;margin-top:10px}
-.swap button{background:var(--paper);border:2px solid var(--line);font-family:var(--font-body);
-  font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink-soft);padding:11px 8px}
+.swap{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.swap button{flex:1 1 30%;min-width:112px;background:var(--paper);border:2px solid var(--line);
+  font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);padding:11px 8px}
+.swap button.warn{border-color:#ffd2d6;color:var(--red)}
 .review{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;
   counter-reset:r}
 .review li{background:var(--slot);padding:13px 14px;font-weight:700;font-size:15px;line-height:1.3;
@@ -352,9 +353,9 @@ textarea{resize:vertical;min-height:76px}
 <section id="player" hidden>
   <div id="pSetup">
     <h2>Join the game</h2>
-    <label for="pName">Your name</label>
-    <input id="pName" maxlength="24" placeholder="Nickname" autocomplete="off">
-    <label>Your team</label>
+    <label for="pName">Team name</label>
+    <input id="pName" maxlength="24" placeholder="Team Tita" autocomplete="off">
+    <label>Which side</label>
     <div class="teams" id="pTeams"></div>
     <div class="btns">
       <button class="go" id="pJoin">Join</button>
@@ -418,6 +419,7 @@ textarea{resize:vertical;min-height:76px}
     <div class="swap">
       <button type="button" id="wizAnother">Another board</button>
       <button type="button" id="wizClear">Start blank</button>
+      <button type="button" id="wizDrop" class="warn">Remove round</button>
     </div>
     <label>Top answers, best first</label>
     <div id="wizAnswers"></div>
@@ -434,6 +436,9 @@ textarea{resize:vertical;min-height:76px}
     <p class="lead" id="wizSum"></p>
     <label>The rounds</label>
     <ol class="review" id="wizReview"></ol>
+    <div class="swap">
+      <button type="button" id="wizMore">Add a round</button>
+    </div>
     <div class="wizbtns">
       <button type="button" id="wizBack2">Back</button>
       <button type="button" class="go" id="wizSave">Save</button>
@@ -552,6 +557,12 @@ function roomFromUrl(){
   }
   const fromQuery = tidyCode(new URLSearchParams(location.search).get('room'));
   if(fromQuery) return fromQuery;
+
+  /* Only a phone coming back from a sign-in link falls back to the last TV it
+     saw. A cold visit with no code must say so instead of quietly rejoining a
+     room that finished days ago — the TV mints a new code every time it
+     loads, so a remembered one is usually wrong. */
+  if(!AUTH_FRAGMENT.test(hash)) return '';
   try { return tidyCode(localStorage.getItem(ROOM_SEEN)); } catch (err) { return ''; }
 }
 
@@ -709,16 +720,29 @@ const wrongs = new Set();
 
 function setStatus(t, live){ $('status').textContent = t; $('dot').classList.toggle('live', !!live); }
 
+/* Who is on this phone. Declared up here because the sound switch and the
+   room handler both read it, and both run before the role is chosen. */
+let role = null, me = { name: '', team: 0 }, buzzWinner = null;
+
+/* A phone is a team now, so it brings its own name. The sides are just the
+   two ends of the TV, which is how the room talks about them anyway. */
+const SIDES = ['Left', 'Right'];
+const sideName = [null, null];          // what each side called itself
+
 /* ---- sound, controlled from here ---- */
 /* The TV cannot start audio on its own — browsers need a press on that page —
    so the switch stays greyed out until the TV says it has been unlocked. */
 let soundOn = true, tvAudio = false;
 
+/* Only whoever is running the game has any business muting the TV, so the
+   switch is hidden on a player's phone along with the note about the remote. */
 function paintSound(){
   const btn = $('snd');
+  const mine = role !== 'player';
+  btn.hidden = !mine;
   btn.classList.toggle('off', !soundOn);
   btn.setAttribute('aria-pressed', String(soundOn));
-  $('sndnote').hidden = tvAudio || !soundOn;
+  $('sndnote').hidden = !mine || tvAudio || !soundOn;
 }
 
 $('snd').addEventListener('click', ()=>{
@@ -729,8 +753,25 @@ $('snd').addEventListener('click', ()=>{
   if(!tvAudio) room.send('hello', {});        // ask the TV to report again
 });
 
+/* A code that no TV answers is the one failure that looks like nothing at
+   all: the phone sits on "looking for the TV" and the room blames the wifi.
+   Say it out loud and put the join panel back up. */
+let tvSeen = false, lonely = null;
+
+function watchForTv(){
+  clearTimeout(lonely);
+  lonely = setTimeout(()=>{
+    if(tvSeen) return;
+    setStatus('No TV on ' + code, false);
+    if($('join').hidden) showJoin('No TV is using the code ' + code +
+      '. Scan the QR on the screen again — the code changes every time the TV reloads.');
+  }, 6000);
+}
+
 const room = joinRoom(code, msg => {
   if(msg.type === 'tv-here'){
+    tvSeen = true;
+    clearTimeout(lonely);
     setStatus('TV connected', true);
     tvAudio = !!msg.audio;
     paintSound();
@@ -749,7 +790,11 @@ const room = joinRoom(code, msg => {
     if(msg.type === 'join'){
       roster.set(msg.name, msg.team);
       // once somebody has joined, the TV can show the team names
-      room.send('teams', { a: { name: TEAMS[0], score: 0 }, b: { name: TEAMS[1], score: 0 } });
+      if(msg.name) sideName[msg.team] = msg.name;
+      room.send('teams', {
+        a: { name: sideName[0] || 'Team 1', score: 0 },
+        b: { name: sideName[1] || 'Team 2', score: 0 }
+      });
       return;
     }
     // first buzz to reach this phone wins; the rest are told who beat them
@@ -789,7 +834,9 @@ room.subscribe(status => {
   if(status === 'SUBSCRIBED'){
     setStatus('Looking for the TV…', false);
     room.send('hello', {});
+    if(code) watchForTv();
   } else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT'){
+    clearTimeout(lonely);
     setStatus('Connection lost — reload', false);
   }
 });
@@ -940,7 +987,7 @@ $('start').addEventListener('click', ()=>{
     q: current.q,
     count: current.answers.length,
     mult,
-    tag: game ? 'ROUND ' + (roundIx + 1) + ' OF ' + game.rounds.length : null
+    tag: game ? 'ROUND ' + (roundIx + 1) : null
   });
   room.send('buzzopen', {});
   $('pick').hidden = true;
@@ -1314,8 +1361,6 @@ $('tLetGo').addEventListener('click', ()=>{ $('timeup').hidden = true; });
    everyone else is a player whose phone becomes their team's buzzer. The choice
    is remembered per room, so a reload mid-party does not ask again. */
 const ROLE_KEY = 'sfg-role-' + code;
-const TEAMS = ['Team 1', 'Team 2'];
-let role = null, me = { name: '', team: 0 }, buzzWinner = null;
 
 function remember(){
   try { localStorage.setItem(ROLE_KEY, JSON.stringify({ role, me })); } catch (err) {}
@@ -1333,7 +1378,7 @@ function only(id){
     .forEach(x => { $(x).hidden = x !== id; });
 }
 
-function askRole(){ role = null; only('role'); }
+function askRole(){ role = null; paintSound(); only('role'); }
 
 $('beHost').addEventListener('click', ()=>{ role = 'host'; remember(); startHost(); });
 $('bePlayer').addEventListener('click', ()=>{ role = 'player'; remember(); startPlayer(); });
@@ -1341,6 +1386,7 @@ $('notHost').addEventListener('click', ()=>{ role = 'player'; remember(); startP
 
 /* ---- the host ---- */
 function startHost(){
+  paintSound();
   if(typeof Host === 'undefined' || !Host.signedIn()){ only('gate'); return; }
   showGames();
 }
@@ -1585,6 +1631,7 @@ function paintStep(){
   pills($('wizMult'), MULTS, r.mult || 1,
         v => v === 1 ? 'Normal' : v + '× points',
         v => { r.mult = v; paintStep(); });
+  $('wizDrop').hidden = draft.rounds.length <= 1;
   paintAnswers();
   note('Tap through if these suit you. Points are shared out for you.');
 }
@@ -1603,9 +1650,11 @@ $('wizName').addEventListener('input', ()=>{
 
 function paintReview(){
   only3('wizDone');
+  const n = draft.rounds.length;
   const worth = draft.rounds.map(r => '×' + (r.mult || 1)).join(' ');
-  $('wizSum').textContent = '"' + draft.name + '" · ' + draft.rounds.length +
-    ' rounds · ' + draft.strikes + ' strikes · ' + worth;
+  $('wizSum').textContent = '"' + draft.name + '" · ' +
+    n + (n === 1 ? ' round · ' : ' rounds · ') +
+    draft.strikes + ' strikes · ' + worth;
   const ol = $('wizReview');
   ol.innerHTML = '';
   draft.rounds.forEach(r => {
@@ -1664,6 +1713,20 @@ $('wizAnother').addEventListener('click', ()=>{
   paintStep();
 });
 
+/* Rounds can go, down to one. The ones after it keep their own value rather
+   than sliding up a rung, since the host set those deliberately. */
+$('wizDrop').addEventListener('click', ()=>{
+  if(draft.rounds.length <= 1){
+    note('A game needs at least one round.', true);
+    return;
+  }
+  draft.rounds.splice(step - 1, 1);
+  if(step > draft.rounds.length) step = draft.rounds.length;
+  paintStep();
+  note('Round removed. ' + draft.rounds.length +
+       (draft.rounds.length === 1 ? ' round left.' : ' rounds left.'));
+});
+
 $('wizClear').addEventListener('click', ()=>{
   const keep = atRound().mult;
   draft.rounds[step - 1] = blankRound(step - 1);
@@ -1689,6 +1752,14 @@ $('wizBack').addEventListener('click', ()=>{
 });
 
 $('wizBack2').addEventListener('click', ()=>{ step--; paintStep(); });
+
+// a fresh board on the end, opened straight away so it can be edited
+$('wizMore').addEventListener('click', ()=>{
+  const used = new Set(draft.rounds.map(r => r.q));
+  draft.rounds.push(seedRound(used, draft.rounds.length));
+  step = draft.rounds.length;
+  paintStep();
+});
 
 $('wizSave').addEventListener('click', ()=>{
   const keep = draft;
@@ -1736,7 +1807,7 @@ if(typeof Host !== 'undefined' && Host.providers){
 function paintTeamPicker(){
   const box = $('pTeams');
   box.innerHTML = '';
-  TEAMS.forEach((name, i) => {
+  SIDES.forEach((name, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = name;
@@ -1747,6 +1818,7 @@ function paintTeamPicker(){
 }
 
 function startPlayer(){
+  paintSound();                       // a player has no business muting the TV
   only('player');
   paintTeamPicker();
   $('pName').value = me.name || '';
@@ -1767,7 +1839,7 @@ function enterLobby(){
   $('pSetup').hidden = true;
   $('pPlay').hidden = true;
   $('pWait').hidden = false;
-  $('pMine').textContent = me.name + ' · ' + TEAMS[me.team];
+  $('pMine').textContent = me.name + ' · ' + SIDES[me.team];
   room.send('join', { name: me.name, team: me.team });
 }
 
@@ -1775,7 +1847,7 @@ function enterBuzzer(){
   $('pSetup').hidden = true;
   $('pWait').hidden = true;
   $('pPlay').hidden = false;
-  $('pMine2').textContent = me.name + ' · ' + TEAMS[me.team];
+  $('pMine2').textContent = me.name + ' · ' + SIDES[me.team];
   openBuzzer();
 }
 
@@ -1808,7 +1880,7 @@ $('buzz').addEventListener('click', ()=>{
 const roster = new Map();
 
 function showBuzzed(who, team){
-  $('buzzedWho').textContent = who + ' — ' + TEAMS[team] + ' buzzed in';
+  $('buzzedWho').textContent = who + ' (' + SIDES[team] + ') buzzed in';
   $('buzzed').hidden = false;
 }
 $('buzzReset').addEventListener('click', ()=>{
