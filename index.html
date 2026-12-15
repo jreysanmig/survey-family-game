@@ -132,6 +132,20 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .meter strong{font-family:var(--font-display);font-weight:400;font-size:clamp(22px,2.6vw,46px);
   line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 
+/* whoever buzzed first */
+/* sits in the column between the question and the board, so it can never
+   land on top of the question the room is reading */
+.buzz{flex:none;display:none;align-self:center;
+  background:var(--coral);color:#fff;border:var(--line) solid var(--ink);border-radius:999px;
+  box-shadow:var(--drop) var(--drop) 0 var(--ink);
+  padding:clamp(6px,1vh,12px) clamp(20px,2.6vw,40px);
+  font-family:var(--font-display);font-size:clamp(15px,1.8vw,30px);white-space:nowrap}
+.buzz.on{display:block;animation:buzzIn .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes buzzIn{0%{transform:scale(.5);opacity:0}
+  70%{transform:scale(1.06);opacity:1}
+  100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.buzz.on{animation:none}}
+
 /* every tile up: confetti and a stamped card */
 .party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .party i{position:absolute;top:-10vh;display:block;border:3px solid var(--ink);
@@ -204,6 +218,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       <span class="tag" id="tag">ROUND 1</span>
       <h1 id="question">—</h1>
     </div>
+    <div class="buzz" id="buzz" aria-live="polite"></div>
     <ol class="board" id="board"></ol>
     <div class="floor">
       <div class="team a" id="teamA" hidden>
@@ -414,6 +429,7 @@ const room = joinRoom(code, msg => {
     $('score').textContent = 0;
     strikeTo(0);
     stopParty();
+    $('buzz').classList.remove('on');
     buildBoard(msg.count);
     return;
   }
@@ -431,6 +447,21 @@ const room = joinRoom(code, msg => {
   if(msg.type === 'showall'){
     (msg.answers || []).forEach((a, n) =>
       setTimeout(()=>reveal(a.i, a.t, a.p, true), n * 380));   // one after another
+    return;
+  }
+  // the host decided who got in first
+  if(msg.type === 'buzzed'){
+    const b = $('buzz');
+    b.textContent = msg.name + ' buzzed in';
+    b.classList.remove('on');
+    void b.offsetWidth;
+    b.classList.add('on');
+    refit();
+    return;
+  }
+  if(msg.type === 'buzzopen'){
+    $('buzz').classList.remove('on');
+    refit();
     return;
   }
   if(msg.type === 'strike'){
@@ -460,10 +491,14 @@ room.subscribe(status => {
   else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setStatus('Connection lost — reload the page', false);
 });
 
-addEventListener('resize', () => {
+/* The tiles are sized to whatever height the board actually has, so anything
+   that changes the column — the buzz banner arriving, a rotation, a resize —
+   has to ask for a fresh measure. */
+function refit(){
   const n = $('board').children.length;
   if(n) sizeTiles(n > 4 ? Math.ceil(n / 2) : n);
-});
+}
+addEventListener('resize', refit);
 </script>
 </body>
 </html>

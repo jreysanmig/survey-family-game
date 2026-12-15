@@ -139,10 +139,10 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
   </div>
 
   <div class="signin" id="signin" hidden>
-    <h2>Keep your packs</h2>
-    <p class="lead">Optional. Without it your packs stay in this browser and this browser
-      only. Sign in and they follow you to any phone or laptop, along with the wording
-      the board has learned. The game works either way.</p>
+    <h2>Sign in to make your own boards</h2>
+    <p class="lead">Your packs are saved to your account, so they are there on any phone
+      or laptop you sign in from, along with the wording the board has learned. Playing
+      the game needs no account at all.</p>
     <div class="row">
       <input id="email" type="email" inputmode="email" autocomplete="email"
              placeholder="you@example.com" aria-label="Email">
@@ -160,15 +160,17 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
     <p class="note" id="signinNote"></p>
   </div>
 
-  <h2>Your packs</h2>
-  <p class="lead">A pack is a set of boards you start together — one party, one pack.</p>
-  <ul class="cards" id="packList"></ul>
-  <div class="btns">
-    <button class="go" id="newPack">New pack</button>
-    <button class="ghost" id="importBtn">Import a pack file</button>
-    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div id="mine" hidden>
+    <h2>Your packs</h2>
+    <p class="lead">A pack is a set of boards you start together — one party, one pack.</p>
+    <ul class="cards" id="packList"></ul>
+    <div class="btns">
+      <button class="go" id="newPack">New pack</button>
+      <button class="ghost" id="importBtn">Import a pack file</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="note" id="storeNote"></p>
   </div>
-  <p class="note" id="storeNote"></p>
 </section>
 
 <!-- one pack -->
@@ -670,6 +672,9 @@ $('toPlay').addEventListener('click', ()=>{ location.href = 'play.html' + (locat
 function paintAccount(u){
   $('acct').hidden = !u;
   $('signin').hidden = !!u;
+  $('mine').hidden = !u;                 // making boards is for account holders
+  if(!u){ $('pack').hidden = true; $('editor').hidden = true; $('copy').hidden = true;
+          $('packs').hidden = false; }
   if(u){
     $('acctWho').textContent = u.email || 'Signed in';
     $('acctState').textContent = 'Packs are saved to your account';

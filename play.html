@@ -54,6 +54,49 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .join .scan svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round}
 .join .err{color:var(--red);font-weight:700}
+
+/* role, sign-in and the player phone */
+.pickrole{margin-top:18px}
+.pickrole h2{margin-bottom:4px}
+.pickrole .btns button{padding:20px 16px;font-size:18px}
+.pickrole .sub{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-top:4px}
+.pickrole .go .sub{color:rgba(255,255,255,.85)}
+
+.gate{margin-top:18px;background:var(--slot);padding:18px}
+.gate .row{display:flex;gap:9px;margin-top:14px}
+.gate .row input{flex:1;min-width:0}
+.gate .row button{width:auto;flex:none;padding:0 18px;background:var(--blue);color:#fff}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;
+  background:var(--paper);border:2px solid var(--line);color:var(--ink)}
+.gbtn svg{width:18px;height:18px;flex:none}
+.gatenote{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+
+.teams{display:flex;gap:10px;margin-top:10px}
+.teams button{flex:1;padding:16px 10px;background:var(--slot);font-size:16px}
+.teams button.on{background:var(--ink);color:#fff}
+
+.waiting{margin-top:22px;text-align:center}
+.waiting .big{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2}
+.waiting p{margin:10px 0 0;color:var(--ink-soft);font-weight:600}
+.myteam{display:inline-block;margin-top:14px;background:var(--slot);padding:7px 16px;
+  font-weight:800;font-size:14px}
+
+.buzzwrap{margin-top:20px;text-align:center}
+#buzz{width:100%;aspect-ratio:1;max-width:320px;margin:0 auto;border-radius:50%;
+  background:var(--red);color:#fff;font-family:var(--font-display);font-weight:400;
+  font-size:38px;line-height:1.1;display:grid;place-items:center;
+  box-shadow:0 10px 0 #b8252e;transition:transform .08s,box-shadow .08s}
+#buzz:active{transform:translateY(8px);box-shadow:0 2px 0 #b8252e}
+#buzz[disabled]{background:var(--slot);color:var(--ink-soft);box-shadow:0 10px 0 var(--line)}
+.buzzstate{margin-top:16px;font-size:17px;font-weight:800;min-height:1.5em}
+.buzzstate.mine{color:var(--green)}
+.buzzstate.theirs{color:var(--ink-soft)}
+
+/* who buzzed, on the host screen */
+.buzzed{margin-top:14px;background:var(--ink);color:#fff;padding:13px 15px;
+  font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}
+.buzzed button{width:auto;flex:none;margin-left:auto;padding:8px 12px;font-size:13px;
+  background:rgba(255,255,255,.18);color:#fff}
 .cam{margin-top:12px;position:relative;background:#000;aspect-ratio:1;display:grid;place-items:center}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam .frame{position:absolute;inset:16%;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
@@ -199,6 +242,69 @@ textarea{resize:vertical;min-height:76px}
   </div>
 </section>
 
+<!-- host or player -->
+<section class="pickrole" id="role" hidden>
+  <h2>Who is on this phone?</h2>
+  <p class="lead">Only one phone runs the game. Everyone else is a player.</p>
+  <div class="btns">
+    <button class="go" id="beHost">I am running the game
+      <span class="sub">Pick the questions and judge the answers</span></button>
+    <button id="bePlayer">I am playing
+      <span class="sub">This phone becomes your team's buzzer</span></button>
+  </div>
+</section>
+
+<!-- the host signs in -->
+<section class="gate" id="gate" hidden>
+  <h2>Sign in to run the game</h2>
+  <p class="lead">The host account keeps your own boards and remembers the wording the
+    board has learned. Players do not need one.</p>
+  <div class="row">
+    <input id="hostEmail" type="email" inputmode="email" autocomplete="email"
+           placeholder="you@example.com" aria-label="Email">
+    <button type="button" id="hostLink">Send link</button>
+  </div>
+  <button type="button" class="gbtn" id="hostGoogle">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.7-9.1 6.7-15.5z"/>
+      <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8 41.3 15.4 46 24 46z"/>
+      <path fill="#FBBC05" d="M11.5 28.4a13.5 13.5 0 0 1 0-8.7l-7.1-5.6a22 22 0 0 0 0 19.9z"/>
+      <path fill="#EA4335" d="M24 9.5c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 3.3 29.9 1 24 1 15.4 1 8 5.7 4.4 12.6l7.1 5.5C13.3 13 18.2 9.5 24 9.5z"/>
+    </svg>
+    Continue with Google
+  </button>
+  <p class="gatenote" id="gateNote"></p>
+  <div class="btns">
+    <button class="ghost" id="notHost">Actually, I am just playing</button>
+  </div>
+</section>
+
+<!-- the player phone -->
+<section id="player" hidden>
+  <div id="pSetup">
+    <h2>Join the game</h2>
+    <label for="pName">Your name</label>
+    <input id="pName" maxlength="24" placeholder="Nickname" autocomplete="off">
+    <label>Your team</label>
+    <div class="teams" id="pTeams"></div>
+    <div class="btns">
+      <button class="go" id="pJoin">Join</button>
+    </div>
+  </div>
+
+  <div id="pWait" hidden class="waiting">
+    <p class="big" id="pWaitBig">Waiting for the game to start</p>
+    <p id="pWaitSub">Keep this screen open. Your phone is the buzzer.</p>
+    <span class="myteam" id="pMine"></span>
+  </div>
+
+  <div id="pPlay" hidden class="buzzwrap">
+    <button type="button" id="buzz">BUZZ</button>
+    <p class="buzzstate" id="buzzState"></p>
+    <span class="myteam" id="pMine2"></span>
+  </div>
+</section>
+
 <!-- pick a question -->
 <section id="pick">
   <h2>Pick a question</h2>
@@ -223,7 +329,6 @@ textarea{resize:vertical;min-height:76px}
   <ol class="qlist" id="qlist"></ol>
   <div class="btns">
     <button id="closeList">Back</button>
-    <button id="toMake">Make your own boards</button>
   </div>
 </section>
 
@@ -255,6 +360,10 @@ textarea{resize:vertical;min-height:76px}
     </select>
   </div>
   <div class="verdict note" id="verdict">Say it, then type it.</div>
+  <div class="buzzed" id="buzzed" hidden>
+    <span id="buzzedWho"></span>
+    <button type="button" id="buzzReset">Clear</button>
+  </div>
   <div class="fixit" id="fixit" hidden>
     <button type="button" id="fixBtn">That one was right</button>
     <ul class="fixup" id="fixup" hidden></ul>
@@ -444,6 +553,44 @@ const room = joinRoom(code, msg => {
     room.send('sound', { on: soundOn });
     return;
   }
+
+  /* ---- the buzzer ---- */
+  if(role === 'host'){
+    if(msg.type === 'join'){
+      roster.set(msg.name, msg.team);
+      // once somebody has joined, the TV can show the team names
+      room.send('teams', { a: { name: TEAMS[0], score: 0 }, b: { name: TEAMS[1], score: 0 } });
+      return;
+    }
+    // first buzz to reach this phone wins; the rest are told who beat them
+    if(msg.type === 'buzz'){
+      if(buzzWinner) return;
+      buzzWinner = msg.name;
+      showBuzzed(msg.name, msg.team);
+      room.send('buzzed', { name: msg.name, team: msg.team });
+      return;
+    }
+  }
+
+  if(role === 'player'){
+    if(msg.type === 'start'){ enterBuzzer(); return; }
+    if(msg.type === 'buzzed'){ closeBuzzer(msg.name, msg.name === me.name); return; }
+    if(msg.type === 'buzzopen'){ openBuzzer(); return; }
+    if(msg.type === 'roundover'){
+      $('pPlay').hidden = true;
+      $('pWait').hidden = false;
+      $('pWaitBig').textContent = 'Round over';
+      $('pWaitSub').textContent = 'Hang on for the next one.';
+      return;
+    }
+    if(msg.type === 'lobby'){
+      $('pPlay').hidden = true;
+      $('pWait').hidden = false;
+      $('pWaitBig').textContent = 'Waiting for the game to start';
+      $('pWaitSub').textContent = 'Keep this screen open. Your phone is the buzzer.';
+      return;
+    }
+  }
 });
 
 paintSound();
@@ -549,7 +696,6 @@ $('browse').addEventListener('click', ()=>{
   paintList();
 });
 
-$('toMake').addEventListener('click', ()=>{ location.href = 'make.html'; });
 $('closeList').addEventListener('click', ()=>{
   $('list').hidden = true;
   $('pick').hidden = false;
@@ -593,7 +739,10 @@ $('start').addEventListener('click', ()=>{
   $('mScore').textContent = 0;
   played.add(current.q);
   say('Say it, then type it.', 'note');
+  buzzWinner = null;
+  $('buzzed').hidden = true;
   room.send('start', { q: current.q, count: current.answers.length });
+  room.send('buzzopen', {});
   $('pick').hidden = true;
   $('live').hidden = false;
   $('guess').focus();
@@ -725,6 +874,7 @@ loadAliases();
    and the lists are rebuilt. Signed out, none of this runs and nothing changes. */
 if(typeof Host !== 'undefined'){
   Host.onChange(u => {
+    if(u && role === 'host' && !$('gate').hidden) startHost();
     if(!u) return;
     Host.sync().then(r => {
       if(!r || !r.ok) return;
@@ -997,8 +1147,149 @@ $('next').addEventListener('click', ()=>{
   });
 })();
 
-// a phone with no TV yet gets the join panel instead of a question
-if(code) showPick(randomQuestion());
+/* ---- who is on this phone ---- */
+/* One room, two kinds of phone. The host runs the board and has to be signed in;
+   everyone else is a player whose phone becomes their team's buzzer. The choice
+   is remembered per room, so a reload mid-party does not ask again. */
+const ROLE_KEY = 'sfg-role-' + code;
+const TEAMS = ['Team 1', 'Team 2'];
+let role = null, me = { name: '', team: 0 }, buzzWinner = null;
+
+function remember(){
+  try { localStorage.setItem(ROLE_KEY, JSON.stringify({ role, me })); } catch (err) {}
+}
+function recall(){
+  try {
+    const r = JSON.parse(localStorage.getItem(ROLE_KEY) || 'null');
+    if(r && r.role){ role = r.role; me = r.me || me; return true; }
+  } catch (err) {}
+  return false;
+}
+
+function only(id){
+  ['role','gate','player','pick','list','live'].forEach(x => { $(x).hidden = x !== id; });
+}
+
+function askRole(){ role = null; only('role'); }
+
+$('beHost').addEventListener('click', ()=>{ role = 'host'; remember(); startHost(); });
+$('bePlayer').addEventListener('click', ()=>{ role = 'player'; remember(); startPlayer(); });
+$('notHost').addEventListener('click', ()=>{ role = 'player'; remember(); startPlayer(); });
+
+/* ---- the host ---- */
+function startHost(){
+  if(typeof Host === 'undefined' || !Host.signedIn()){ only('gate'); return; }
+  only('pick');
+  if(!current) showPick(randomQuestion());
+}
+
+$('hostLink').addEventListener('click', async ()=>{
+  const email = $('hostEmail').value.trim();
+  if(!email || !email.includes('@')){ $('gateNote').textContent = 'That does not look like an email address.'; return; }
+  $('gateNote').textContent = 'Sending…';
+  const r = await Host.signInEmail(email);
+  $('gateNote').textContent = r && r.error
+    ? 'Could not send it: ' + (r.error.message || r.error)
+    : 'Check ' + email + ' and open the link on this phone.';
+});
+
+$('hostGoogle').addEventListener('click', async ()=>{
+  const r = await Host.signInGoogle();
+  if(r && r.error) $('gateNote').textContent =
+    'Google sign-in is not set up yet: ' + (r.error.message || r.error);
+});
+
+/* ---- the player ---- */
+function paintTeamPicker(){
+  const box = $('pTeams');
+  box.innerHTML = '';
+  TEAMS.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.className = me.team === i ? 'on' : '';
+    b.addEventListener('click', ()=>{ me.team = i; paintTeamPicker(); });
+    box.appendChild(b);
+  });
+}
+
+function startPlayer(){
+  only('player');
+  paintTeamPicker();
+  $('pName').value = me.name || '';
+  if(me.name){ enterLobby(); }
+  else { $('pSetup').hidden = false; $('pWait').hidden = true; $('pPlay').hidden = true; }
+}
+
+$('pJoin').addEventListener('click', ()=>{
+  const name = $('pName').value.trim();
+  if(!name){ $('pName').focus(); return; }
+  me.name = name.slice(0, 24);
+  remember();
+  enterLobby();
+  room.send('join', { name: me.name, team: me.team });
+});
+
+function enterLobby(){
+  $('pSetup').hidden = true;
+  $('pPlay').hidden = true;
+  $('pWait').hidden = false;
+  $('pMine').textContent = me.name + ' · ' + TEAMS[me.team];
+  room.send('join', { name: me.name, team: me.team });
+}
+
+function enterBuzzer(){
+  $('pSetup').hidden = true;
+  $('pWait').hidden = true;
+  $('pPlay').hidden = false;
+  $('pMine2').textContent = me.name + ' · ' + TEAMS[me.team];
+  openBuzzer();
+}
+
+function openBuzzer(){
+  buzzWinner = null;
+  $('buzz').disabled = false;
+  $('buzz').textContent = 'BUZZ';
+  $('buzzState').textContent = '';
+  $('buzzState').className = 'buzzstate';
+}
+
+function closeBuzzer(who, mine){
+  buzzWinner = who;
+  $('buzz').disabled = true;
+  $('buzz').textContent = mine ? 'YOU!' : 'TOO LATE';
+  $('buzzState').textContent = mine ? 'You buzzed first.' : who + ' got there first.';
+  $('buzzState').className = 'buzzstate ' + (mine ? 'mine' : 'theirs');
+}
+
+$('buzz').addEventListener('click', ()=>{
+  if($('buzz').disabled) return;
+  $('buzz').disabled = true;                       // stop double taps while the host decides
+  $('buzzState').textContent = 'Buzzed…';
+  room.send('buzz', { name: me.name, team: me.team });
+});
+
+/* ---- the host's side of the buzzer ---- */
+/* The host arbitrates, because two phones can send at the same moment and
+   somebody has to pick. First message to arrive wins. */
+const roster = new Map();
+
+function showBuzzed(who, team){
+  $('buzzedWho').textContent = who + ' — ' + TEAMS[team] + ' buzzed in';
+  $('buzzed').hidden = false;
+}
+$('buzzReset').addEventListener('click', ()=>{
+  buzzWinner = null;
+  $('buzzed').hidden = true;
+  room.send('buzzopen', {});
+});
+
+/* ---- start ---- */
+if(code){
+  if(recall()){
+    if(role === 'host') startHost(); else startPlayer();
+  } else askRole();
+}
 </script>
 </body>
 </html>
