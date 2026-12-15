@@ -36,78 +36,36 @@ const Sound = (() => {
     return true;
   }
 
-  /* The buzz-in: about three seconds of a magic portal opening. Three layers:
-     - a swirl of wind, white noise through a band-pass that sweeps up and
-       back while the stereo-less "spin" wobbles its pitch;
-     - a low hum that bends up an octave as the portal opens;
-     - a shower of sparkles, glassy sine bells climbing a whole-tone scale
-       (the dreamy one with no home note), each with a faint high octave.
-     It swells in, peaks at about a second and a half, and fades out ringing.
-     Takes any context, so the same voice can be rendered offline to a file. */
+  /* The buzz-in: a modern phone ringing, the electronic trill of a desk or
+     office phone rather than an old bell. Two short rings in about three
+     seconds. Each ring flips between two notes twenty times a second, which
+     is what makes it trill, with a soft square wave under the sine to give
+     it that small-speaker edge. Not any brand's ringtone, just the generic
+     sound. Takes any context, so the same voice can be rendered offline. */
   const BUZZ_LEN = 3;
+  const RINGS = [[0, 1.0], [1.4, 1.0]];        // start, length: ring, pause, ring
   function buzzVoice(c, dest, t){
-    const end = t + BUZZ_LEN;
-    const bus = c.createGain();
-    bus.gain.value = 0.9;
-    bus.connect(dest);
-
-    // the swirl
-    const len = Math.ceil(c.sampleRate * (BUZZ_LEN + 0.1));
-    const nb = c.createBuffer(1, len, c.sampleRate), nd = nb.getChannelData(0);
-    for(let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
-    const noise = c.createBufferSource();
-    noise.buffer = nb;
-    const bp = c.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = 6;
-    bp.frequency.setValueAtTime(300, t);
-    bp.frequency.exponentialRampToValueAtTime(2600, t + 1.5);
-    bp.frequency.exponentialRampToValueAtTime(900, end);
-    const spin = c.createOscillator(), spinAmt = c.createGain();
-    spin.frequency.setValueAtTime(3, t);
-    spin.frequency.linearRampToValueAtTime(9, t + 1.5);   // spins faster as it opens
-    spinAmt.gain.value = 350;
-    spin.connect(spinAmt); spinAmt.connect(bp.frequency);
-    const wind = c.createGain();
-    wind.gain.setValueAtTime(0.0001, t);
-    wind.gain.exponentialRampToValueAtTime(0.5, t + 1.4);
-    wind.gain.exponentialRampToValueAtTime(0.0001, end);
-    noise.connect(bp); bp.connect(wind); wind.connect(bus);
-    noise.start(t); noise.stop(end + 0.05);
-    spin.start(t); spin.stop(end + 0.05);
-
-    // the hum
-    [[110, 0], [110, 9], [165, -5]].forEach(([f, cents]) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(f * 2, t + 1.6);
-      o.detune.value = cents;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.14, t + 1.2);
-      g.gain.setValueAtTime(0.14, t + 1.7);
-      g.gain.exponentialRampToValueAtTime(0.0001, end);
-      o.connect(g); g.connect(bus);
-      o.start(t); o.stop(end + 0.05);
-    });
-
-    // the sparkles
-    const scale = [1046.5, 1174.7, 1318.5, 1480.0, 1661.2, 1864.7];   // C D E F# G# A#
-    for(let i = 0; i < 18; i++){
-      const at = t + 0.35 + i * 0.1 + (i % 3) * 0.012;
-      const f = scale[i % scale.length] * (i >= 12 ? 2 : i >= 6 ? 1.5 : 1);
-      const ring = 0.5 + (i / 18) * 0.7;          // later ones ring longer
-      [[f, 0.07], [f * 2.01, 0.022]].forEach(([hz, peak]) => {
+    const hi = 1320, lo = 1050, rate = 20;      // the two notes and the trill speed
+    RINGS.forEach(([start, len]) => {
+      const at = t + start, end = at + len;
+      const env = c.createGain();
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(1, at + 0.02);
+      env.gain.setValueAtTime(1, end - 0.05);
+      env.gain.linearRampToValueAtTime(0, end);
+      env.connect(dest);
+      [['sine', 0.4], ['square', 0.07]].forEach(([type, gain]) => {
         const o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine';
-        o.frequency.value = hz;
-        g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(peak, at + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001, Math.min(at + ring, end));
-        o.connect(g); g.connect(bus);
-        o.start(at); o.stop(Math.min(at + ring, end) + 0.02);
+        o.type = type;
+        // the trill: hop between the two notes on a fixed grid
+        const step = 1 / rate;
+        for(let k = 0, x = at; x < end; k++, x += step)
+          o.frequency.setValueAtTime(k % 2 ? lo : hi, x);
+        g.gain.value = gain;
+        o.connect(g); g.connect(env);
+        o.start(at); o.stop(end + 0.02);
       });
-    }
+    });
   }
 
   const BPM = 104;
