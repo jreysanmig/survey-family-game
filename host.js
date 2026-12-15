@@ -224,21 +224,30 @@ const Host = (() => {
     signedIn(){ return !!user; },
     providers,
 
-    async signInGoogle(){
+    /* Where the sign-in link comes back to. The auth server fills the hash
+       with the session, so anything this page needs to remember has to ride
+       in the query string instead — the room code, so a host who signs in
+       mid-party comes back to the same TV. */
+    backTo(room){
+      const base = location.origin + location.pathname;
+      return room ? base + '?room=' + encodeURIComponent(room) : base;
+    },
+
+    async signInGoogle(room){
       const c = db();
       if(!c) return { error: 'offline' };
       return c.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: location.origin + location.pathname }
+        options: { redirectTo: this.backTo(room) }
       });
     },
 
-    async signInEmail(email){
+    async signInEmail(email, room){
       const c = db();
       if(!c) return { error: 'offline' };
       return c.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: location.origin + location.pathname }
+        options: { emailRedirectTo: this.backTo(room) }
       });
     },
 

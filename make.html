@@ -664,7 +664,25 @@ $('printBtn').addEventListener('click', ()=>{
   print();
 });
 
-$('toPlay').addEventListener('click', ()=>{ location.href = 'play.html' + (location.hash || ''); });
+/* Never pass the hash along blindly: coming back from a sign-in link it is a
+   wall of session tokens, not a room code. */
+const AUTH_FRAGMENT = /(?:^|&)(access_token|refresh_token|provider_token|provider_refresh_token|expires_in|token_type|error|error_code|error_description)=/;
+
+function roomHash(){
+  const hash = (location.hash || '').replace(/^#/, '');
+  if(!hash || AUTH_FRAGMENT.test(hash)) return '';
+  const clean = hash.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return clean.length === 4 ? '#' + clean : '';
+}
+
+$('toPlay').addEventListener('click', ()=>{ location.href = 'play.html' + roomHash(); });
+
+// and get the tokens out of this page's address bar once they have been read
+function tidyUrl(){
+  if(!AUTH_FRAGMENT.test((location.hash || '').replace(/^#/, ''))) return;
+  try { history.replaceState(null, '', location.pathname + roomHash()); } catch (err) {}
+}
+setTimeout(tidyUrl, 2500);
 
 /* ---- the account ---- */
 /* Signing in is an upgrade, never a gate: everything above works untouched
@@ -716,6 +734,8 @@ if(typeof Host !== 'undefined'){
   if(Host.providers) Host.providers().then(w => {
     $('googleBtn').hidden = !(w && w.google);
   });
+
+  if(typeof Host !== 'undefined') Host.onChange(u => { if(u) tidyUrl(); });
 
   $('signOut').addEventListener('click', async ()=>{
     await Host.signOut();

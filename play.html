@@ -503,7 +503,52 @@ textarea{resize:vertical;min-height:76px}
 <script src="host.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const code = (location.hash || '').replace('#','').toUpperCase();
+
+/* ---- which TV this phone is paired to ---- */
+/* Normally the code is the whole hash, straight out of the QR link. The one
+   exception is coming back from a sign-in email: the auth server hands the
+   session back in the fragment, so the hash is a wall of tokens. That is
+   never a room code and must never reach the screen, so the room travels in
+   the query string across sign-in and is kept here as a fallback. */
+const ROOM_SEEN = 'sfg-room';
+const AUTH_FRAGMENT = /(?:^|&)(access_token|refresh_token|provider_token|provider_refresh_token|expires_in|token_type|error|error_code|error_description)=/;
+
+function tidyCode(text){
+  const clean = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return clean.length === 4 && [...clean].every(c => ALPHABET.includes(c)) ? clean : '';
+}
+
+function roomFromUrl(){
+  const hash = (location.hash || '').replace(/^#/, '');
+  if(hash && !AUTH_FRAGMENT.test(hash)){
+    const fromHash = tidyCode(hash);
+    if(fromHash) return fromHash;
+  }
+  const fromQuery = tidyCode(new URLSearchParams(location.search).get('room'));
+  if(fromQuery) return fromQuery;
+  try { return tidyCode(localStorage.getItem(ROOM_SEEN)); } catch (err) { return ''; }
+}
+
+const code = roomFromUrl();
+if(code){
+  try { localStorage.setItem(ROOM_SEEN, code); } catch (err) {}
+}
+
+/* Put the address back the way it should look: tokens out of the bar and the
+   back button, room code restored so a refresh still finds the same TV.
+   This has to wait — the auth library reads the session out of the fragment
+   on its own schedule, and wiping it first would throw the sign-in away. So
+   it runs once the session has landed, with a timer behind it for the case
+   where the link was stale and nobody ever signs in. */
+function tidyUrl(){
+  const hash = (location.hash || '').replace(/^#/, '');
+  if(!AUTH_FRAGMENT.test(hash) && !location.search.includes('room=')) return;
+  try {
+    history.replaceState(null, '', location.pathname + (code ? '#' + code : ''));
+  } catch (err) {}
+}
+setTimeout(tidyUrl, 2500);
+
 $('room').textContent = code || 'NO TV';
 
 /* ---- joining a TV ---- */
@@ -533,10 +578,9 @@ $('room').addEventListener('click', ()=>{
 
 // accept a bare code or the whole join link the QR carries
 function codeFrom(text){
-  const t = String(text || '').trim().toUpperCase();
+  const t = String(text || '').trim();
   const hash = t.includes('#') ? t.slice(t.lastIndexOf('#') + 1) : t;
-  const clean = hash.replace(/[^A-Z0-9]/g, '');
-  return clean.length === 4 && [...clean].every(c => ALPHABET.includes(c)) ? clean : null;
+  return tidyCode(hash) || null;
 }
 
 function connectTo(text){
@@ -997,6 +1041,7 @@ loadAliases();
    and the lists are rebuilt. Signed out, none of this runs and nothing changes. */
 if(typeof Host !== 'undefined'){
   Host.onChange(u => {
+    if(u) tidyUrl();                      // the session is in hand; lose the tokens
     if(u && role === 'host' && !$('gate').hidden) startHost();
     if(!u) return;
     Host.sync().then(r => {
@@ -1556,14 +1601,14 @@ $('hostLink').addEventListener('click', async ()=>{
   const email = $('hostEmail').value.trim();
   if(!email || !email.includes('@')){ $('gateNote').textContent = 'That does not look like an email address.'; return; }
   $('gateNote').textContent = 'Sending…';
-  const r = await Host.signInEmail(email);
+  const r = await Host.signInEmail(email, code);
   $('gateNote').textContent = r && r.error
     ? 'Could not send it: ' + (r.error.message || r.error)
     : 'Check ' + email + ' and open the link on this phone.';
 });
 
 $('hostGoogle').addEventListener('click', async ()=>{
-  const r = await Host.signInGoogle();
+  const r = await Host.signInGoogle(code);
   if(r && r.error) $('gateNote').textContent =
     'Google sign-in did not start: ' + (r.error.message || r.error);
 });
