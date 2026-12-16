@@ -2040,12 +2040,12 @@ function defaultName(){
 
 /* Rounds climb in value the way the show does, so the last one can still turn
    the game around. A game starts with four rounds worth ×1, ×1, ×2 and ×3 and
-   anything after the fourth stays ×3. The host can set any round to ×1 to ×5;
+   anything after the fourth stays ×3. The host can set any round to ×1 to ×3;
    that choice is marked custom and stays with its slot when two questions are
    swapped. Rounds that were never touched follow their place, so removing one
    closes the rest up with the usual values. */
 const DEFAULT_MULTS = [1, 1, 2, 3];
-const MULT_CHOICES = [1, 2, 3, 4, 5];
+const MULT_CHOICES = [1, 2, 3];
 const multFor = i => DEFAULT_MULTS[Math.min(i, DEFAULT_MULTS.length - 1)];
 const worthLabel = m => m === 1 ? 'Normal' : m === 2 ? 'Double' : m === 3 ? 'Triple' : '×' + m;
 // what round i of the game being played is worth

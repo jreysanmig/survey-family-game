@@ -25,7 +25,7 @@ the round from their phone.
 6. The guessing team answers until the board is cleared or they reach the
    game's strike limit. Then the other team gets **one** answer: the TV shows
    CHANCE TO STEAL after the X's.
-7. The board total, times the round's value (×1 to ×5, see below), goes to whoever
+7. The board total, times the round's value (×1 to ×3, see below), goes to whoever
    won it: the guessing team for a cleared board or a failed steal, the
    stealing team for a good steal. The board never shows the multiple.
 8. The TV stamps ROUND WON! on the winning team, then the board total counts into
@@ -71,7 +71,7 @@ that scan the QR, join as a player and pick the left or right team, and the
 host can start without any of them.
 
 A new game has four rounds worth ×1, ×1, ×2 and ×3 (a round added after the fourth
-is ×3). Each round has a Worth picker (×1 to ×5) in the wizard; a value picked by
+is ×3). Each round has a Worth picker (×1 to ×3) in the wizard; a value picked by
 hand is kept with its round slot. Rounds left on the default follow their place, so
 removing one closes the gap. The arrows on the review screen and the Swap buttons
 move a question to a different round; the value stays with the slot, not the
