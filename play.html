@@ -141,15 +141,12 @@ textarea{resize:vertical;min-height:76px}
 .rowline input.p{width:76px;flex:none;text-align:center}
 
 
+.statusrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:2.4em}
+.statusrow .verdict{margin:0;min-height:0;flex:0 1 auto}
+.statusrow #fixBtn{width:auto;flex:none;padding:8px 12px;font-family:var(--font-body);font-size:13px;font-weight:800;
+  background:var(--paper);border:2px solid var(--ink);color:var(--ink)}
 .verdict{margin-top:14px;font-size:17px;font-weight:800;min-height:1.5em;text-align:center}
-.fixit{margin-top:10px}
-.fixit>button{background:var(--slot);color:var(--ink);font-size:15px}
-.fixup{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.fixup li button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
-  background:var(--paper);border:2px solid var(--line);color:var(--ink);
-  font-size:16px;font-weight:800;padding:12px 14px}
-.fixup li button .pts{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
-.fixnote{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+button:disabled{opacity:.4;cursor:default}
 .verdict.good{color:var(--green)}
 .verdict.bad{color:var(--red)}
 .verdict.note{color:var(--ink-soft);font-weight:600}
@@ -326,6 +323,7 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .dock button{width:auto;flex:1;min-width:0;padding:16px 6px;font-size:15px;display:flex;align-items:center;
   justify-content:center;gap:6px;white-space:nowrap}
 .dock button.go{flex:3;font-size:18px;padding:18px}
+.dock button.two{flex:2;white-space:normal;line-height:1.1;font-size:14px;text-align:center}
 .dock .more{flex:none;width:54px;padding:0;font-size:24px;line-height:1;background:var(--slot)}
 .dock .wrong{background:var(--paper);border:2px solid var(--red);color:var(--red)}
 .dock .clock{background:var(--ink);color:#fff;font-variant-numeric:tabular-nums}
@@ -595,7 +593,10 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <button type="button" id="buzzReset">Clear</button>
   </div>
 
-  <div class="verdict note" id="verdict"></div>
+  <div class="statusrow">
+    <div class="verdict note" id="verdict"></div>
+    <button type="button" id="fixBtn" hidden>Was right?</button>
+  </div>
 
   <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
@@ -604,12 +605,6 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <button type="button" id="tog0" class="a"></button>
       <button type="button" id="tog1" class="b"></button>
     </div>
-  </div>
-
-  <div class="fixit" id="fixit" hidden>
-    <button type="button" id="fixBtn">That one was right</button>
-    <ul class="fixup" id="fixup" hidden></ul>
-    <p class="fixnote" id="fixnote" hidden>Pick the tile it belongs to. The wording gets saved, so it counts next time.</p>
   </div>
 
   <div class="ansbar" id="ansbar">
@@ -640,7 +635,8 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <button type="button" class="type" id="typeBtn">Type</button>
     </div>
     <div class="grp" id="dockDone" hidden>
-      <button type="button" id="revealAll" hidden>Reveal rest</button>
+      <button type="button" class="go" id="revealNext">Reveal next</button>
+      <button type="button" class="two" id="revealAll">Reveal rest</button>
       <button type="button" class="go" id="next">Next round</button>
     </div>
     <button type="button" class="more" id="moreBtn" aria-label="More">&#x22EF;</button>
@@ -1013,6 +1009,7 @@ function showPick(q){
   $('pick').hidden = false;
   $('list').hidden = true;
   $('live').hidden = true;
+  if(boardUp){ resetRound(); pushBoard(); }      // another question: the board follows
 }
 
 $('another').addEventListener('click', ()=> showPick(randomQuestion()));
@@ -1149,17 +1146,47 @@ function resetRound(){
   stopTimer(true);
 }
 
-// Start Face-off: the board and the question go up together and the buzzers are live
-$('start').addEventListener('click', ()=>{
-  resetRound();
-  played.add(current.q);
-  introNo++;
+/* After the round card has had its moment the board goes up on its own, with
+   the question hidden and the buzzers live. Start Face-off waits for that, then
+   puts the question up. */
+const INTRO_MS = 3500;
+let boardUp = false, boardTimer = null;
+
+function pushBoard(){
   room.send('start', {
-    q: current.q,
+    q: null,
     count: current.answers.length,
     tag: game ? 'ROUND ' + (roundIx + 1) : null
   });
-  sendTeams();
+  boardUp = true;
+}
+
+function startReady(ready){
+  $('start').disabled = !ready;
+  $('start').textContent = ready ? 'Start Face-off' : 'Round card on the TV…';
+}
+
+// call right after a round card goes out
+function armBoard(){
+  boardUp = false;
+  clearTimeout(boardTimer);
+  startReady(false);
+  boardTimer = setTimeout(()=>{
+    if(!current || $('pick').hidden) return;
+    resetRound();
+    pushBoard();
+    sendTeams();
+    startReady(true);
+  }, INTRO_MS);
+}
+
+$('start').addEventListener('click', ()=>{
+  if($('start').disabled) return;
+  clearTimeout(boardTimer);
+  if(!boardUp){ resetRound(); pushBoard(); sendTeams(); }   // e.g. after a reload
+  played.add(current.q);
+  introNo++;
+  room.send('question', { q: current.q });
   phase = 'faceoff';
   say('Tap what they say, or Type it. Then pick who won.', 'note');
   only('live');
@@ -1216,7 +1243,14 @@ function paintDock(){
   document.body.classList.toggle('docked', !d.hidden);
   $('dockPick').hidden = !onPick;
   $('dockAns').hidden = !(onLive && ['faceoff', 'play', 'steal'].includes(phase));
-  $('dockDone').hidden = !(onLive && phase === 'done');
+  const over = onLive && phase === 'done';
+  $('dockDone').hidden = !over;
+  if(over){
+    // answers still hidden: reveal them (one, or the rest); all shown: on to the next round
+    const left = unrevealed().length;
+    $('revealNext').hidden = $('revealAll').hidden = left === 0;
+    $('next').hidden = left > 0;
+  }
 }
 ['pick', 'live', 'list'].forEach(id =>
   new MutationObserver(paintDock).observe($(id), { attributes: true, attributeFilter: ['hidden'] }));
@@ -1240,7 +1274,7 @@ function paintHostBoard(){
   btn.textContent = showAnswers ? 'Hide answers' : 'Show answers';
   btn.setAttribute('aria-pressed', String(showAnswers));
   const done = phase === 'done';
-  const canScore = phase === 'faceoff' || phase === 'play' || phase === 'steal';
+  const canScore = phase === 'faceoff' || phase === 'play' || phase === 'steal' || fixMode;
   current.answers.forEach((a, i) => {
     const li = document.createElement('li');
     const open = revealed.includes(i);
@@ -1253,7 +1287,7 @@ function paintHostBoard(){
     li.querySelector('.label').textContent = see ? a.t : 'Hidden';
     li.querySelector('.pts').textContent = see ? a.p : '';
     if(tappable){
-      const go = ()=> canScore ? correct(i, null) : revealLate(i);
+      const go = ()=> fixMode ? acceptFix(i) : canScore ? correct(i, null) : revealLate(i);
       li.tabIndex = 0;
       li.setAttribute('role', 'button');
       li.setAttribute('aria-label', (canScore ? 'Count "' : 'Show "') + a.t + (canScore ? '" as right' : '" on the TV'));
@@ -1266,17 +1300,18 @@ function paintHostBoard(){
     }
     ul.appendChild(li);
   });
-  $('revealAll').hidden = !(done && current.answers.some((_, i) => !revealed.includes(i) && !lateShown.has(i)));
 }
 
 $('showAns').addEventListener('click', ()=>{ showAnswers = !showAnswers; paintHostBoard(); });
+
+const unrevealed = () => current.answers.map((_, i) => i).filter(i => !revealed.includes(i) && !lateShown.has(i));
 
 function revealLate(i){
   if(revealed.includes(i) || lateShown.has(i)) return;
   lateShown.add(i);
   const a = current.answers[i];
   room.send('show', { i, t: a.t, p: a.p });
-  paintHostBoard();
+  paintLive();
 }
 
 $('revealAll').addEventListener('click', ()=>{
@@ -1286,7 +1321,13 @@ $('revealAll').addEventListener('click', ()=>{
   if(!left.length) return;
   left.forEach(a => lateShown.add(a.i));
   room.send('showall', { answers: left });
-  paintHostBoard();
+  paintLive();
+});
+
+// one answer at a time, from the bottom of the board up
+$('revealNext').addEventListener('click', ()=>{
+  const left = unrevealed();
+  if(left.length) revealLate(left[left.length - 1]);
 });
 
 /* ---- the face-off winner, and Pass or Play ---- */
@@ -1327,6 +1368,7 @@ $('ppBack').addEventListener('click', ()=>{ $('ppModal').hidden = true; faceWinn
 /* ---- right and wrong ---- */
 function correct(i, phrase){
   if(revealed.includes(i)) return;
+  if(tTimer !== null) stopTimer();
   const ans = current.answers[i];
   revealed.push(i);
   score += ans.p;
@@ -1345,6 +1387,7 @@ function correct(i, phrase){
 }
 
 function wrong(label){
+  if(tTimer !== null) stopTimer();
   $('timeup').hidden = true;
   if(phase === 'faceoff'){
     room.send('strike', { strikes: 1 });          // a big X, but not a strike
@@ -1488,47 +1531,35 @@ if(typeof Host !== 'undefined'){
    handed to the other team. Then the answer counts as right. */
 let fixFrom = null;               // the stage the wrong call was made in
 
-let fixTimer = null;
+let fixTimer = null, fixMode = false;
 function offerFix(phrase, from){
   lastWrong = phrase;
   fixFrom = from;
+  fixMode = false;
   clearTimeout(fixTimer);
-  // the chip is only for the moment right after a wrong call
-  fixTimer = setTimeout(()=>{ if($('fixup').hidden) clearFix(); }, 8000);
-  $('fixBtn').textContent = phrase ? 'Was "' + phrase + '" right?' : 'That one was right';
-  $('fixit').hidden = false;
-  $('fixup').hidden = true;
-  $('fixnote').hidden = true;
+  // the button sits beside the wrong call for a few seconds, then goes
+  fixTimer = setTimeout(clearFix, 8000);
+  $('fixBtn').hidden = false;
 }
 
 function clearFix(){
   clearTimeout(fixTimer);
+  const was = fixMode;
   lastWrong = null;
   fixFrom = null;
-  $('fixit').hidden = true;
-  $('fixup').hidden = true;
-  $('fixnote').hidden = true;
-  $('fixup').innerHTML = '';
+  fixMode = false;
+  $('fixBtn').hidden = true;
+  if(was && current && !$('live').hidden){ say('', 'note'); paintHostBoard(); }
 }
 
-// the list only appears once the host asks for it, so it does not spoil the board
+// "Was right?": the next answer the host taps is the one that was right
 $('fixBtn').addEventListener('click', ()=>{
-  const list = $('fixup');
-  list.innerHTML = '';
-  current.answers.forEach((a, i) => {
-    if(revealed.includes(i)) return;
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = '<span></span><span class="pts"></span>';
-    b.children[0].textContent = a.t;
-    b.children[1].textContent = a.p;
-    b.addEventListener('click', ()=> acceptFix(i));
-    li.appendChild(b);
-    list.appendChild(li);
-  });
-  list.hidden = false;
-  $('fixnote').hidden = !lastWrong;
+  clearTimeout(fixTimer);
+  fixMode = true;
+  fixTimer = setTimeout(clearFix, 12000);
+  $('fixBtn').hidden = true;
+  say('Tap the answer it was.', 'note');
+  paintHostBoard();
 });
 
 function acceptFix(i){
@@ -1592,9 +1623,11 @@ $('guessForm').addEventListener('submit', e=>{
 $('next').addEventListener('click', ()=>{
   stopTimer(true);
   phase = 'idle';
+  boardUp = false;
   if(!game){
     showPick(randomQuestion());
     room.send('roundintro', { n: introNo + 1 });
+    armBoard();
     return;
   }
   if(roundIx + 1 < game.rounds.length){
@@ -1778,7 +1811,8 @@ const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 
 function showGames(){
-  forgetGame();                         // out of the game on purpose: nothing to come back to
+  forgetGame();
+  boardUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
   game = null; roundIx = 0; draft = null;
   games = readGames().slice()
     .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
@@ -1843,7 +1877,9 @@ function quickPlay(){
   teamNames = DEFAULT_TEAMS.slice();
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
+  boardUp = false;
   room.send('roundintro', { n: introNo + 1, teams: teamNames });
+  armBoard();
   only('pick');
   $('pickHead').textContent = 'Pick a question';
   $('pickLead').textContent = '';
@@ -1853,7 +1889,7 @@ function quickPlay(){
 }
 
 function playGame(g){
-  game = g; roundIx = 0;
+  game = g; roundIx = 0; boardUp = false;
   teamNames = teamsOf(g);
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
@@ -1868,6 +1904,7 @@ function sendIntro(){
     n: roundIx + 1, of: game.rounds.length, mult: multFor(roundIx),
     teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
   });
+  armBoard();
 }
 
 function showRound(){
@@ -2388,6 +2425,8 @@ function resumeGame(){
 
   if(s.screen === 'pick'){
     phase = 'idle';
+    boardUp = false;
+    startReady(true);
     if(game) showRound();
     else {
       only('pick');
