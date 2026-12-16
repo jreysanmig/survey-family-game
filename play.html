@@ -276,6 +276,8 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .teamtog label{margin:0 0 6px}
 .tt{display:flex;gap:9px}
+/* host facing the other way: this phone shows the teams swapped (the TV does not change) */
+body.flip .hud, body.flip .tt{flex-direction:row-reverse}
 .tt button{flex:1;min-width:0;padding:16px 8px;background:var(--slot);color:var(--ink);font-size:16px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:3px solid transparent}
 .tt button.a.on{background:#2FD6A4;border-color:var(--ink)}
@@ -679,6 +681,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     </div>
     <div class="menubtns">
       <button type="button" id="undoBtn">Undo</button>
+      <button type="button" id="flipBtn"></button>
       <button type="button" id="another">Another question</button>
       <button type="button" id="browse">Browse all questions</button>
       <button type="button" id="toGames">Back to my games</button>
@@ -1771,7 +1774,21 @@ $('typeCancel').addEventListener('click', closeType);
 $('typeModal').addEventListener('click', e => { if(e.target === $('typeModal')) closeType(); });
 
 /* ---- the rest of the controls ---- */
+/* Which side each team sits on is this phone's choice, remembered here. */
+function paintFlip(){
+  const on = document.body.classList.contains('flip');
+  $('flipBtn').textContent = on ? 'Teams: swapped (tap for normal)' : 'Swap team sides on this phone';
+}
+try { document.body.classList.toggle('flip', localStorage.getItem('sfg-flip') === '1'); } catch (err) {}
+$('flipBtn').addEventListener('click', ()=>{
+  const on = document.body.classList.toggle('flip');
+  try { localStorage.setItem('sfg-flip', on ? '1' : '0'); } catch (err) {}
+  paintFlip();
+});
+
 function openMenu(){
+  paintFlip();
+  $('flipBtn').hidden = $('live').hidden;
   const inLive = !$('live').hidden;
   $('mnTeam').hidden = !(phase === 'play' || phase === 'steal' || phase === 'faceoff');
   $('mnTeamLabel').textContent = phase === 'faceoff' ? 'Face-off winner (your call)' : 'Guessing team';
