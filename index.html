@@ -687,6 +687,25 @@ const room = joinRoom(code, msg => {
     return;
   }
   // the game master took a strike back and the round is live again
+  /* The game master took something back. This is the whole board as it should
+     be now, painted without sounds or flashes: tiles open or shut, the pot,
+     whose turn it is and both scores. */
+  if(msg.type === 'sync'){
+    awardRun++;
+    stopParty(); hideSteal(); stopClock();
+    strikeTo(0); flashEnds = 0;
+    const open = new Map((msg.tiles || []).map(t => [t.i, t]));
+    document.querySelectorAll('.slot').forEach((slot, i) => {
+      const t = open.get(i);
+      if(!t){ slot.classList.remove('open', 'late'); return; }
+      if(slot.classList.contains('open')){ slot.classList.toggle('late', !!t.late); return; }
+      reveal(i, t.t, t.p, !!t.late);
+    });
+    $('score').textContent = msg.pot || 0;
+    setTurn(typeof msg.turn === 'number' ? msg.turn : null);
+    paintScores(msg.scores);
+    return;
+  }
   if(msg.type === 'resume'){
     stopParty();
     hideSteal();
@@ -785,12 +804,15 @@ function paintScores(scores){
 
 /* The pot goes to a team: the board total counts down as that team's score
    counts up, and the box pops. */
+let awardRun = 0;
 function award(team, points, scores){
+  const run = ++awardRun;
   const box = $(team === 1 ? 'scoreB' : 'scoreA');
   const to = scores ? scores[team] : (Number(box.textContent) || 0) + points;
   const from = to - points, pot = Number($('score').textContent) || 0;
   const t0 = performance.now(), dur = 1200;
   const step = now => {
+    if(run !== awardRun) return;                 // a restore overtook this count-up
     const k = Math.min(1, (now - t0) / dur);
     box.textContent = Math.round(from + points * k);
     $('score').textContent = Math.round(pot * (1 - k));
