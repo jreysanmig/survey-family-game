@@ -366,6 +366,11 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .modal .sheet input{font-size:20px}
 .modal .sheet .row{margin-top:12px}
 .modal .sheet label{margin-top:14px}
+.holdbtn{position:relative;overflow:hidden;color:var(--red);border:2px solid var(--red);background:var(--paper);
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.holdbtn i{position:absolute;inset:0;background:#ffc9c9;transform:scaleX(0);transform-origin:left;transition:transform .15s}
+.holdbtn span{position:relative}
+.holdbtn.holding i{transform:scaleX(1);transition:transform 3s linear}
 .modal .sheet .menubtns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .found li.tap{background:var(--paper);border:2px solid var(--blue);color:var(--ink);align-items:center;
   padding:12px 12px 12px 14px;cursor:pointer}
@@ -697,7 +702,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <button type="button" id="flipBtn"></button>
       <button type="button" id="another">Another question</button>
       <button type="button" id="browse">Browse all questions</button>
-      <button type="button" id="toGames">Back to my games</button>
+      <button type="button" id="toGames" class="holdbtn"><i></i><span>Stop the game: hold 3 seconds</span></button>
       <button type="button" class="ghost" id="menuClose">Close</button>
     </div>
   </div>
@@ -1821,7 +1826,7 @@ function closeMenu(){ $('menu').hidden = true; }
 $('moreBtn').addEventListener('click', openMenu);
 $('menuClose').addEventListener('click', closeMenu);
 $('menu').addEventListener('click', e => { if(e.target === $('menu')) closeMenu(); });
-['another', 'browse', 'toGames'].forEach(id => $(id).addEventListener('click', closeMenu));
+['another', 'browse'].forEach(id => $(id).addEventListener('click', closeMenu));
 [0, 1].forEach(i => $('mtog' + i).addEventListener('click', ()=>{ pickTeam(i, true); closeMenu(); }));
 
 /* ---- the clock ---- */
@@ -2011,11 +2016,26 @@ $('hostOut').addEventListener('click', async ()=>{
   askRole();
 });
 $('quickPlay').addEventListener('click', quickPlay);
-// leaving a game part way: buzzers off, TV back to its QR screen
-$('toGames').addEventListener('click', ()=>{
-  room.send('lobby', {});
-  showGames();
-});
+/* Stopping a game part way is held for three seconds so a stray tap can't end
+   it: the button fills while it is held, and letting go early backs out.
+   Buzzers go off and the TV returns to its QR screen. */
+const HOLD_MS = 3000;
+(function(){
+  const b = $('toGames');
+  let t = null;
+  const stop = () => { clearTimeout(t); t = null; b.classList.remove('holding'); };
+  const start = () => {
+    if(t) return;
+    b.classList.add('holding');
+    t = setTimeout(()=>{ stop(); closeMenu(); room.send('lobby', {}); showGames(); }, HOLD_MS);
+  };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); start(); } });
+  b.addEventListener('keyup', stop);
+  b.addEventListener('blur', stop);
+})();
 
 function quickPlay(){
   game = null; roundIx = 0;
