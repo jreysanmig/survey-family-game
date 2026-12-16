@@ -597,6 +597,7 @@ const room = joinRoom(code, msg => {
   /* the card between rounds. It holds until the game master starts, so the
      room sees what is coming instead of the QR screen they joined from. */
   if(msg.type === 'roundintro'){
+    flushQueue();
     showScreen('intro');
     const n = msg.n || ++roundNo;
     roundNo = n;
@@ -618,6 +619,7 @@ const room = joinRoom(code, msg => {
     return;
   }
   if(msg.type === 'start'){
+    flushQueue();
     showScreen('stage');
     setQuestion(msg.q, !!msg.q);
     setTurn(null);
@@ -637,26 +639,45 @@ const room = joinRoom(code, msg => {
   // who is answering now
   if(msg.type === 'turn'){ setTurn(msg.team); return; }
   // the guessing team struck out; the other side gets one answer
-  if(msg.type === 'steal'){ setTurn(msg.team); showSteal(msg.team, msg.name); return; }
-  if(msg.type === 'award'){ award(msg.team, msg.points, msg.scores); showWon(msg.team, msg.points); return; }
-  if(msg.type === 'winner'){ showWinner(msg); return; }
+  if(msg.type === 'steal'){
+    enqueue(ANIM.STEAL, ()=>{ setTurn(msg.team); showSteal(msg.team, msg.name); });
+    return;
+  }
+  /* ROUND WON first, then the pot moves into the team's score. Each waits for
+     the last animation to finish. */
+  if(msg.type === 'award'){
+    enqueue(ANIM.WON, ()=>{
+      setTurn(null);
+      showWon(msg.team, msg.points);
+      if(msg.cleared){ celebrate(); Sound.fanfare(); } else Sound.roundEnd();
+    });
+    enqueue(ANIM.XFER, ()=> award(msg.team, msg.points, msg.scores));
+    return;
+  }
+  if(msg.type === 'winner'){ flushQueue(); showWinner(msg); return; }
   // the game master's clock
   if(msg.type === 'timer'){ runClock(msg.secs); return; }
   if(msg.type === 'timerstop'){ stopClock(); return; }
   if(msg.type === 'reveal'){
-    reveal(msg.i, msg.t, msg.p);
-    if(typeof msg.score === 'number') $('score').textContent = msg.score;
-    Sound.correct();
+    enqueue(ANIM.REVEAL, ()=>{
+      reveal(msg.i, msg.t, msg.p);
+      if(typeof msg.score === 'number') $('score').textContent = msg.score;
+      Sound.correct();
+    });
     return;
   }
-  // a tile the game master opens after the round — same flip, no sound
+  // a tile the game master opens without scoring it: same flip, same ding
   if(msg.type === 'show'){
-    reveal(msg.i, msg.t, msg.p, true);
+    enqueue(ANIM.REVEAL, ()=>{ reveal(msg.i, msg.t, msg.p, true); Sound.correct(); });
     return;
   }
   if(msg.type === 'showall'){
-    (msg.answers || []).forEach((a, n) =>
-      setTimeout(()=>reveal(a.i, a.t, a.p, true), n * 380));   // one after another
+    enqueue(animMs('showall', msg), ()=>{
+      (msg.answers || []).forEach((a, n) => later(()=>{      // one after another
+        reveal(a.i, a.t, a.p, true);
+        Sound.correct();
+      }, n * ANIM.STAGGER));
+    });
     return;
   }
   /* A buzzer phone pressed. The board is the only judge: the first press
@@ -675,15 +696,11 @@ const room = joinRoom(code, msg => {
     return;
   }
   if(msg.type === 'strike'){
-    strikeTo(msg.strikes);
-    flashEnds = Date.now() + FLASH_MS;
-    Sound.wrong();
+    enqueue(ANIM.FLASH, ()=>{ strikeTo(msg.strikes); Sound.wrong(); });
     return;
   }
   if(msg.type === 'roundover'){
-    stopClock();
-    if(msg.cleared){ celebrate(); Sound.fanfare(); }
-    else Sound.roundEnd();
+    stopClock();          // the cheer belongs to the ROUND WON step, which has its place in the queue
     return;
   }
   // the game master took a strike back and the round is live again
@@ -692,8 +709,9 @@ const room = joinRoom(code, msg => {
      whose turn it is and both scores. */
   if(msg.type === 'sync'){
     awardRun++;
+    flushQueue();
     stopParty(); hideSteal(); stopClock();
-    strikeTo(0); flashEnds = 0;
+    strikeTo(0);
     const open = new Map((msg.tiles || []).map(t => [t.i, t]));
     document.querySelectorAll('.slot').forEach((slot, i) => {
       const t = open.get(i);
@@ -707,6 +725,7 @@ const room = joinRoom(code, msg => {
     return;
   }
   if(msg.type === 'resume'){
+    flushQueue();
     stopParty();
     hideSteal();
     if(typeof msg.team === 'number') setTurn(msg.team);
@@ -714,6 +733,7 @@ const room = joinRoom(code, msg => {
     return;
   }
   if(msg.type === 'lobby'){
+    flushQueue();
     stopClock();
     showScreen('lobby');
     setStatus('Game master connected', true);
@@ -749,19 +769,18 @@ function setTurn(team){
 
 /* CHANCE TO STEAL waits for the strike tiles to fade, then holds three
    seconds. */
-const FLASH_MS = 3000, STEAL_MS = 3000;
-let flashEnds = 0, stealT1 = null, stealT2 = null;
+const STEAL_MS = ANIM.STEAL;
+let stealT1 = null, stealT2 = null;
 function showSteal(team, name){
   hideSteal();
-  const wait = Math.max(0, flashEnds - Date.now());
-  stealT1 = setTimeout(()=>{
+  {
     $('stealWho').textContent = name || '';
     $('stealWho').className = team === 1 ? 'b' : '';
     $('steal').hidden = false;
     restart($('steal').querySelector('b'), $('stealWho'));
     Sound.roundIntro();
     stealT2 = setTimeout(hideSteal, STEAL_MS);
-  }, wait);
+  }
 }
 function hideSteal(){
   clearTimeout(stealT1); clearTimeout(stealT2);
@@ -771,12 +790,11 @@ function hideSteal(){
 
 /* The team that took the round: its colour on a stamped card and its name pill
    glowing, once any strike X's have cleared. */
-const WON_MS = 3200;
+const WON_MS = ANIM.WON;
 let wonT1 = null, wonT2 = null;
 function showWon(team, points){
   hideWon();
-  const wait = Math.max(0, flashEnds - Date.now());
-  wonT1 = setTimeout(()=>{
+  {
     clearTimeout(stealT1); clearTimeout(stealT2);     // a steal banner has no place once it is decided
     $('steal').hidden = true;
     const name = $(team === 1 ? 'nameB' : 'nameA').textContent || '';
@@ -787,7 +805,7 @@ function showWon(team, points){
     restart($('won').querySelector('b'), $('wonWho'));
     $(team === 1 ? 'teamB' : 'teamA').classList.add('won');
     wonT2 = setTimeout(hideWon, WON_MS);
-  }, wait);
+  }
 }
 function hideWon(){
   clearTimeout(wonT1); clearTimeout(wonT2);
@@ -804,13 +822,31 @@ function paintScores(scores){
 
 /* The pot goes to a team: the board total counts down as that team's score
    counts up, and the box pops. */
+/* One animation at a time. Each message that animates joins this line and
+   starts when the one before it has finished, so a reveal never overlaps the
+   X's, the steal banner or the ROUND WON card. */
+let animQ = [], animTimer = null, laterIds = [];
+function enqueue(ms, fn){ animQ.push({ ms, fn }); pumpQueue(); }
+function pumpQueue(){
+  if(animTimer !== null || !animQ.length) return;
+  const s = animQ.shift();
+  s.fn();
+  animTimer = setTimeout(()=>{ animTimer = null; pumpQueue(); }, s.ms);
+}
+function later(fn, ms){ laterIds.push(setTimeout(fn, ms)); }
+function flushQueue(){
+  animQ = [];
+  clearTimeout(animTimer); animTimer = null;
+  laterIds.forEach(clearTimeout); laterIds = [];
+}
+
 let awardRun = 0;
 function award(team, points, scores){
   const run = ++awardRun;
   const box = $(team === 1 ? 'scoreB' : 'scoreA');
   const to = scores ? scores[team] : (Number(box.textContent) || 0) + points;
   const from = to - points, pot = Number($('score').textContent) || 0;
-  const t0 = performance.now(), dur = 1200;
+  const t0 = performance.now(), dur = ANIM.XFER;
   const step = now => {
     if(run !== awardRun) return;                 // a restore overtook this count-up
     const k = Math.min(1, (now - t0) / dur);

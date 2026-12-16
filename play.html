@@ -312,6 +312,9 @@ button:disabled{opacity:.4;cursor:default}
 .hud .t em{font-style:normal;min-height:1.3em;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--red);white-space:nowrap}
 .hud .t.turn{outline:3px solid var(--ink);outline-offset:-3px;background:#fff}
 body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+/* the TV is mid-animation: nothing on the phone answers until it is done */
+body.busy .dock button, body.busy .found li, body.busy #teamTog button, body.busy #moreBtn,
+body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-events:none;opacity:.45}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid var(--line);
   padding:10px max(18px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 .dock .in{max-width:620px;margin:0 auto;display:flex;gap:9px}
@@ -943,6 +946,26 @@ function watchForTv(){
   }, 6000);
 }
 
+/* The TV plays its animations one at a time. This keeps the same clock, so the
+   phone locks its buttons while the room is still watching an X, a reveal, the
+   steal banner, ROUND WON or the round card, and wakes up when they are done. */
+let busyUntil = 0, busyTimer = null;
+const isBusy = () => Date.now() < busyUntil;
+function paintBusy(){
+  const left = busyUntil - Date.now();
+  document.body.classList.toggle('busy', left > 0);
+  clearTimeout(busyTimer);
+  if(left > 0) busyTimer = setTimeout(paintBusy, left + 20);
+  else if(typeof paintLive === 'function' && current && !$('live').hidden) paintLive();
+}
+function trackAnim(type, data){
+  if(type === 'sync' || type === 'start' || type === 'lobby' || type === 'winner'){ busyUntil = 0; paintBusy(); return; }
+  const ms = animMs(type, data || {});
+  if(!ms) return;
+  busyUntil = Math.max(Date.now(), busyUntil) + ms;     // the TV queues them, so they add up
+  paintBusy();
+}
+
 const room = joinRoom(code, msg => {
   if(msg.type === 'tv-here'){
     tvSeen = true;
@@ -978,6 +1001,8 @@ const room = joinRoom(code, msg => {
     }
   }
 });
+const rawSend = room.send;
+room.send = (type, data) => { trackAnim(type, data); return rawSend(type, data); };
 
 paintSound();
 
@@ -1152,7 +1177,7 @@ function resetRound(){
 /* After the round card has had its moment the board goes up on its own, with
    the question hidden and the buzzers live. Start Face-off waits for that, then
    puts the question up. */
-const INTRO_MS = 3500;
+const INTRO_MS = ANIM.INTRO;
 let boardUp = false, boardTimer = null;
 
 function pushBoard(){
@@ -1457,7 +1482,7 @@ function award(team, how){
   roundOver = true;
   guessing = team;
   stopTimer(true);
-  room.send('award', { team, points, scores: teamScore.slice() });
+  room.send('award', { team, points, scores: teamScore.slice(), cleared: how === 'cleared' });
   room.send('roundover', { cleared: how === 'cleared' });
   const sum = mult > 1 ? ' (' + score + ' × ' + mult + ')' : '';
   say((how === 'stole' ? teamLabel(team) + ' stole it! ' :
@@ -1552,7 +1577,7 @@ if(typeof Host !== 'undefined'){
 
 $('guessForm').addEventListener('submit', e=>{
   e.preventDefault();
-  if(!current || !['faceoff', 'play', 'steal'].includes(phase)) return;
+  if(!current || isBusy() || !['faceoff', 'play', 'steal'].includes(phase)) return;
   const raw = $('guess').value.trim();
   if(!raw) return;
   $('guess').value = '';
@@ -1614,13 +1639,13 @@ const undoStack = [];
 const modalOpen = () => !$('typeModal').hidden || !$('menu').hidden || !$('ppModal').hidden;
 
 function ask(label, tone, run, row){
-  if(modalOpen()) return;
+  if(modalOpen() || isBusy()) return;
   pending = { label, tone, run, row: row === undefined ? null : row };
   paintLive();
 }
 $('pdOk').addEventListener('click', ()=>{
   const p = pending;
-  if(!p) return;
+  if(!p || isBusy()) return;
   pending = null;
   p.run();
   paintLive();
@@ -1652,6 +1677,7 @@ function syncTV(){
 }
 
 function undo(){
+  if(isBusy()) return;
   const s = undoStack.pop();
   if(!s) return;
   if(tTimer !== null) stopTimer();
