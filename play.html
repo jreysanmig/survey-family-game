@@ -272,6 +272,8 @@ button:disabled{opacity:.4;cursor:default}
   border:2px solid #fff}
 .buzzed .lamp.b{background:#FF57B4}
 .teamtog{margin-top:14px}
+.teamtog.nudge{animation:nudge .45s}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .teamtog label{margin:0 0 6px}
 .tt{display:flex;gap:9px}
 .tt button{flex:1;min-width:0;padding:16px 8px;background:var(--slot);color:var(--ink);font-size:16px;
@@ -664,7 +666,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 <div class="modal" id="menu" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="More">
     <div id="mnTeam" hidden>
-      <label>Guessing team</label>
+      <label id="mnTeamLabel">Guessing team</label>
       <div class="tt">
         <button type="button" id="mtog0" class="a"></button>
         <button type="button" id="mtog1" class="b"></button>
@@ -996,6 +998,8 @@ const room = joinRoom(code, msg => {
     // a phone that just connected, or came back, is told where things stand
     if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); return; }
     if(msg.type === 'buzz' && !$('live').hidden){
+      // the first buzz of a face-off says who is answering first
+      if(phase === 'faceoff' && faceTurn === null && !isBusy()) setFaceTurn(msg.team === 1 ? 1 : 0);
       showBuzzed(msg.name || teamLabel(msg.team === 1 ? 1 : 0), msg.team === 1 ? 1 : 0);
       return;
     }
@@ -1152,6 +1156,8 @@ $('peek').addEventListener('click', ()=>{ peeking = !peeking; paintPeek(); });
 let phase = 'idle';
 let guessing = null;          // the team answering now, 0 or 1
 let faceWinner = null;        // who won the face-off, while Pass or Play is asked
+let faceTurn = null;          // the team answering in the face-off now (null until someone buzzes or is picked)
+let faceTries = [null, null]; // each team's face-off answer: its rank on the board, or Infinity for a miss
 let stealFrom = null;         // the team that struck out and may lose the pot
 let lastAward = null;         // { team, points }, so a mistake can be taken back
 let showAnswers = true;       // the host's own list of answers; hide it if the room can see the phone
@@ -1163,6 +1169,7 @@ function resetRound(){
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
   endedByStrike = false; undoStack.length = 0; pending = null;
   guessing = null; faceWinner = null; stealFrom = null; lastAward = null;
+  faceTurn = null; faceTries = [null, null];
   lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? multFor(roundIx) : 1;     // from the round's place, never stored
@@ -1216,7 +1223,7 @@ $('start').addEventListener('click', ()=>{
   introNo++;
   room.send('question', { q: current.q });
   phase = 'faceoff';
-  say('Tap what they say, or Type it. Then pick who won.', 'note');
+  say('Who buzzed first? Tap their team, then their answer.', 'note');
   only('live');
   paintLive();
 });
@@ -1240,20 +1247,22 @@ function paintLive(){
 
   // the team choice only exists when a team has to be chosen
   $('teamTog').hidden = !(phase === 'faceoff' || phase === 'claim');
-  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?' : 'Who won the face-off?';
+  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
+    : faceTurn === null ? 'Who is answering the face-off?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
   [0, 1].forEach(i => {
     $('tog' + i).textContent = teamLabel(i);
     const m = $('mtog' + i);
     m.textContent = teamLabel(i);
-    m.classList.toggle('on', guessing === i);
+    m.classList.toggle('on', phase === 'faceoff' ? false : guessing === i);
   });
 
   // the team that is answering is marked in its own score box, with its strikes
   const turn = phase === 'play' || phase === 'steal';
   [0, 1].forEach(i => {
-    const mine = turn && guessing === i;
+    const faceMine = phase === 'faceoff' && faceTurn === i;
+    const mine = (turn && guessing === i) || faceMine;
     $(i ? 'boxB' : 'boxA').classList.toggle('turn', mine);
-    $(i ? 'subB' : 'subA').textContent = !mine ? '' : phase === 'steal' ? 'STEAL'
+    $(i ? 'subB' : 'subA').textContent = !mine ? '' : faceMine ? 'ANSWERING' : phase === 'steal' ? 'STEAL'
       : Array.from({ length: strikeCap }, (_, k) => k < strikes ? '\u2715' : '\u25CB').join(' ');
   });
 
@@ -1375,13 +1384,51 @@ $('revealNext').addEventListener('click', ()=>{
 });
 
 /* ---- the face-off winner, and Pass or Play ---- */
-function pickTeam(i){
+/* The face-off is judged here, not by the host's memory: whoever is answering
+   has their answer's rank recorded, the other side gets their try, the higher
+   rank wins, and if nobody is on the board it is the same question with new
+   contestants. */
+function setFaceTurn(i){
+  faceTurn = i;
+  room.send('turn', { team: i });
+  say(teamLabel(i) + ' answers: tap it or Type it.', 'note');
+  paintLive();
+}
+
+function openPassPlay(i, why){
+  faceWinner = i;
+  $('ppHead').textContent = teamLabel(i) + ' won the face-off' + (why ? ' (' + why + ')' : '');
+  $('ppPass').textContent = 'Pass';
+  $('ppPlay').textContent = 'Play';
+  $('ppModal').hidden = false;
+}
+
+function faceJudge(){
+  if(phase !== 'faceoff' || faceTurn === null) return;
+  const t = faceTurn, o = 1 - t, mine = faceTries[t];
+  if(mine === 0){ openPassPlay(t, 'top answer'); return; }
+  if(faceTries[o] === null){
+    faceTurn = o;
+    room.send('turn', { team: o });
+    say(mine === Infinity ? teamLabel(t) + ' missed. ' + teamLabel(o) + ' answers.'
+      : teamLabel(t) + ' is #' + (mine + 1) + '. ' + teamLabel(o) + ' can beat it.', 'note');
+    return;
+  }
+  const a = faceTries[0], b = faceTries[1];
+  if(a === Infinity && b === Infinity){
+    faceTries = [null, null]; faceTurn = null;
+    room.send('turn', { team: null });
+    say('Neither is on the board. Same question: two new contestants, then who buzzed first?', 'bad');
+    return;
+  }
+  const w = a < b ? 0 : 1;
+  openPassPlay(w, 'higher answer');
+}
+
+function pickTeam(i, force){
   if(phase === 'faceoff'){
-    faceWinner = i;
-    $('ppHead').textContent = teamLabel(i) + ' won the face-off';
-    $('ppPass').textContent = 'Pass';
-    $('ppPlay').textContent = 'Play';
-    $('ppModal').hidden = false;
+    if(force){ openPassPlay(i, 'host\u2019s call'); return; }
+    setFaceTurn(i);
     return;
   }
   if(phase === 'claim'){ checkpoint('Gave the board'); guessing = i; award(i, 'cleared'); return; }
@@ -1419,6 +1466,7 @@ function correct(i, phrase){
   if(tTimer !== null) stopTimer();
   revealed.push(i);
   score += ans.p;
+  if(phase === 'faceoff' && faceTurn !== null) faceTries[faceTurn] = i;
   room.send('reveal', { i, t: ans.t, p: ans.p, score });
   say('✔  ' + ans.t + ' — ' + ans.p + (phrase ? '' : ''), 'good');
   $('timeup').hidden = true;
@@ -1430,6 +1478,7 @@ function correct(i, phrase){
       say('Board cleared in the face-off. Who gets it?', 'note');
     }
   }
+  if(phase === 'faceoff') faceJudge();
   paintLive();
 }
 
@@ -1440,6 +1489,9 @@ function wrong(label, snapped){
   if(phase === 'faceoff'){
     room.send('strike', { strikes: 1 });          // a big X, but not a strike
     say('✕  ' + label + ' (face-off, no strike)', 'bad');
+    if(faceTurn !== null) faceTries[faceTurn] = Infinity;
+    faceJudge();
+    paintLive();
     return;
   }
   if(phase === 'play'){
@@ -1638,8 +1690,14 @@ const undoStack = [];
 
 const modalOpen = () => !$('typeModal').hidden || !$('menu').hidden || !$('ppModal').hidden;
 
+const ASK_FREE = new Set(['Reveal', 'Show']);       // nothing to judge
 function ask(label, tone, run, row){
   if(modalOpen() || isBusy()) return;
+  if(phase === 'faceoff' && faceTurn === null && !ASK_FREE.has(label.split(' ')[0])){
+    say('Who is answering? Tap a team first.', 'bad');
+    $('teamTog').classList.remove('nudge'); void $('teamTog').offsetWidth; $('teamTog').classList.add('nudge');
+    return;
+  }
   pending = { label, tone, run, row: row === undefined ? null : row };
   paintLive();
 }
@@ -1655,7 +1713,7 @@ $('pdCancel').addEventListener('click', ()=>{ pending = null; paintLive(); });
 function checkpoint(label){
   pending = null;
   undoStack.push({
-    label, phase, guessing, faceWinner, stealFrom,
+    label, phase, guessing, faceWinner, stealFrom, faceTurn, faceTries: faceTries.slice(),
     lastAward: lastAward ? Object.assign({}, lastAward) : null,
     revealed: revealed.slice(), strikes, score, roundOver, endedByStrike,
     wrongs: [...wrongs], lateShown: [...lateShown], teamScore: teamScore.slice(),
@@ -1671,7 +1729,7 @@ function syncTV(){
     .concat([...lateShown].map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p, late: true })));
   room.send('sync', {
     tiles, pot: phase === 'done' ? 0 : score,
-    turn: (phase === 'play' || phase === 'steal') ? guessing : null,
+    turn: (phase === 'play' || phase === 'steal') ? guessing : phase === 'faceoff' ? faceTurn : null,
     scores: teamScore.slice()
   });
 }
@@ -1684,6 +1742,7 @@ function undo(){
   pending = null;
   phase = s.phase; guessing = s.guessing; stealFrom = s.stealFrom; lastAward = s.lastAward;
   faceWinner = phase === 'faceoff' ? null : s.faceWinner;
+  faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = (s.faceTries || [null, null]).slice();
   revealed = s.revealed.slice(); strikes = s.strikes; score = s.score;
   roundOver = s.roundOver; endedByStrike = s.endedByStrike;
   wrongs.clear(); s.wrongs.forEach(w => wrongs.add(w));
@@ -1713,7 +1772,8 @@ $('typeModal').addEventListener('click', e => { if(e.target === $('typeModal')) 
 /* ---- the rest of the controls ---- */
 function openMenu(){
   const inLive = !$('live').hidden;
-  $('mnTeam').hidden = !(phase === 'play' || phase === 'steal');
+  $('mnTeam').hidden = !(phase === 'play' || phase === 'steal' || phase === 'faceoff');
+  $('mnTeamLabel').textContent = phase === 'faceoff' ? 'Face-off winner (your call)' : 'Guessing team';
   $('mnClock').hidden = !inLive;
   const last = undoStack[undoStack.length - 1];
   $('undoBtn').hidden = !inLive;
@@ -1728,7 +1788,7 @@ $('moreBtn').addEventListener('click', openMenu);
 $('menuClose').addEventListener('click', closeMenu);
 $('menu').addEventListener('click', e => { if(e.target === $('menu')) closeMenu(); });
 ['another', 'browse', 'toGames'].forEach(id => $(id).addEventListener('click', closeMenu));
-[0, 1].forEach(i => $('mtog' + i).addEventListener('click', ()=>{ pickTeam(i); closeMenu(); }));
+[0, 1].forEach(i => $('mtog' + i).addEventListener('click', ()=>{ pickTeam(i, true); closeMenu(); }));
 
 /* ---- the clock ---- */
 /* The host starts it, the TV counts it down, and running out does nothing on
@@ -2442,7 +2502,7 @@ function saveGame(){
     v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
     game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
-    phase, guessing, faceWinner, stealFrom, lastAward,
+    phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
     wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
     verdict: { t: $('verdict').textContent, c: $('verdict').className },
@@ -2491,6 +2551,7 @@ function resumeGame(){
   } else {
     resetRound();
     phase = s.phase === 'buzz' ? 'faceoff' : s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
+    faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = s.faceTries || [null, null];
     stealFrom = s.stealFrom; lastAward = s.lastAward;
     revealed = s.revealed || []; strikes = s.strikes || 0; score = s.score || 0;
     roundOver = !!s.roundOver; endedByStrike = !!s.endedByStrike;
