@@ -39,7 +39,7 @@ it: a bar at the bottom shows what will happen and the host confirms it with OK
 (or cancels). Row taps are ignored while the Type box or the menu is open. The
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
-board. The host can also switch the guessing team from the menu. Tapping an
+board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an
 answer or Wrong also stops the clock; when the clock runs out the TV takes TIME!
 away after the sound.
 
