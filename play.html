@@ -141,10 +141,6 @@ textarea{resize:vertical;min-height:76px}
 .rowline input.p{width:76px;flex:none;text-align:center}
 
 
-.statusrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:2.4em}
-.statusrow .verdict{margin:0;min-height:0;flex:0 1 auto}
-.statusrow #fixBtn{width:auto;flex:none;padding:8px 12px;font-family:var(--font-body);font-size:13px;font-weight:800;
-  background:var(--paper);border:2px solid var(--ink);color:var(--ink)}
 .verdict{margin-top:14px;font-size:17px;font-weight:800;min-height:1.5em;text-align:center}
 button:disabled{opacity:.4;cursor:default}
 .verdict.good{color:var(--green)}
@@ -276,6 +272,8 @@ button:disabled{opacity:.4;cursor:default}
   border:2px solid #fff}
 .buzzed .lamp.b{background:#FF57B4}
 .teamtog{margin-top:14px}
+.teamtog.nudge{animation:nudge .45s}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .teamtog label{margin:0 0 6px}
 .tt{display:flex;gap:9px}
 .tt button{flex:1;min-width:0;padding:16px 8px;background:var(--slot);color:var(--ink);font-size:16px;
@@ -316,6 +314,9 @@ button:disabled{opacity:.4;cursor:default}
 .hud .t em{font-style:normal;min-height:1.3em;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--red);white-space:nowrap}
 .hud .t.turn{outline:3px solid var(--ink);outline-offset:-3px;background:#fff}
 body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+/* the TV is mid-animation: nothing on the phone answers until it is done */
+body.busy .dock button, body.busy .found li, body.busy #teamTog button, body.busy #moreBtn,
+body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-events:none;opacity:.45}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid var(--line);
   padding:10px max(18px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 .dock .in{max-width:620px;margin:0 auto;display:flex;gap:9px}
@@ -324,6 +325,11 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
   justify-content:center;gap:6px;white-space:nowrap}
 .dock button.go{flex:3;font-size:18px;padding:18px}
 .dock button.two{flex:2;white-space:normal;line-height:1.1;font-size:14px;text-align:center}
+.dock #pdCancel{flex:1;background:var(--slot)}
+.dock #pdOk{flex:3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock #pdOk.bad{background:var(--red)}
+.dock #pdOk.plain{background:var(--ink)}
+.found li.sel{background:#e8f0ff;outline:3px solid var(--blue);outline-offset:-3px}
 .dock .more{flex:none;width:54px;padding:0;font-size:24px;line-height:1;background:var(--slot)}
 .dock .wrong{background:var(--paper);border:2px solid var(--red);color:var(--red)}
 .dock .clock{background:var(--ink);color:#fff;font-variant-numeric:tabular-nums}
@@ -506,9 +512,10 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
   <div id="wizRound" hidden>
     <div class="wizhead">
       <h2 id="wizTitle">Round 1</h2>
-      <span class="worthtag" id="wizWorth"></span>
       <em id="wizOf"></em>
     </div>
+    <label for="wizMult">Worth</label>
+    <div class="pills" id="wizMult"></div>
     <div class="mover" id="wizMover">
       <button type="button" id="wizEarlier" aria-label="Swap with the round before">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -593,10 +600,7 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <button type="button" id="buzzReset">Clear</button>
   </div>
 
-  <div class="statusrow">
-    <div class="verdict note" id="verdict"></div>
-    <button type="button" id="fixBtn" hidden>Was right?</button>
-  </div>
+  <div class="verdict note" id="verdict"></div>
 
   <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
@@ -634,6 +638,10 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
         <span id="tleft"></span></button>
       <button type="button" class="type" id="typeBtn">Type</button>
     </div>
+    <div class="grp" id="dockConfirm" hidden>
+      <button type="button" id="pdCancel">Cancel</button>
+      <button type="button" class="go" id="pdOk"></button>
+    </div>
     <div class="grp" id="dockDone" hidden>
       <button type="button" class="go" id="revealNext">Reveal next</button>
       <button type="button" class="two" id="revealAll">Reveal rest</button>
@@ -659,7 +667,7 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 <div class="modal" id="menu" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="More">
     <div id="mnTeam" hidden>
-      <label>Guessing team</label>
+      <label id="mnTeamLabel">Guessing team</label>
       <div class="tt">
         <button type="button" id="mtog0" class="a"></button>
         <button type="button" id="mtog1" class="b"></button>
@@ -670,6 +678,7 @@ body.docked{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <input id="tsecs" type="number" min="3" max="120" step="1" value="5" inputmode="numeric">
     </div>
     <div class="menubtns">
+      <button type="button" id="undoBtn">Undo</button>
       <button type="button" id="another">Another question</button>
       <button type="button" id="browse">Browse all questions</button>
       <button type="button" id="toGames">Back to my games</button>
@@ -877,7 +886,7 @@ let current = null, revealed = [], strikes = 0, score = 0, roundOver = false;
 let strikeCap = STRIKE_LIMIT;   // the running game's, not the default
 let mult = 1;                   // what this round pays
 let introNo = 0;                // rounds started tonight, for the card between them
-let lastWrong = null, endedByStrike = false;
+let endedByStrike = false;
 const wrongs = new Set();
 
 function setStatus(t, live){ $('status').textContent = t; $('dot').classList.toggle('live', !!live); }
@@ -940,6 +949,26 @@ function watchForTv(){
   }, 6000);
 }
 
+/* The TV plays its animations one at a time. This keeps the same clock, so the
+   phone locks its buttons while the room is still watching an X, a reveal, the
+   steal banner, ROUND WON or the round card, and wakes up when they are done. */
+let busyUntil = 0, busyTimer = null;
+const isBusy = () => Date.now() < busyUntil;
+function paintBusy(){
+  const left = busyUntil - Date.now();
+  document.body.classList.toggle('busy', left > 0);
+  clearTimeout(busyTimer);
+  if(left > 0) busyTimer = setTimeout(paintBusy, left + 20);
+  else if(typeof paintLive === 'function' && current && !$('live').hidden) paintLive();
+}
+function trackAnim(type, data){
+  if(type === 'sync' || type === 'start' || type === 'lobby' || type === 'winner'){ busyUntil = 0; paintBusy(); return; }
+  const ms = animMs(type, data || {});
+  if(!ms) return;
+  busyUntil = Math.max(Date.now(), busyUntil) + ms;     // the TV queues them, so they add up
+  paintBusy();
+}
+
 const room = joinRoom(code, msg => {
   if(msg.type === 'tv-here'){
     tvSeen = true;
@@ -970,11 +999,15 @@ const room = joinRoom(code, msg => {
     // a phone that just connected, or came back, is told where things stand
     if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); return; }
     if(msg.type === 'buzz' && !$('live').hidden){
+      // the first buzz of a face-off says who is answering first
+      if(phase === 'faceoff' && faceTurn === null && !isBusy()) setFaceTurn(msg.team === 1 ? 1 : 0);
       showBuzzed(msg.name || teamLabel(msg.team === 1 ? 1 : 0), msg.team === 1 ? 1 : 0);
       return;
     }
   }
 });
+const rawSend = room.send;
+room.send = (type, data) => { trackAnim(type, data); return rawSend(type, data); };
 
 paintSound();
 
@@ -1124,6 +1157,8 @@ $('peek').addEventListener('click', ()=>{ peeking = !peeking; paintPeek(); });
 let phase = 'idle';
 let guessing = null;          // the team answering now, 0 or 1
 let faceWinner = null;        // who won the face-off, while Pass or Play is asked
+let faceTurn = null;          // the team answering in the face-off now (null until someone buzzes or is picked)
+let faceTries = [null, null]; // each team's face-off answer: its rank on the board, or Infinity for a miss
 let stealFrom = null;         // the team that struck out and may lose the pot
 let lastAward = null;         // { team, points }, so a mistake can be taken back
 let showAnswers = true;       // the host's own list of answers; hide it if the room can see the phone
@@ -1133,11 +1168,12 @@ const teamLabel = i => teamNames[i] || DEFAULT_TEAMS[i];
 
 function resetRound(){
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
-  endedByStrike = false; clearFix();
+  endedByStrike = false; undoStack.length = 0; pending = null;
   guessing = null; faceWinner = null; stealFrom = null; lastAward = null;
+  faceTurn = null; faceTries = [null, null];
   lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
-  mult = game ? multFor(roundIx) : 1;     // from the round's place, never stored
+  mult = game ? roundMult(roundIx) : 1;
   showAnswers = true;
   $('mScore').textContent = 0;
   $('next').hidden = true;
@@ -1149,7 +1185,7 @@ function resetRound(){
 /* After the round card has had its moment the board goes up on its own, with
    the question hidden and the buzzers live. Start Face-off waits for that, then
    puts the question up. */
-const INTRO_MS = 3500;
+const INTRO_MS = ANIM.INTRO;
 let boardUp = false, boardTimer = null;
 
 function pushBoard(){
@@ -1188,7 +1224,7 @@ $('start').addEventListener('click', ()=>{
   introNo++;
   room.send('question', { q: current.q });
   phase = 'faceoff';
-  say('Tap what they say, or Type it. Then pick who won.', 'note');
+  say('Who buzzed first? Tap their team, then their answer.', 'note');
   only('live');
   paintLive();
 });
@@ -1212,20 +1248,22 @@ function paintLive(){
 
   // the team choice only exists when a team has to be chosen
   $('teamTog').hidden = !(phase === 'faceoff' || phase === 'claim');
-  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?' : 'Who won the face-off?';
+  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
+    : faceTurn === null ? 'Who is answering the face-off?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
   [0, 1].forEach(i => {
     $('tog' + i).textContent = teamLabel(i);
     const m = $('mtog' + i);
     m.textContent = teamLabel(i);
-    m.classList.toggle('on', guessing === i);
+    m.classList.toggle('on', phase === 'faceoff' ? false : guessing === i);
   });
 
   // the team that is answering is marked in its own score box, with its strikes
   const turn = phase === 'play' || phase === 'steal';
   [0, 1].forEach(i => {
-    const mine = turn && guessing === i;
+    const faceMine = phase === 'faceoff' && faceTurn === i;
+    const mine = (turn && guessing === i) || faceMine;
     $(i ? 'boxB' : 'boxA').classList.toggle('turn', mine);
-    $(i ? 'subB' : 'subA').textContent = !mine ? '' : phase === 'steal' ? 'STEAL'
+    $(i ? 'subB' : 'subA').textContent = !mine ? '' : faceMine ? 'ANSWERING' : phase === 'steal' ? 'STEAL'
       : Array.from({ length: strikeCap }, (_, k) => k < strikes ? '\u2715' : '\u25CB').join(' ');
   });
 
@@ -1241,9 +1279,15 @@ function paintDock(){
   const d = $('dock');
   d.hidden = !(onPick || onLive);
   document.body.classList.toggle('docked', !d.hidden);
-  $('dockPick').hidden = !onPick;
-  $('dockAns').hidden = !(onLive && ['faceoff', 'play', 'steal'].includes(phase));
-  const over = onLive && phase === 'done';
+  $('dockPick').hidden = !onPick || !!pending;
+  $('dockAns').hidden = !(onLive && ['faceoff', 'play', 'steal'].includes(phase)) || !!pending;
+  $('dockConfirm').hidden = !(onLive && pending);
+  $('moreBtn').hidden = !!pending;
+  if(pending){
+    $('pdOk').textContent = pending.label;
+    $('pdOk').className = 'go ' + pending.tone;
+  }
+  const over = onLive && phase === 'done' && !pending;
   $('dockDone').hidden = !over;
   if(over){
     // answers still hidden: reveal them (one, or the rest); all shown: on to the next round
@@ -1274,20 +1318,25 @@ function paintHostBoard(){
   btn.textContent = showAnswers ? 'Hide answers' : 'Show answers';
   btn.setAttribute('aria-pressed', String(showAnswers));
   const done = phase === 'done';
-  const canScore = phase === 'faceoff' || phase === 'play' || phase === 'steal' || fixMode;
+  const canScore = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   current.answers.forEach((a, i) => {
     const li = document.createElement('li');
     const open = revealed.includes(i);
     const see = open || showAnswers || done;
     const tappable = !open && see && !lateShown.has(i) && (canScore || done);
-    li.className = open ? '' : lateShown.has(i) ? 'late' : tappable ? 'tap' + (canScore ? '' : ' eye')
+    li.className = open ? '' : lateShown.has(i) ? 'late' : tappable ? 'tap' + (canScore ? '' : ' eye') + (pending && pending.row === i ? ' sel' : '')
       : see ? 'hidden-ans' : 'cover';
     li.innerHTML = '<span class="num"></span><span class="label"></span><span class="pts"></span>';
     li.querySelector('.num').textContent = i + 1;
     li.querySelector('.label').textContent = see ? a.t : 'Hidden';
     li.querySelector('.pts').textContent = see ? a.p : '';
     if(tappable){
-      const go = ()=> fixMode ? acceptFix(i) : canScore ? correct(i, null) : revealLate(i);
+      const go = ()=>{
+        if(modalOpen()) return;
+        if(pending && pending.row === i){ pending = null; paintLive(); return; }   // tap again to let go
+        if(canScore) ask('Count "' + a.t + '"', 'good', ()=> correct(i, null), i);
+        else ask('Show "' + a.t + '" on the TV', 'plain', ()=> revealLate(i), i);
+      };
       li.tabIndex = 0;
       li.setAttribute('role', 'button');
       li.setAttribute('aria-label', (canScore ? 'Count "' : 'Show "') + a.t + (canScore ? '" as right' : '" on the TV'));
@@ -1308,41 +1357,85 @@ const unrevealed = () => current.answers.map((_, i) => i).filter(i => !revealed.
 
 function revealLate(i){
   if(revealed.includes(i) || lateShown.has(i)) return;
+  checkpoint('Showed "' + current.answers[i].t + '"');
   lateShown.add(i);
   const a = current.answers[i];
   room.send('show', { i, t: a.t, p: a.p });
   paintLive();
 }
 
-$('revealAll').addEventListener('click', ()=>{
+function revealRest(){
   const left = current.answers
     .map((a, i) => ({ i, t: a.t, p: a.p }))
     .filter(a => !revealed.includes(a.i) && !lateShown.has(a.i));
   if(!left.length) return;
+  checkpoint('Revealed the rest');
   left.forEach(a => lateShown.add(a.i));
   room.send('showall', { answers: left });
   paintLive();
-});
+}
+$('revealAll').addEventListener('click', ()=> ask('Reveal the rest', 'plain', revealRest));
 
 // one answer at a time, from the bottom of the board up
 $('revealNext').addEventListener('click', ()=>{
   const left = unrevealed();
-  if(left.length) revealLate(left[left.length - 1]);
+  if(!left.length) return;
+  const i = left[left.length - 1];
+  ask('Show "' + current.answers[i].t + '"', 'plain', ()=> revealLate(i));
 });
 
 /* ---- the face-off winner, and Pass or Play ---- */
-function pickTeam(i){
-  if(phase === 'faceoff'){
-    faceWinner = i;
-    $('ppHead').textContent = teamLabel(i) + ' won the face-off';
-    $('ppPass').textContent = 'Pass';
-    $('ppPlay').textContent = 'Play';
-    $('ppModal').hidden = false;
+/* The face-off is judged here, not by the host's memory: whoever is answering
+   has their answer's rank recorded, the other side gets their try, the higher
+   rank wins, and if nobody is on the board it is the same question with new
+   contestants. */
+function setFaceTurn(i){
+  faceTurn = i;
+  room.send('turn', { team: i });
+  say(teamLabel(i) + ' answers: tap it or Type it.', 'note');
+  paintLive();
+}
+
+function openPassPlay(i, why){
+  faceWinner = i;
+  $('ppHead').textContent = teamLabel(i) + ' won the face-off' + (why ? ' (' + why + ')' : '');
+  $('ppPass').textContent = 'Pass';
+  $('ppPlay').textContent = 'Play';
+  $('ppModal').hidden = false;
+}
+
+function faceJudge(){
+  if(phase !== 'faceoff' || faceTurn === null) return;
+  const t = faceTurn, o = 1 - t, mine = faceTries[t];
+  if(mine === 0){ openPassPlay(t, 'top answer'); return; }
+  if(faceTries[o] === null){
+    faceTurn = o;
+    room.send('turn', { team: o });
+    say(mine === Infinity ? teamLabel(t) + ' missed. ' + teamLabel(o) + ' answers.'
+      : teamLabel(t) + ' is #' + (mine + 1) + '. ' + teamLabel(o) + ' can beat it.', 'note');
     return;
   }
-  if(phase === 'claim'){ guessing = i; award(i, 'cleared'); return; }
+  const a = faceTries[0], b = faceTries[1];
+  if(a === Infinity && b === Infinity){
+    faceTries = [null, null]; faceTurn = null;
+    room.send('turn', { team: null });
+    say('Neither is on the board. Same question: two new contestants, then who buzzed first?', 'bad');
+    return;
+  }
+  const w = a < b ? 0 : 1;
+  openPassPlay(w, 'higher answer');
+}
+
+function pickTeam(i, force){
+  if(phase === 'faceoff'){
+    if(force){ openPassPlay(i, 'host\u2019s call'); return; }
+    setFaceTurn(i);
+    return;
+  }
+  if(phase === 'claim'){ checkpoint('Gave the board'); guessing = i; award(i, 'cleared'); return; }
   if(phase === 'play' || phase === 'steal'){
     // the host overruling who is answering; nothing else changes
+    checkpoint('Switched team');
     guessing = i;
     sendTurn();
     say(teamLabel(i) + ' is answering.', 'note');
@@ -1353,6 +1446,7 @@ $('tog0').addEventListener('click', ()=> pickTeam(0));
 $('tog1').addEventListener('click', ()=> pickTeam(1));
 
 function beginPlay(team){
+  checkpoint('Pass / Play');
   $('ppModal').hidden = true;
   guessing = team;
   phase = 'play';
@@ -1368,10 +1462,12 @@ $('ppBack').addEventListener('click', ()=>{ $('ppModal').hidden = true; faceWinn
 /* ---- right and wrong ---- */
 function correct(i, phrase){
   if(revealed.includes(i)) return;
-  if(tTimer !== null) stopTimer();
   const ans = current.answers[i];
+  checkpoint('Opened "' + ans.t + '"');
+  if(tTimer !== null) stopTimer();
   revealed.push(i);
   score += ans.p;
+  if(phase === 'faceoff' && faceTurn !== null) faceTries[faceTurn] = i;
   room.send('reveal', { i, t: ans.t, p: ans.p, score });
   say('✔  ' + ans.t + ' — ' + ans.p + (phrase ? '' : ''), 'good');
   $('timeup').hidden = true;
@@ -1383,15 +1479,20 @@ function correct(i, phrase){
       say('Board cleared in the face-off. Who gets it?', 'note');
     }
   }
+  if(phase === 'faceoff') faceJudge();
   paintLive();
 }
 
-function wrong(label){
+function wrong(label, snapped){
+  if(!snapped) checkpoint(phase === 'play' ? 'Strike' : phase === 'steal' ? 'Missed steal' : 'Wrong answer');
   if(tTimer !== null) stopTimer();
   $('timeup').hidden = true;
   if(phase === 'faceoff'){
     room.send('strike', { strikes: 1 });          // a big X, but not a strike
     say('✕  ' + label + ' (face-off, no strike)', 'bad');
+    if(faceTurn !== null) faceTries[faceTurn] = Infinity;
+    faceJudge();
+    paintLive();
     return;
   }
   if(phase === 'play'){
@@ -1419,9 +1520,10 @@ function wrong(label){
 
 $('wrongBtn').addEventListener('click', ()=>{
   if(!['faceoff', 'play', 'steal'].includes(phase)) return;
-  const was = phase;
-  wrong('Wrong answer');
-  offerFix(null, was);
+  const what = phase === 'faceoff' ? 'Wrong answer'
+    : phase === 'steal' ? 'Wrong: the steal fails'
+    : strikes + 1 >= strikeCap ? 'Strike ' + (strikes + 1) + ': starts the steal' : 'Strike ' + (strikes + 1);
+  ask(what, 'bad', ()=> wrong('Wrong answer'));
 });
 
 /* The pot, times the round's value, goes to one team and the round is over. */
@@ -1433,7 +1535,7 @@ function award(team, how){
   roundOver = true;
   guessing = team;
   stopTimer(true);
-  room.send('award', { team, points, scores: teamScore.slice() });
+  room.send('award', { team, points, scores: teamScore.slice(), cleared: how === 'cleared' });
   room.send('roundover', { cleared: how === 'cleared' });
   const sum = mult > 1 ? ' (' + score + ' × ' + mult + ')' : '';
   say((how === 'stole' ? teamLabel(team) + ' stole it! ' :
@@ -1526,93 +1628,23 @@ if(typeof Host !== 'undefined'){
   });
 }
 
-/* "That one was right": the host overrules the last wrong call. Whatever that
-   call set off is undone first: the strike, a steal it started, or a pot it
-   handed to the other team. Then the answer counts as right. */
-let fixFrom = null;               // the stage the wrong call was made in
-
-let fixTimer = null, fixMode = false;
-function offerFix(phrase, from){
-  lastWrong = phrase;
-  fixFrom = from;
-  fixMode = false;
-  clearTimeout(fixTimer);
-  // the button sits beside the wrong call for a few seconds, then goes
-  fixTimer = setTimeout(clearFix, 8000);
-  $('fixBtn').hidden = false;
-}
-
-function clearFix(){
-  clearTimeout(fixTimer);
-  const was = fixMode;
-  lastWrong = null;
-  fixFrom = null;
-  fixMode = false;
-  $('fixBtn').hidden = true;
-  if(was && current && !$('live').hidden){ say('', 'note'); paintHostBoard(); }
-}
-
-// "Was right?": the next answer the host taps is the one that was right
-$('fixBtn').addEventListener('click', ()=>{
-  clearTimeout(fixTimer);
-  fixMode = true;
-  fixTimer = setTimeout(clearFix, 12000);
-  $('fixBtn').hidden = true;
-  say('Tap the answer it was.', 'note');
-  paintHostBoard();
-});
-
-function acceptFix(i){
-  if(!current || fixFrom === null) return;
-  const phrase = lastWrong, from = fixFrom;
-  if(phrase) wrongs.delete(norm(phrase));
-
-  if(from === 'play'){
-    if(strikes > 0) strikes--;
-    if(phase === 'steal'){                   // that strike had started the steal
-      guessing = stealFrom; stealFrom = null; phase = 'play'; endedByStrike = false;
-    }
-    room.send('resume', { team: guessing });
-  }
-  if(from === 'steal' && phase === 'done' && lastAward && lastAward.how === 'kept'){
-    // the failed steal had given the pot away; take it back and let it stand
-    teamScore[lastAward.team] -= lastAward.points;
-    guessing = 1 - stealFrom;
-    phase = 'steal'; roundOver = false; lastAward = null;
-    $('next').hidden = true;
-    room.send('resume', { team: guessing, scores: teamScore.slice() });
-  }
-  room.send('strike', { strikes: 0 });
-
-  if(phrase){
-    saveAlias(current.q, current.answers[i].t, phrase);
-    const ans = current.answers[i];
-    ans.a = (ans.a || []).concat(phrase);       // counts for the rest of tonight too
-  }
-  clearFix();
-  correct(i, phrase);
-  if(phrase && !roundOver) say('✔  ' + current.answers[i].t + '  (saved "' + phrase + '")', 'good');
-}
-
 $('guessForm').addEventListener('submit', e=>{
   e.preventDefault();
-  if(!current || !['faceoff', 'play', 'steal'].includes(phase)) return;
+  if(!current || isBusy() || !['faceoff', 'play', 'steal'].includes(phase)) return;
   const raw = $('guess').value.trim();
   if(!raw) return;
   $('guess').value = '';
   closeType();
-  const from = phase;
 
   const idx = bestMatch(raw, current.answers);
   if(idx === -1){
     const key = norm(raw);
     if(wrongs.has(key)){ say('Already tried "' + raw + '".', 'note'); return; }
+    checkpoint('Typed "' + raw + '"');
     wrongs.add(key);
-    wrong('"' + raw + '" is not up there.');
-    offerFix(raw, from);
+    wrong('"' + raw + '" is not up there.', true);
     return;
   }
-  clearFix();
   // a repeat of something already on the board is wrong, same as the show
   if(revealed.includes(idx)){ wrong('Nasabi na — that one is already up.'); return; }
   correct(idx, null);
@@ -1649,6 +1681,83 @@ function finishGame(){
     : teamLabel(w) + ' win "' + done + '", ' + teamScore[w] + ' to ' + teamScore[1 - w] + '.';
 }
 
+/* ---- being sure, and taking it back ---- */
+/* Anything that can't be un-seen on the TV asks first: the row, strike or
+   reveal is marked, and the bar turns into Cancel / Confirm. Every commit also
+   saves the game as it was, so Undo (in the menu) can put all of it back and
+   repaint the TV to match. */
+let pending = null;                 // { label, tone, run, row }
+const undoStack = [];
+
+const modalOpen = () => !$('typeModal').hidden || !$('menu').hidden || !$('ppModal').hidden;
+
+const ASK_FREE = new Set(['Reveal', 'Show']);       // nothing to judge
+function ask(label, tone, run, row){
+  if(modalOpen() || isBusy()) return;
+  if(phase === 'faceoff' && faceTurn === null && !ASK_FREE.has(label.split(' ')[0])){
+    say('Who is answering? Tap a team first.', 'bad');
+    $('teamTog').classList.remove('nudge'); void $('teamTog').offsetWidth; $('teamTog').classList.add('nudge');
+    return;
+  }
+  pending = { label, tone, run, row: row === undefined ? null : row };
+  paintLive();
+}
+$('pdOk').addEventListener('click', ()=>{
+  const p = pending;
+  if(!p || isBusy()) return;
+  pending = null;
+  p.run();
+  paintLive();
+});
+$('pdCancel').addEventListener('click', ()=>{ pending = null; paintLive(); });
+
+function checkpoint(label){
+  pending = null;
+  undoStack.push({
+    label, phase, guessing, faceWinner, stealFrom, faceTurn, faceTries: faceTries.slice(),
+    lastAward: lastAward ? Object.assign({}, lastAward) : null,
+    revealed: revealed.slice(), strikes, score, roundOver, endedByStrike,
+    wrongs: [...wrongs], lateShown: [...lateShown], teamScore: teamScore.slice(),
+    verdict: { t: $('verdict').textContent, c: $('verdict').className }
+  });
+  if(undoStack.length > 40) undoStack.shift();
+  saveSoon();
+}
+
+// the whole board, as it should look now, for a TV that has seen something it should not have
+function syncTV(){
+  const tiles = revealed.map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p }))
+    .concat([...lateShown].map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p, late: true })));
+  room.send('sync', {
+    tiles, pot: phase === 'done' ? 0 : score,
+    turn: (phase === 'play' || phase === 'steal') ? guessing : phase === 'faceoff' ? faceTurn : null,
+    scores: teamScore.slice()
+  });
+}
+
+function undo(){
+  if(isBusy()) return;
+  const s = undoStack.pop();
+  if(!s) return;
+  if(tTimer !== null) stopTimer();
+  pending = null;
+  phase = s.phase; guessing = s.guessing; stealFrom = s.stealFrom; lastAward = s.lastAward;
+  faceWinner = phase === 'faceoff' ? null : s.faceWinner;
+  faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = (s.faceTries || [null, null]).slice();
+  revealed = s.revealed.slice(); strikes = s.strikes; score = s.score;
+  roundOver = s.roundOver; endedByStrike = s.endedByStrike;
+  wrongs.clear(); s.wrongs.forEach(w => wrongs.add(w));
+  lateShown.clear(); s.lateShown.forEach(i => lateShown.add(i));
+  teamScore[0] = s.teamScore[0]; teamScore[1] = s.teamScore[1];
+  $('ppModal').hidden = true;
+  $('timeup').hidden = true;
+  syncTV();
+  say('Undid: ' + s.label, 'note');
+  paintLive();
+  saveSoon();
+}
+$('undoBtn').addEventListener('click', ()=>{ undo(); closeMenu(); });
+
 /* ---- typing an answer ---- */
 function openType(){
   if(!['faceoff', 'play', 'steal'].includes(phase)) return;
@@ -1664,8 +1773,13 @@ $('typeModal').addEventListener('click', e => { if(e.target === $('typeModal')) 
 /* ---- the rest of the controls ---- */
 function openMenu(){
   const inLive = !$('live').hidden;
-  $('mnTeam').hidden = !(phase === 'play' || phase === 'steal');
+  $('mnTeam').hidden = !(phase === 'play' || phase === 'steal' || phase === 'faceoff');
+  $('mnTeamLabel').textContent = phase === 'faceoff' ? 'Face-off winner (your call)' : 'Guessing team';
   $('mnClock').hidden = !inLive;
+  const last = undoStack[undoStack.length - 1];
+  $('undoBtn').hidden = !inLive;
+  $('undoBtn').disabled = !last;
+  $('undoBtn').textContent = last ? 'Undo: ' + last.label : 'Nothing to undo';
   $('another').hidden = inLive || !!game;
   $('browse').hidden = inLive || !!game;
   $('menu').hidden = false;
@@ -1675,7 +1789,7 @@ $('moreBtn').addEventListener('click', openMenu);
 $('menuClose').addEventListener('click', closeMenu);
 $('menu').addEventListener('click', e => { if(e.target === $('menu')) closeMenu(); });
 ['another', 'browse', 'toGames'].forEach(id => $(id).addEventListener('click', closeMenu));
-[0, 1].forEach(i => $('mtog' + i).addEventListener('click', ()=>{ pickTeam(i); closeMenu(); }));
+[0, 1].forEach(i => $('mtog' + i).addEventListener('click', ()=>{ pickTeam(i, true); closeMenu(); }));
 
 /* ---- the clock ---- */
 /* The host starts it, the TV counts it down, and running out does nothing on
@@ -1729,9 +1843,7 @@ $('tgo').addEventListener('click', ()=>{
 $('tStrike').addEventListener('click', ()=>{
   $('timeup').hidden = true;
   if(!['faceoff', 'play', 'steal'].includes(phase)) return;
-  const was = phase;
   wrong('Out of time.');
-  offerFix(null, was);
 });
 
 $('tLetGo').addEventListener('click', ()=>{ $('timeup').hidden = true; });
@@ -1778,7 +1890,7 @@ function startHost(){
    real one, which is the whole point: set it up on a laptop, run it off a phone
    two days later. */
 const GAMES_KEY = 'sfg-games-v1';
-const WIZ_ROUNDS = 3;
+const WIZ_ROUNDS = 4;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 let games = [];              // what is saved
@@ -1901,7 +2013,7 @@ function playGame(g){
    names who is playing. */
 function sendIntro(){
   room.send('roundintro', {
-    n: roundIx + 1, of: game.rounds.length, mult: multFor(roundIx),
+    n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
     teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
   });
   armBoard();
@@ -1909,7 +2021,7 @@ function sendIntro(){
 
 function showRound(){
   only('pick');
-  const m = multFor(roundIx);
+  const m = roundMult(roundIx);
   $('pickHead').textContent = 'Round ' + (roundIx + 1) + ' of ' + game.rounds.length +
     (m > 1 ? ' · ' + worthLabel(m) + ' points' : '');
   $('pickLead').textContent = game.name || 'Untitled game';
@@ -1927,24 +2039,43 @@ function defaultName(){
 }
 
 /* Rounds climb in value the way the show does, so the last one can still turn
-   the game around. What a round pays belongs to its place in the game, not to
-   the question in it: Round 1 is normal, Round 2 double, Round 3 (and anything
-   added after it) triple. Remove a round and the rest close up and take the
-   value of their new place; swap two questions and each takes the value of
-   the slot it lands in. Nobody picks it, so it can never come out of order. */
-const multFor = i => Math.min(i + 1, 3);
-const worthLabel = m => m === 1 ? 'Normal' : m === 2 ? 'Double' : 'Triple';
+   the game around. A game starts with four rounds worth ×1, ×1, ×2 and ×3 and
+   anything after the fourth stays ×3. The host can set any round to ×1 to ×3;
+   that choice is marked custom and stays with its slot when two questions are
+   swapped. Rounds that were never touched follow their place, so removing one
+   closes the rest up with the usual values. */
+const DEFAULT_MULTS = [1, 1, 2, 3];
+const MULT_CHOICES = [1, 2, 3];
+const multFor = i => DEFAULT_MULTS[Math.min(i, DEFAULT_MULTS.length - 1)];
+const worthLabel = m => m === 1 ? 'Normal' : m === 2 ? 'Double' : m === 3 ? 'Triple' : '×' + m;
+// what round i of the game being played is worth
+const roundMult = i => {
+  const r = game && game.rounds && game.rounds[i];
+  return r && r.mult >= 1 ? Number(r.mult) : multFor(i);
+};
 const DEFAULT_TEAMS = ['Team 1', 'Team 2'];
 function teamsOf(g){
   const t = (g && Array.isArray(g.teams)) ? g.teams : [];
   return [0, 1].map(i => String(t[i] || '').trim() || DEFAULT_TEAMS[i]);
 }
 // stored values are rewritten from position, so a saved game always agrees
-function renumber(rounds){ rounds.forEach((r, i) => { r.mult = multFor(i); }); }
+function renumber(rounds){
+  rounds.forEach((r, i) => {
+    if(r.custom && MULT_CHOICES.includes(Number(r.mult))) r.mult = Number(r.mult);
+    else { r.mult = multFor(i); delete r.custom; }
+  });
+}
 
 function copyRound(q, i){
   return { q: q.q, c: q.c || 'everyday', mult: multFor(i),
            answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) };
+}
+
+// a new board in a slot keeps what that slot is worth
+function keepSlot(i, fresh){
+  const old = draft.rounds[i];
+  if(old && old.custom){ fresh.mult = old.mult; fresh.custom = true; }
+  draft.rounds[i] = fresh;
 }
 
 function blankRound(i){
@@ -2048,9 +2179,12 @@ function paintStep(){
   const r = atRound();
   $('wizTitle').textContent = 'Round ' + step;
   $('wizOf').textContent = 'of ' + draft.rounds.length;
-  const m = multFor(step - 1);
-  $('wizWorth').textContent = m === 1 ? 'Normal' : worthLabel(m) + ' points ×' + m;
-  $('wizWorth').className = 'worthtag x' + m;
+  pills($('wizMult'), MULT_CHOICES, r.mult, v => '×' + v, v => {
+    r.mult = v; r.custom = v !== multFor(step - 1) ? true : undefined;
+    if(!r.custom) delete r.custom;
+    paintStep();
+    note('Round ' + step + ' is worth ×' + v + '.');
+  });
   $('wizQ').value = r.q || '';
   const n = draft.rounds.length;
   $('wizMover').hidden = n <= 1;
@@ -2103,7 +2237,13 @@ const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"
 function swapRounds(a, b){
   const rs = draft.rounds;
   if(a < 0 || b < 0 || a >= rs.length || b >= rs.length || a === b) return false;
+  const slot = i => ({ mult: rs[i].mult, custom: rs[i].custom });
+  const sa = slot(a), sb = slot(b);
   [rs[a], rs[b]] = [rs[b], rs[a]];
+  [[a, sa], [b, sb]].forEach(([i, s]) => {       // the value stays with the slot
+    rs[i].mult = s.mult;
+    if(s.custom) rs[i].custom = true; else delete rs[i].custom;
+  });
   renumber(rs);
   return true;
 }
@@ -2124,7 +2264,7 @@ function paintReviewList(flash){
     q.textContent = r.q || '(no question yet)';
     q.setAttribute('aria-label', 'Edit round ' + (i + 1) + ': ' + (r.q || 'no question'));
     q.addEventListener('click', ()=>{ step = i + 1; paintStep(); });
-    const m = multFor(i);
+    const m = r.mult;
     li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
     const up = li.querySelector('.up'), down = li.querySelector('.down');
     up.disabled = i === 0;
@@ -2145,7 +2285,7 @@ function moveFromStep(by){
   step = to + 1;
   paintStep();
   note('Moved to Round ' + step + '. It is worth ' +
-       (multFor(step - 1) === 1 ? 'normal points' : '×' + multFor(step - 1)) + ' here.');
+       (draft.rounds[step - 1].mult === 1 ? 'normal points' : '×' + draft.rounds[step - 1].mult) + ' here.');
 }
 $('wizEarlier').addEventListener('click', ()=> moveFromStep(-1));
 $('wizLater').addEventListener('click', ()=> moveFromStep(1));
@@ -2191,7 +2331,7 @@ $('wizAdd').addEventListener('click', ()=>{
 
 $('wizAnother').addEventListener('click', ()=>{
   const used = new Set(draft.rounds.map(r => r.q));
-  draft.rounds[step - 1] = seedRound(used, step - 1);
+  keepSlot(step - 1, seedRound(used, step - 1));
   paintStep();
 });
 
@@ -2211,7 +2351,7 @@ $('wizDrop').addEventListener('click', ()=>{
 });
 
 $('wizClear').addEventListener('click', ()=>{
-  draft.rounds[step - 1] = blankRound(step - 1);
+  keepSlot(step - 1, blankRound(step - 1));
   paintStep();
   $('wizQ').focus();
 });
@@ -2391,10 +2531,11 @@ function saveGame(){
     v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
     game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
-    phase, guessing, faceWinner, stealFrom, lastAward,
+    phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
     wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
-    verdict: { t: $('verdict').textContent, c: $('verdict').className }
+    verdict: { t: $('verdict').textContent, c: $('verdict').className },
+    undo: undoStack
   };
   try { localStorage.setItem(LIVE_KEY, JSON.stringify(snap)); } catch (err) {}
 }
@@ -2439,12 +2580,14 @@ function resumeGame(){
   } else {
     resetRound();
     phase = s.phase === 'buzz' ? 'faceoff' : s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
+    faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = s.faceTries || [null, null];
     stealFrom = s.stealFrom; lastAward = s.lastAward;
     revealed = s.revealed || []; strikes = s.strikes || 0; score = s.score || 0;
     roundOver = !!s.roundOver; endedByStrike = !!s.endedByStrike;
     strikeCap = s.strikeCap || strikeCap; mult = s.mult || mult;
     (s.wrongs || []).forEach(w => wrongs.add(w));
     (s.lateShown || []).forEach(i => lateShown.add(i));
+    (s.undo || []).forEach(u => undoStack.push(u));
     showAnswers = !!s.showAnswers;
     only('live');
     if(phase === 'faceoff' && faceWinner !== null){

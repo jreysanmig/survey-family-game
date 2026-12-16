@@ -5,6 +5,30 @@
 const SUPABASE_URL = 'https://yzlvhbeqylcthrxyeakl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GSZvIQy0S7SVlBxuW49gxg_EHOwKyr8';
 
+/* How long each TV animation holds the stage. The TV plays them one after
+   another and the phone locks its buttons for the same time, so both read from
+   here. */
+const ANIM = {
+  REVEAL: 700,      // a tile flipping open
+  STAGGER: 380,     // gap between tiles when the rest are shown
+  FLASH: 3000,      // the big strike X's
+  STEAL: 3000,      // CHANCE TO STEAL
+  WON: 3200,        // ROUND WON card
+  XFER: 1200,       // the pot counting into the team's score
+  INTRO: 3500       // the round card
+};
+function animMs(type, msg){
+  switch(type){
+    case 'reveal': case 'show': return ANIM.REVEAL;
+    case 'showall': return Math.max(0, (msg.answers || []).length - 1) * ANIM.STAGGER + ANIM.REVEAL;
+    case 'strike': return ANIM.FLASH;
+    case 'steal': return ANIM.STEAL;
+    case 'award': return ANIM.WON + ANIM.XFER;
+    case 'roundintro': return ANIM.INTRO;
+  }
+  return 0;
+}
+
 const STRIKE_LIMIT = 3;          // the default; a saved game can set its own
 
 const CATEGORIES = [

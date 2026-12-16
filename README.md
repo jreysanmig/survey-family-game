@@ -13,29 +13,41 @@ the round from their phone.
    (FACE-OFF), and the host's Start Face-off button, greyed out until then, wakes up.
 3. **Start Face-off** puts the question on the board. A buzzer phone is always live: a press lights that team's lamp on the TV for three
    seconds, and presses while it is lit are ignored.
-4. Face-off answers are tapped on the host's answer list (or typed). A miss
-   shows a big X but is not a strike; a hit opens the tile and adds to the
+4. Face-off: the host's first buzz (or a tap on the team's name) says who answers
+   first, and the box says ANSWERING. Answers are tapped on the answer list (or
+   typed). A miss shows a big X but is not a strike; a hit opens the tile and adds to the
    board total.
-5. The host taps **who won the face-off**, then asks them **Pass or Play**.
-   Pass hands the board to the other team. The toggle becomes the guessing
-   team.
+5. The phone judges the face-off by the real rules. The top answer wins at once.
+   Otherwise the other team answers and the higher-ranked answer wins; a hit beats a
+   miss. If both miss, nobody wins control: same question, new contestants. The winner
+   gets **Pass or Play** on its own (Pass hands the board to the other team). The
+   menu has "Face-off winner (your call)" if the host needs to overrule.
 6. The guessing team answers until the board is cleared or they reach the
    game's strike limit. Then the other team gets **one** answer: the TV shows
-   CHANCE TO STEAL once the X's fade.
-7. The board total, times the round's value (x1, x2, x3), goes to whoever
+   CHANCE TO STEAL after the X's.
+7. The board total, times the round's value (×1 to ×3, see below), goes to whoever
    won it: the guessing team for a cleared board or a failed steal, the
    stealing team for a good steal. The board never shows the multiple.
-8. The TV stamps ROUND WON! on the winning team. If tiles are still hidden the
+8. The TV stamps ROUND WON! on the winning team, then the board total counts into
+   that team's score. If tiles are still hidden the
    host's bar offers **Reveal next** (one tile, from the bottom up) and
    **Reveal rest**; once every tile is up it offers Next round. After the last
    round the TV shows the winner.
 
-The host can overrule at every step: switch the guessing team from the menu,
-"Was right?" beside a wrong call (tap it, then tap the answer it was) to undo it,
-including a strike that started a steal or a steal that lost the board, and
-the answer list counts any tile as right with one tap. Tapping an answer or
-Wrong also stops the clock; when the clock runs out the TV takes TIME! away
-after the sound.
+To prevent slips, tapping an answer, Wrong, Reveal next or Reveal rest only selects
+it: a bar at the bottom shows what will happen and the host confirms it with OK
+(or cancels). Row taps are ignored while the Type box or the menu is open. The
+menu has **Undo**, which goes back one confirmed action at a time and restores
+everything: opened tiles, strikes, steal, board total, team scores and the TV's
+board. The host can also switch the guessing team from the menu. Tapping an
+answer or Wrong also stops the clock; when the clock runs out the TV takes TIME!
+away after the sound.
+
+The TV plays its animations one at a time, in order: an opened tile, the X's,
+CHANCE TO STEAL, ROUND WON, then the score count-up. The host's buttons are
+dimmed for exactly that long (the durations live in `ANIM` in `game.js`), so a tap
+can't land in the middle of an animation. Tiles shown after the round chime
+like any other reveal.
 
 The host's phone keeps each stage to what it needs: scores and the board total
 in a strip on top (the guessing team's box is outlined and shows its strikes),
@@ -58,12 +70,12 @@ limit, then its rounds. There are always two teams. Buzzer phones are extras
 that scan the QR, join as a player and pick the left or right team, and the
 host can start without any of them.
 
-What a round is worth comes from its place, not from the question in it:
-Round 1 is normal, Round 2 double, Round 3 (and any round after it) triple.
-Removing a round closes the gap, so the rounds after it move up a number and
-take the value of their new place. The arrows on the review screen, and the
-Swap buttons on each round, move a question to a different round. The
-question then takes the value of the round it moves into.
+A new game has four rounds worth ×1, ×1, ×2 and ×3 (a round added after the fourth
+is ×3). Each round has a Worth picker (×1 to ×3) in the wizard; a value picked by
+hand is kept with its round slot. Rounds left on the default follow their place, so
+removing one closes the gap. The arrows on the review screen and the Swap buttons
+move a question to a different round; the value stays with the slot, not the
+question.
 
 The `games` table only has `name` and `rounds`, so the team names and strike
 count are stored on the first round under `_game` when they sync, and taken
@@ -134,8 +146,9 @@ Messages, from the host's phone unless noted:
 | `turn` | which team is answering |
 | `reveal` / `strike` | an opened tile with the board total; the X's to flash |
 | `steal` | the other team's chance, shown once the X's fade |
-| `award` | the board total times the round's value, to one team |
-| `resume` | the host overruled a call; scores and turn put back |
+| `award` | the board total times the round's value, to one team (`cleared` for the big cheer) |
+| `resume` | scores and turn put back after a reload |
+| `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores |
 | `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
 | `winner` | the end of the game |
 | `lobby` | back to the QR screen |
