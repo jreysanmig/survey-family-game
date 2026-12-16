@@ -14,7 +14,7 @@ the round from their phone.
 3. **Start Face-off** puts the question on the board. A buzzer phone is always live: a press lights that team's lamp on the TV for three
    seconds, and presses while it is lit are ignored.
 4. Face-off: the host's phone asks **Who buzzed first?** in a panel above the bottom bar. It
-   is required: everything else on the phone is disabled until a team is tapped, and the
+   is required: everything else on the phone except the clock is disabled until a team is tapped (the question is visible on the phone, not the TV), and the
    TV keeps showing FACE-OFF (no question) until then. A buzzer press only tints that
    team's button on the phone, as a hint; it never picks, since players may be testing
    the buzzers or there may be none. The picked team's box says ANSWERING. Answers are tapped on the answer list (or

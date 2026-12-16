@@ -286,8 +286,8 @@ button:disabled{opacity:.4;cursor:default}
 .tt button.a.lit{background:#2FD6A4;border-color:#fff;animation:litpulse .5s ease-out}
 .tt button.b.lit{background:#FF57B4;border-color:#fff;animation:litpulse .5s ease-out}
 @keyframes litpulse{from{transform:scale(1.06)}to{transform:none}}
-/* until a team is picked only the team buttons answer */
-body.needteam .dock button, body.needteam .found li, body.needteam #moreBtn{pointer-events:none;opacity:.4}
+/* until a team is picked only the team buttons and the clock answer; the question stays on this screen only */
+body.needteam .dock button:not(#tgo), body.needteam .found li, body.needteam #moreBtn{pointer-events:none;opacity:.4}
 .tt{display:flex;gap:9px}
 /* host facing the other way: this phone shows the teams swapped (the TV does not change) */
 body.flip .hud, body.flip .tt{flex-direction:row-reverse}
@@ -1267,7 +1267,6 @@ function paintLive(){
   document.body.classList.toggle('needteam', who);
   $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
     : who ? 'Who buzzed first?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
-  if(who) $('liveQ').textContent = 'Who buzzed first?';
   [0, 1].forEach(i => {
     $('tog' + i).textContent = teamLabel(i);
     const m = $('mtog' + i);
