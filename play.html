@@ -275,6 +275,19 @@ button:disabled{opacity:.4;cursor:default}
 .teamtog.nudge{animation:nudge .45s}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .teamtog label{margin:0 0 6px}
+/* Who buzzed first: required before anything else on the phone works. It sits
+   above the bottom bar like the time-is-up panel. */
+.teamtog.who{position:fixed;z-index:9;left:50%;transform:translateX(-50%);width:min(584px,calc(100% - 36px));
+  margin:0;bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:13px 15px}
+.teamtog.who label{color:#fff;font-size:16px;letter-spacing:0;text-transform:none;font-weight:800}
+.teamtog.who.nudge{animation:none}
+.teamtog.who .tt button{padding:18px 8px;font-size:17px}
+/* a buzzer press: that team's button takes its colour for a moment, as a hint, never a choice */
+.tt button.a.lit{background:#2FD6A4;border-color:#fff;animation:litpulse .5s ease-out}
+.tt button.b.lit{background:#FF57B4;border-color:#fff;animation:litpulse .5s ease-out}
+@keyframes litpulse{from{transform:scale(1.06)}to{transform:none}}
+/* until a team is picked only the team buttons and the clock answer; the question stays on this screen only */
+body.needteam .dock button:not(#tgo), body.needteam .found li, body.needteam #moreBtn{pointer-events:none;opacity:.4}
 .tt{display:flex;gap:9px}
 /* host facing the other way: this phone shows the teams swapped (the TV does not change) */
 body.flip .hud, body.flip .tt{flex-direction:row-reverse}
@@ -1002,8 +1015,6 @@ const room = joinRoom(code, msg => {
     // a phone that just connected, or came back, is told where things stand
     if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); return; }
     if(msg.type === 'buzz' && !$('live').hidden){
-      // the first buzz of a face-off says who is answering first
-      if(phase === 'faceoff' && faceTurn === null && !isBusy()) setFaceTurn(msg.team === 1 ? 1 : 0);
       showBuzzed(msg.name || teamLabel(msg.team === 1 ? 1 : 0), msg.team === 1 ? 1 : 0);
       return;
     }
@@ -1225,9 +1236,9 @@ $('start').addEventListener('click', ()=>{
   if(!boardUp){ resetRound(); pushBoard(); sendTeams(); }   // e.g. after a reload
   played.add(current.q);
   introNo++;
-  room.send('question', { q: current.q });
   phase = 'faceoff';
-  say('Who buzzed first? Tap their team, then their answer.', 'note');
+  qOnTV = false;                       // the question goes up once the host says who buzzed first
+  say('Pick the team that buzzed first.', 'note');
   only('live');
   paintLive();
 });
@@ -1251,8 +1262,11 @@ function paintLive(){
 
   // the team choice only exists when a team has to be chosen
   $('teamTog').hidden = !(phase === 'faceoff' || phase === 'claim');
+  const who = phase === 'faceoff' && faceTurn === null;
+  $('teamTog').classList.toggle('who', who);
+  document.body.classList.toggle('needteam', who);
   $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
-    : faceTurn === null ? 'Who is answering the face-off?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
+    : who ? 'Who buzzed first?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
   [0, 1].forEach(i => {
     $('tog' + i).textContent = teamLabel(i);
     const m = $('mtog' + i);
@@ -1392,8 +1406,10 @@ $('revealNext').addEventListener('click', ()=>{
    has their answer's rank recorded, the other side gets their try, the higher
    rank wins, and if nobody is on the board it is the same question with new
    contestants. */
+let qOnTV = false;
 function setFaceTurn(i){
   faceTurn = i;
+  if(!qOnTV && current){ qOnTV = true; room.send('question', { q: current.q }); }
   room.send('turn', { team: i });
   say(teamLabel(i) + ' answers: tap it or Type it.', 'note');
   paintLive();
@@ -1698,7 +1714,7 @@ const ASK_FREE = new Set(['Reveal', 'Show']);       // nothing to judge
 function ask(label, tone, run, row){
   if(modalOpen() || isBusy()) return;
   if(phase === 'faceoff' && faceTurn === null && !ASK_FREE.has(label.split(' ')[0])){
-    say('Who is answering? Tap a team first.', 'bad');
+    say('Pick the team that buzzed first.', 'bad');
     $('teamTog').classList.remove('nudge'); void $('teamTog').offsetWidth; $('teamTog').classList.add('nudge');
     return;
   }
@@ -2523,9 +2539,13 @@ function showBuzzed(who, team){
   $('buzzedWho').textContent = who;
   $('buzzedLamp').className = 'lamp' + (team === 1 ? ' b' : '');
   $('buzzed').hidden = false;
+  ['tog', 'mtog'].forEach(p => $(p + (team === 1 ? 1 : 0)).classList.add('lit'));
   hostLit = setTimeout(clearBuzzed, BUZZ_HOLD);
 }
-function clearBuzzed(){ clearTimeout(hostLit); hostLit = null; $('buzzed').hidden = true; }
+function clearBuzzed(){
+  clearTimeout(hostLit); hostLit = null; $('buzzed').hidden = true;
+  ['tog0', 'tog1', 'mtog0', 'mtog1'].forEach(id => $(id).classList.remove('lit'));
+}
 $('buzzReset').addEventListener('click', clearBuzzed);
 
 /* ---- surviving a reload ---- */
