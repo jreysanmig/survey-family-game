@@ -9,8 +9,9 @@ the round from their phone.
    code. The host scans it and runs the game from their phone. Buzzer phones
    are optional: they scan the same QR, choose "I am playing" and pick a team.
 2. Each round opens with its card on the TV (Round 1 also names the teams).
-3. **Start Face-off**: the board and the question go up together. A buzzer phone
-   is always live: a press lights that team's lamp on the TV for three
+   A few seconds later the board goes up by itself with the question hidden
+   (FACE-OFF), and the host's Start Face-off button, greyed out until then, wakes up.
+3. **Start Face-off** puts the question on the board. A buzzer phone is always live: a press lights that team's lamp on the TV for three
    seconds, and presses while it is lit are ignored.
 4. Face-off answers are tapped on the host's answer list (or typed). A miss
    shows a big X but is not a strike; a hit opens the tile and adds to the
@@ -24,17 +25,22 @@ the round from their phone.
 7. The board total, times the round's value (x1, x2, x3), goes to whoever
    won it: the guessing team for a cleared board or a failed steal, the
    stealing team for a good steal. The board never shows the multiple.
-8. Unopened tiles can then be shown on the TV quietly. After the last round
-   the TV shows the winner.
+8. The TV stamps ROUND WON! on the winning team. If tiles are still hidden the
+   host's bar offers **Reveal next** (one tile, from the bottom up) and
+   **Reveal rest**; once every tile is up it offers Next round. After the last
+   round the TV shows the winner.
 
-The host can overrule at every step: switch the guessing team by tapping it,
-"That one was right" to undo a wrong call (including one that started or lost
-a steal), and the answer list can count any tile as right with one tap.
+The host can overrule at every step: switch the guessing team from the menu,
+"Was right?" beside a wrong call (tap it, then tap the answer it was) to undo it,
+including a strike that started a steal or a steal that lost the board, and
+the answer list counts any tile as right with one tap. Tapping an answer or
+Wrong also stops the clock; when the clock runs out the TV takes TIME! away
+after the sound.
 
 The host's phone keeps each stage to what it needs: scores and the board total
 in a strip on top (the guessing team's box is outlined and shows its strikes),
 one status line, and a pinned bar at the bottom (Start Face-off → Wrong / clock /
-Type → Next round, plus a "more" menu
+Type → Reveal next / Reveal rest → Next round, plus a "more" menu
 for switching the guessing team, the clock length and leaving the game). Answers
 are scored by tapping their row; Type opens a box at the top of the screen so the
 keyboard never covers it. The clock button starts a countdown with the last
