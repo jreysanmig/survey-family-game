@@ -512,9 +512,10 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   <div id="wizRound" hidden>
     <div class="wizhead">
       <h2 id="wizTitle">Round 1</h2>
-      <span class="worthtag" id="wizWorth"></span>
       <em id="wizOf"></em>
     </div>
+    <label for="wizMult">Worth</label>
+    <div class="pills" id="wizMult"></div>
     <div class="mover" id="wizMover">
       <button type="button" id="wizEarlier" aria-label="Swap with the round before">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1172,7 +1173,7 @@ function resetRound(){
   faceTurn = null; faceTries = [null, null];
   lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
-  mult = game ? multFor(roundIx) : 1;     // from the round's place, never stored
+  mult = game ? roundMult(roundIx) : 1;
   showAnswers = true;
   $('mScore').textContent = 0;
   $('next').hidden = true;
@@ -1889,7 +1890,7 @@ function startHost(){
    real one, which is the whole point: set it up on a laptop, run it off a phone
    two days later. */
 const GAMES_KEY = 'sfg-games-v1';
-const WIZ_ROUNDS = 3;
+const WIZ_ROUNDS = 4;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 let games = [];              // what is saved
@@ -2012,7 +2013,7 @@ function playGame(g){
    names who is playing. */
 function sendIntro(){
   room.send('roundintro', {
-    n: roundIx + 1, of: game.rounds.length, mult: multFor(roundIx),
+    n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
     teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
   });
   armBoard();
@@ -2020,7 +2021,7 @@ function sendIntro(){
 
 function showRound(){
   only('pick');
-  const m = multFor(roundIx);
+  const m = roundMult(roundIx);
   $('pickHead').textContent = 'Round ' + (roundIx + 1) + ' of ' + game.rounds.length +
     (m > 1 ? ' · ' + worthLabel(m) + ' points' : '');
   $('pickLead').textContent = game.name || 'Untitled game';
@@ -2038,24 +2039,43 @@ function defaultName(){
 }
 
 /* Rounds climb in value the way the show does, so the last one can still turn
-   the game around. What a round pays belongs to its place in the game, not to
-   the question in it: Round 1 is normal, Round 2 double, Round 3 (and anything
-   added after it) triple. Remove a round and the rest close up and take the
-   value of their new place; swap two questions and each takes the value of
-   the slot it lands in. Nobody picks it, so it can never come out of order. */
-const multFor = i => Math.min(i + 1, 3);
-const worthLabel = m => m === 1 ? 'Normal' : m === 2 ? 'Double' : 'Triple';
+   the game around. A game starts with four rounds worth ×1, ×1, ×2 and ×3 and
+   anything after the fourth stays ×3. The host can set any round to ×1 to ×5;
+   that choice is marked custom and stays with its slot when two questions are
+   swapped. Rounds that were never touched follow their place, so removing one
+   closes the rest up with the usual values. */
+const DEFAULT_MULTS = [1, 1, 2, 3];
+const MULT_CHOICES = [1, 2, 3, 4, 5];
+const multFor = i => DEFAULT_MULTS[Math.min(i, DEFAULT_MULTS.length - 1)];
+const worthLabel = m => m === 1 ? 'Normal' : m === 2 ? 'Double' : m === 3 ? 'Triple' : '×' + m;
+// what round i of the game being played is worth
+const roundMult = i => {
+  const r = game && game.rounds && game.rounds[i];
+  return r && r.mult >= 1 ? Number(r.mult) : multFor(i);
+};
 const DEFAULT_TEAMS = ['Team 1', 'Team 2'];
 function teamsOf(g){
   const t = (g && Array.isArray(g.teams)) ? g.teams : [];
   return [0, 1].map(i => String(t[i] || '').trim() || DEFAULT_TEAMS[i]);
 }
 // stored values are rewritten from position, so a saved game always agrees
-function renumber(rounds){ rounds.forEach((r, i) => { r.mult = multFor(i); }); }
+function renumber(rounds){
+  rounds.forEach((r, i) => {
+    if(r.custom && MULT_CHOICES.includes(Number(r.mult))) r.mult = Number(r.mult);
+    else { r.mult = multFor(i); delete r.custom; }
+  });
+}
 
 function copyRound(q, i){
   return { q: q.q, c: q.c || 'everyday', mult: multFor(i),
            answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) };
+}
+
+// a new board in a slot keeps what that slot is worth
+function keepSlot(i, fresh){
+  const old = draft.rounds[i];
+  if(old && old.custom){ fresh.mult = old.mult; fresh.custom = true; }
+  draft.rounds[i] = fresh;
 }
 
 function blankRound(i){
@@ -2159,9 +2179,12 @@ function paintStep(){
   const r = atRound();
   $('wizTitle').textContent = 'Round ' + step;
   $('wizOf').textContent = 'of ' + draft.rounds.length;
-  const m = multFor(step - 1);
-  $('wizWorth').textContent = m === 1 ? 'Normal' : worthLabel(m) + ' points ×' + m;
-  $('wizWorth').className = 'worthtag x' + m;
+  pills($('wizMult'), MULT_CHOICES, r.mult, v => '×' + v, v => {
+    r.mult = v; r.custom = v !== multFor(step - 1) ? true : undefined;
+    if(!r.custom) delete r.custom;
+    paintStep();
+    note('Round ' + step + ' is worth ×' + v + '.');
+  });
   $('wizQ').value = r.q || '';
   const n = draft.rounds.length;
   $('wizMover').hidden = n <= 1;
@@ -2214,7 +2237,13 @@ const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"
 function swapRounds(a, b){
   const rs = draft.rounds;
   if(a < 0 || b < 0 || a >= rs.length || b >= rs.length || a === b) return false;
+  const slot = i => ({ mult: rs[i].mult, custom: rs[i].custom });
+  const sa = slot(a), sb = slot(b);
   [rs[a], rs[b]] = [rs[b], rs[a]];
+  [[a, sa], [b, sb]].forEach(([i, s]) => {       // the value stays with the slot
+    rs[i].mult = s.mult;
+    if(s.custom) rs[i].custom = true; else delete rs[i].custom;
+  });
   renumber(rs);
   return true;
 }
@@ -2235,7 +2264,7 @@ function paintReviewList(flash){
     q.textContent = r.q || '(no question yet)';
     q.setAttribute('aria-label', 'Edit round ' + (i + 1) + ': ' + (r.q || 'no question'));
     q.addEventListener('click', ()=>{ step = i + 1; paintStep(); });
-    const m = multFor(i);
+    const m = r.mult;
     li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
     const up = li.querySelector('.up'), down = li.querySelector('.down');
     up.disabled = i === 0;
@@ -2256,7 +2285,7 @@ function moveFromStep(by){
   step = to + 1;
   paintStep();
   note('Moved to Round ' + step + '. It is worth ' +
-       (multFor(step - 1) === 1 ? 'normal points' : '×' + multFor(step - 1)) + ' here.');
+       (draft.rounds[step - 1].mult === 1 ? 'normal points' : '×' + draft.rounds[step - 1].mult) + ' here.');
 }
 $('wizEarlier').addEventListener('click', ()=> moveFromStep(-1));
 $('wizLater').addEventListener('click', ()=> moveFromStep(1));
@@ -2302,7 +2331,7 @@ $('wizAdd').addEventListener('click', ()=>{
 
 $('wizAnother').addEventListener('click', ()=>{
   const used = new Set(draft.rounds.map(r => r.q));
-  draft.rounds[step - 1] = seedRound(used, step - 1);
+  keepSlot(step - 1, seedRound(used, step - 1));
   paintStep();
 });
 
@@ -2322,7 +2351,7 @@ $('wizDrop').addEventListener('click', ()=>{
 });
 
 $('wizClear').addEventListener('click', ()=>{
-  draft.rounds[step - 1] = blankRound(step - 1);
+  keepSlot(step - 1, blankRound(step - 1));
   paintStep();
   $('wizQ').focus();
 });
