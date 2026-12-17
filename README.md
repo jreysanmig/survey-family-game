@@ -68,13 +68,19 @@ round finishes, or they sign out.
 
 ## Games, rounds and teams
 
-A saved game is set up in the wizard: its name, the two team names, the strike
-limit, then its rounds. There are always two teams. Buzzer phones are extras
+There is no wizard. **New game** opens one overview screen that already holds a
+playable game: a card with the name, teams, rounds and strikes (the pencil opens
+"Edit game", and a swap button flips the team sides), then the list of rounds
+("Tap a question to edit"). The screen has only **Cancel**, **Save** (both back to
+the games list) and **Start**, so a new host can be playing in three taps:
+New game, Start, Start Face-off. Editing the details or a round has only Save and
+Cancel, and Cancel puts back what was there. "Delete this game" is at the bottom of
+Edit game for saved games. There are always two teams. Buzzer phones are extras
 that scan the QR, join as a player and pick the left or right team, and the
 host can start without any of them.
 
 A new game has four rounds worth ×1, ×1, ×2 and ×3 (a round added after the fourth
-is ×3). Each round has a Worth picker (×1 to ×3) in the wizard; a value picked by
+is ×3). Each round has a Worth picker (×1 to ×3) in the round editor; a value picked by
 hand is kept with its round slot. Rounds left on the default follow their place, so
 removing one closes the gap. The arrows on the review screen and the Swap buttons
 move a question to a different round; the value stays with the slot, not the
