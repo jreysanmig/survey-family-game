@@ -512,17 +512,24 @@ const Sound = (() => {
     correct(){
       if(!ctx || !on) return;
       if(playClip('correct', 2.2)) return;
-      duck(2.2);
+      duck(3.4);
       const t = ctx.currentTime;
       // loud enough to turn every head in the room; a hard limiter keeps it from clipping on the way out
       const bus = ctx.createGain(), lim = ctx.createDynamicsCompressor();
       lim.threshold.value = -32; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
       bus.gain.value = 6;
-      const mk = ctx.createGain(); mk.gain.value = 2.1;      // make-up gain after the limiter
+      const mk = ctx.createGain(); mk.gain.value = 2.5;      // make-up gain after the limiter
       bus.connect(lim); lim.connect(mk); mk.connect(master);
+      // a small hall under it, so the ring fills the room
+      const hall = ctx.createConvolver(), hw = ctx.createGain();
+      const hl = Math.floor(ctx.sampleRate * 1.8), hb = ctx.createBuffer(2, hl, ctx.sampleRate);
+      for(let c = 0; c < 2; c++){ const d = hb.getChannelData(c); for(let k = 0; k < hl; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / hl, 3); }
+      hall.buffer = hb; hw.gain.value = .35;
+      lim.connect(hall); hall.connect(hw); hw.connect(mk);
       const bell = (at, base, gain) => {
         // [ratio, level, decay seconds]
-        [[1, 1, 1.5], [2.0, .5, 1.2], [2.76, .6, .9], [4.07, .32, .6], [5.4, .26, .45], [8.93, .12, .25]].forEach(([r, lv, dec]) => {
+        // each partial has a twin a hair off pitch, so the ring beats and shimmers like real metal
+        [[1, 1, 3.2], [1.003, .7, 3.0], [2.0, .5, 2.6], [2.76, .6, 2.0], [2.766, .35, 1.8], [4.07, .32, 1.3], [5.4, .26, .9], [8.93, .12, .45]].forEach(([r, lv, dec]) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = 'sine'; o.frequency.value = base * r;
           g.gain.setValueAtTime(0, at);
