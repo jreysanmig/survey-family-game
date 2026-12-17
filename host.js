@@ -115,6 +115,7 @@ const Host = (() => {
     const extra = {};
     if(Array.isArray(g.teams)) extra.teams = g.teams.slice(0, 2);
     if(g.strikes) extra.strikes = g.strikes;
+    if(g.title) extra.title = g.title;
     if(g.live) extra.live = g.live;                 // a game in progress, to resume on any device
     if(rounds.length && Object.keys(extra).length) rounds[0]._game = extra;
     return rounds;
@@ -124,6 +125,7 @@ const Host = (() => {
     if(first && first._game){
       if(Array.isArray(first._game.teams)) g.teams = first._game.teams;
       if(first._game.strikes) g.strikes = first._game.strikes;
+      if(first._game.title) g.title = first._game.title;
       if(first._game.live) g.live = first._game.live;
       g.rounds = g.rounds.map(r => { const c = Object.assign({}, r); delete c._game; return c; });
     }

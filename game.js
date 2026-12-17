@@ -15,7 +15,8 @@ const ANIM = {
   STEAL: 3000,      // CHANCE TO STEAL
   WON: 3200,        // ROUND WON card
   XFER: 1200,       // the pot counting into the team's score
-  INTRO: 3500       // the round card
+  INTRO: 3500,      // the round card
+  GAMEINTRO: 4200   // the opening title card
 };
 function animMs(type, msg){
   switch(type){
@@ -25,6 +26,7 @@ function animMs(type, msg){
     case 'steal': return ANIM.STEAL;
     case 'award': return ANIM.WON + ANIM.XFER;
     case 'roundintro': return ANIM.INTRO;
+    case 'gameintro': return ANIM.GAMEINTRO;
   }
   return 0;
 }

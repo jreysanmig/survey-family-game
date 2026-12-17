@@ -211,6 +211,15 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .intro .vs .who.b{background:var(--rose)}
 @media (prefers-reduced-motion:reduce){.intro .g,.intro .vs{animation:none}}
+/* the opening title card */
+.gintro{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.gintro .t{margin:0;max-width:90%;font-family:var(--font-display);color:var(--cream);
+  font-size:clamp(44px,10vw,170px);line-height:1;letter-spacing:-.01em;text-wrap:balance;
+  animation:stampIn .8s cubic-bezier(.2,1.7,.4,1) both,fadeOut .6s ease-in 3.5s forwards}
+.win .g{margin:0 0 clamp(10px,2vh,24px);font-size:clamp(14px,1.6vw,28px);font-weight:800;
+  letter-spacing:.18em;text-transform:uppercase;color:rgba(255,246,230,.75)}
+@keyframes fadeOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gintro .t{animation:none}}
 @keyframes stampIn{0%{transform:scale(2.1);opacity:0}
   62%{transform:scale(.95);opacity:1}
   100%{transform:scale(1);opacity:1}}
@@ -379,11 +388,17 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
   <!-- the end of the game -->
   <div class="win" id="win" hidden>
+    <p class="g" id="winG" hidden></p>
     <p class="w" id="winW">TEAM 1<em>WINS!</em></p>
     <div class="sc">
       <div id="winA"><span class="who"></span><span class="n"></span></div>
       <div id="winB"><span class="who"></span><span class="n"></span></div>
     </div>
+  </div>
+
+  <!-- the opening title card -->
+  <div class="gintro" id="gintro" hidden>
+    <p class="t" id="gintroT">The Survey Family</p>
   </div>
 
   <!-- between rounds, in place of the QR screen -->
@@ -584,9 +599,10 @@ function strikeTo(n){
 
 $('joinCode2').textContent = code;
 
-const room = joinRoom(code, msg => {
+let gintroUntil = 0;
+const room = joinRoom(code, function handle(msg){
   // a game is on while the host is sending it; the lobby and the final scores end it
-  if(msg.type === 'start' || msg.type === 'roundintro') markRoom(true);
+  if(msg.type === 'start' || msg.type === 'roundintro' || msg.type === 'gameintro') markRoom(true);
   else if(msg.type === 'lobby' || msg.type === 'winner') markRoom(false);
   else if(backCode || msg.type === 'question' || msg.type === 'reveal') markRoom(true);
   if(msg.type === 'hello'){
@@ -615,6 +631,20 @@ const room = joinRoom(code, msg => {
   }
   /* the card between rounds. It holds until the game master starts, so the
      room sees what is coming instead of the QR screen they joined from. */
+  if(msg.type === 'gameintro'){
+    flushQueue();
+    $('gintroT').textContent = msg.title || 'The Survey Family';
+    showScreen('gintro');
+    restart($('gintroT'));
+    Sound.fanfare();
+    gintroUntil = Date.now() + ANIM.GAMEINTRO - 200;
+    animTimer = setTimeout(()=>{ animTimer = null; pumpQueue(); }, ANIM.GAMEINTRO);
+    return;
+  }
+  if(msg.type === 'roundintro' && !msg._q && Date.now() < gintroUntil){
+    enqueue(ANIM.INTRO, ()=> handle(Object.assign({ _q: true }, msg)));        // wait for the title card to finish
+    return;
+  }
   if(msg.type === 'roundintro'){
     flushQueue();
     showScreen('intro');
@@ -888,6 +918,8 @@ function showWinner(msg){
     $(id).querySelector('.n').textContent = sc[i];
     $(id).classList.toggle('top', msg.winner === i);
   });
+  $('winG').hidden = !msg.title;
+  $('winG').textContent = msg.title || '';
   showScreen('win');
   restart(w, $('win').querySelector('.sc'));
   celebrate('');
@@ -897,7 +929,7 @@ function showWinner(msg){
 /* One of the three screens at a time: the QR to join by, the card between
    rounds, or the board. */
 function showScreen(which){
-  ['lobby','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
+  ['lobby','gintro','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
 }
 

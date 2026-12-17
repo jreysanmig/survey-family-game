@@ -562,6 +562,8 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="wizhead"><h2>Edit game</h2></div>
     <label for="wizName">Game name</label>
     <input id="wizName" maxlength="60">
+    <label for="wizTitle">Game title (shown on the TV)</label>
+    <input id="wizTitle" maxlength="40" placeholder="The Survey Family" autocomplete="off">
     <div class="teamset">
       <div>
         <label for="wizTeamA">Left team</label>
@@ -1289,6 +1291,7 @@ function startReady(ready){
 }
 
 // call right after a round card goes out
+let introLead = 0;          // extra wait when a title card plays before the round card
 function armBoard(){
   boardUp = false;
   clearTimeout(boardTimer);
@@ -1299,7 +1302,8 @@ function armBoard(){
     pushBoard();
     sendTeams();
     startReady(true);
-  }, INTRO_MS);
+  }, INTRO_MS + introLead);
+  introLead = 0;
 }
 
 $('start').addEventListener('click', ()=>{
@@ -1795,7 +1799,7 @@ $('next').addEventListener('click', ()=>{
 function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
   const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
-  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice() });
+  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
   endGame();
   showGames();
   $('gamesNote').textContent = w === null
@@ -2086,7 +2090,7 @@ function restoreTV(){
   if($('live').hidden){                       // between rounds, on the card
     if(game) room.send('roundintro', {
       n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
-      teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
+      teams: roundIx === 0 ? teamNames : null, title: gameTitle(game)
     });
     if(boardUp) pushBoard();
     return;
@@ -2195,7 +2199,9 @@ function playGame(g){
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
   showRound();
-  sendIntro();                          // Round 1 gets its card too
+  room.send('gameintro', { title: gameTitle(g) });    // the opening title, then Round 1's card
+  introLead = ANIM.GAMEINTRO;
+  sendIntro();
 }
 
 /* The card on the TV for the round the host is about to start. Round 1 also
@@ -2203,7 +2209,7 @@ function playGame(g){
 function sendIntro(){
   room.send('roundintro', {
     n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
-    teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
+    teams: roundIx === 0 ? teamNames : null, title: gameTitle(game)
   });
   armBoard();
 }
@@ -2222,6 +2228,8 @@ function showRound(){
 /* ---- setting a game up ---- */
 /* Three rounds come pre-filled from the bank so a host in a hurry can tap
    through without writing anything. Everything on the way is editable. */
+const DEFAULT_TITLE = 'The Survey Family';
+function gameTitle(g){ return ((g && g.title) || '').trim() || DEFAULT_TITLE; }
 function defaultName(){
   const d = new Date();
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' game';
@@ -2285,14 +2293,14 @@ function seedRound(used, i){
    review. */
 function openWizard(existing){
   if(existing){
-    draft = { id: existing.id, name: existing.name || defaultName(), live: existing.live,
+    draft = { id: existing.id, name: existing.name || defaultName(), title: existing.title || '', live: existing.live,
               strikes: existing.strikes || STRIKE_LIMIT,
               teams: teamsOf(existing),
               created: existing.created || Date.now(),
               rounds: JSON.parse(JSON.stringify(existing.rounds || [])) };
   } else {
     const used = new Set();
-    draft = { id: uid(), name: defaultName(), strikes: STRIKE_LIMIT,
+    draft = { id: uid(), name: defaultName(), title: '', strikes: STRIKE_LIMIT,
               teams: DEFAULT_TEAMS.slice(), created: Date.now(), rounds: [] };
     for(let i = 0; i < WIZ_ROUNDS; i++) draft.rounds.push(seedRound(used, i));
   }
@@ -2382,6 +2390,7 @@ function paintStep(){
 function paintSetup(){
   only3('wizSetup');
   if($('wizName').value !== draft.name) $('wizName').value = draft.name;
+  $('wizTitle').value = draft.title || '';
   const t = draft.teams || DEFAULT_TEAMS;
   // an untouched default shows as the placeholder, so typing replaces it
   $('wizTeamA').value = t[0] === DEFAULT_TEAMS[0] ? '' : t[0];
@@ -2392,6 +2401,7 @@ function paintSetup(){
 }
 
 // keep the draft current as they type, so tapping a pill cannot wipe the name
+$('wizTitle').addEventListener('input', ()=>{ if(draft) draft.title = $('wizTitle').value; });
 $('wizName').addEventListener('input', ()=>{
   if(draft) draft.name = $('wizName').value;
 });
@@ -2415,17 +2425,17 @@ function paintHome(){
 
 /* Details and rounds are edited on a copy of the draft: Cancel puts it back. */
 let origSig = '';
-const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes]);
+const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes, d.title || '']);
 let snap = null;
 function openEdit(to){
-  snap = JSON.stringify({ name: draft.name, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
+  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
   step = to;
   paintStep();
 }
 function closeEdit(keep){
   if(!keep && snap){
     const s = JSON.parse(snap);
-    draft.name = s.name; draft.teams = s.teams; draft.strikes = s.strikes; draft.rounds = s.rounds;
+    draft.name = s.name; draft.title = s.title; draft.teams = s.teams; draft.strikes = s.strikes; draft.rounds = s.rounds;
   }
   snap = null;
   step = -1;
@@ -2497,6 +2507,7 @@ $('wizLater').addEventListener('click', ()=> moveFromStep(1));
 
 $('wizGo').addEventListener('click', ()=>{
   draft.name = ($('wizName').value || '').trim() || defaultName();
+  draft.title = ($('wizTitle').value || '').trim();
   draft.teams = [$('wizTeamA').value, $('wizTeamB').value]
     .map((v, i) => v.trim() || DEFAULT_TEAMS[i]);
   closeEdit(true);
@@ -2579,7 +2590,7 @@ $('wizBack').addEventListener('click', ()=> closeEdit(false));
 
 // a fresh board on the end, opened straight away so it can be edited
 $('wizMore').addEventListener('click', ()=>{
-  snap = JSON.stringify({ name: draft.name, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
+  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
   const used = new Set(draft.rounds.map(r => r.q));
   draft.rounds.push(seedRound(used, draft.rounds.length));
   renumber(draft.rounds);
