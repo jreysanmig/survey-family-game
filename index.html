@@ -457,6 +457,7 @@ const $ = id => document.getElementById(id);
    message from the phone counts. So any press on the TV — remote, click, touch —
    unlocks it once, and from then on the phone is in charge. */
 let audioReady = false;
+let teamNamesNow = [null, null];   // the sides as the host last named them
 let wantSound = true;        // what the phone last asked for, obeyed once unlocked
 
 function applySound(){
@@ -640,6 +641,8 @@ const room = joinRoom(code, function handle(msg){
   if(msg.type === 'hello'){
     setStatus('Game master connected', true);
     room.send('tv-here', { audio: audioReady });
+    // a buzzer phone joining mid-game also gets the team names from here, whether or not the host's phone answers in time
+    if(teamNamesNow[0]) room.send('teams', { a: { name: teamNamesNow[0] }, b: { name: teamNamesNow[1] }, names: true });
     return;
   }
   // the phone owns the sound switch; this page just obeys it
@@ -650,6 +653,7 @@ const room = joinRoom(code, function handle(msg){
   }
   // teams are optional: without them the pot sits alone in the middle
   if(msg.type === 'teams'){
+    teamNamesNow = [msg.a && msg.a.name, msg.b && msg.b.name];
     const show = (box, name, score, nameEl, scoreEl) => {
       if(!name){ $(box).hidden = true; return; }
       $(box).hidden = false;
