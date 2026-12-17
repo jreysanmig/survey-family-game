@@ -128,6 +128,8 @@ reaches it. All game logic runs on the master's phone.
 
 ## Sound
 
+The looping background bed plays only on the board. The QR page, the title card and the round cards are without it. The title-card music is too dense to schedule live on a TV browser (hundreds of oscillators), so it is rendered once offline into a single buffer as soon as sound is unlocked and played as one source.
+
 Everything is generated with Web Audio, so there are no audio files and nothing
 to license. `audio.js` holds a looping D-minor vamp at 104bpm for the bed, three
 rising bells for a right answer, a harsh low buzzer for a wrong one, a trilling phone ring
