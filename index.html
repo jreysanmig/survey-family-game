@@ -192,7 +192,11 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   justify-content:center;gap:clamp(18px,3vh,40px);text-align:center}
 .intro .r{display:block;font-family:var(--font-display);color:var(--cream);
   font-size:clamp(46px,11vw,190px);line-height:.95;letter-spacing:-.01em;
-  
+  /* the title card's flat ink outline and shadow, so it holds against the light */
+  --o:clamp(3px,.045em,9px);
+  text-shadow:var(--o) 0 0 var(--ink),calc(-1*var(--o)) 0 0 var(--ink),0 var(--o) 0 var(--ink),0 calc(-1*var(--o)) 0 var(--ink),
+    var(--o) var(--o) 0 var(--ink),calc(-1*var(--o)) var(--o) 0 var(--ink),var(--o) calc(-1*var(--o)) 0 var(--ink),calc(-1*var(--o)) calc(-1*var(--o)) 0 var(--ink),
+    0 calc(var(--o)*3) 0 var(--ink);
   animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both}
 .intro .m{display:inline-block;font-family:var(--font-display);font-weight:400;
   font-size:clamp(18px,3vw,54px);color:var(--ink);background:var(--sun);
