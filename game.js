@@ -15,7 +15,10 @@ const ANIM = {
   STEAL: 3000,      // CHANCE TO STEAL
   WON: 3200,        // ROUND WON card
   XFER: 1200,       // the pot counting into the team's score
-  INTRO: 3500       // the round card
+  INTRO: 3500,      // the round card
+  GAMEINTRO: 2400,  // the opening title card, until the name has landed (then it holds)
+  GAMEHIT: 1600,    // when the name lands on it, in the picture and the music
+  GAMEOUT: 700      // the title card clearing for Round 1's card
 };
 function animMs(type, msg){
   switch(type){
@@ -24,7 +27,8 @@ function animMs(type, msg){
     case 'strike': return ANIM.FLASH;
     case 'steal': return ANIM.STEAL;
     case 'award': return ANIM.WON + ANIM.XFER;
-    case 'roundintro': return ANIM.INTRO;
+    case 'roundintro': return ANIM.INTRO + (msg.fromTitle ? ANIM.GAMEOUT : 0);
+    case 'gameintro': return ANIM.GAMEINTRO;
   }
   return 0;
 }

@@ -14,8 +14,8 @@ the round from their phone.
 3. **Start Face-off** puts the question on the board. A buzzer phone is always live: a press makes that team's name pill glow on the TV for three
    seconds, and presses while it is lit are ignored. Until the host says who buzzed first, the room's QR
    code sits under the board so buzzer phones can still join.
-4. Face-off: the host's phone asks **Who buzzed first?** in a panel above the bottom bar. It
-   is required: everything else on the phone except the clock is disabled until a team is tapped (the question is visible on the phone, not the TV), and the
+4. Face-off: the host's phone asks **Who buzzed first?** in a modal in the middle of the screen, with the
+   host's script for the face-off. It is required: nothing else works until a team is tapped, apart from the clock, which stays reachable below the modal in a bright gold ring (the question is visible on the phone, not the TV), and the
    TV keeps showing FACE-OFF (no question) until then. A buzzer press only tints that
    team's button on the phone, as a hint; it never picks, since players may be testing
    the buzzers or there may be none. The picked team's box says ANSWERING. Answers are tapped on the answer list (or
@@ -23,7 +23,8 @@ the round from their phone.
    board total.
 5. The phone judges the face-off by the real rules. The top answer wins at once.
    Otherwise the other team answers and the higher-ranked answer wins; a hit beats a
-   miss. If both miss, nobody wins control: same question, new contestants. The winner
+   miss. If both miss, nobody wins control: the host asks the same question again in the
+   same order, starting with whoever buzzed first (there is no second buzzer round). The winner
    gets **Pass or Play** on its own (Pass hands the board to the other team). The
    menu has "Face-off winner (your call)" if the host needs to overrule.
 6. The guessing team answers until the board is cleared or they reach the
@@ -40,7 +41,9 @@ the round from their phone.
 
 To prevent slips, tapping an answer, typing one, or Wrong only selects
 it: a bar at the bottom shows what will happen and the host confirms it with OK
-(or cancels). Row taps are ignored while the Type box or the menu is open. Reveal next and Reveal rest (which only show what nobody got) act at once with no review, and Undo still takes them back. The Answers heading shows how many are up, e.g. (3/7) with a tick; unrevealed answers carry an eye icon and revealed ones a tick. The Answers heading is also the show/hide toggle (an eye icon in front of it; crossed out while the answers are hidden). The round multiplier (×2, ×3) sits under the round score at the top. The
+(or cancels). Row taps are ignored while the Type box or the menu is open. Reveal next and Reveal rest (which only show what nobody got) act at once with no review, and Undo still takes them back. The Answers heading shows how many are up, e.g. (3/7) with a tick; unrevealed answers carry an eye icon and revealed ones a tick. The Answers heading is also the show/hide toggle (an eye icon in front of it; crossed out while the answers are hidden). The round multiplier (×2, ×3) sits under the round score at the top.
+
+Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card (intro.js and Sound.gameIntro: four spotlights switch on and search a wall of pixels that is lit only where the beams land, a drum roll into the hit as the title stamps in, then a synthesised game-show theme with applause and cheering, played once). The card then holds, the title breathing and the beams drifting slowly with a few sparkles, until the host taps **Start Round 1**: the title lifts away, Round 1's card plays and the host's phone goes straight to the face-off, locked until the board is up. The face-off opens with a modal in the middle of the host's screen: FACE-OFF, call 1 player from each team, the host's lines ("Top 6 are on the board", then the question) and the Who buzzed first? team buttons. The title also shows on every round card and on the winner screen. The
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
 board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an
@@ -136,7 +139,8 @@ message from the phone does not count. So the TV unlocks on its first press of
 any kind — OK on the remote, a click, a tap — and the lobby says so. From then
 on the game master's phone owns the switch: the top bar carries a speaker
 button that mutes and unmutes the TV, greyed out until the TV reports it is
-unlocked.
+unlocked. Until then a (?) beside it explains, in a popup that a tap anywhere
+else dismisses, that one press of OK on the TV remote turns the sound on.
 
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
 instead of the synthesised buzzer. The right-answer chime and the bed stay synthesised —

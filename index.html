@@ -211,6 +211,36 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .intro .vs .who.b{background:var(--rose)}
 @media (prefers-reduced-motion:reduce){.intro .g,.intro .vs{animation:none}}
+/* the opening title card */
+/* the picture is drawn by intro.js; this is only the words over it */
+.gintro{position:fixed;inset:0;z-index:5;overflow:hidden;background:#120a26;
+  display:flex;align-items:center;justify-content:center;text-align:center}
+.gintro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gintro .gtext{position:relative;display:flex;flex-direction:column;align-items:center;
+  gap:clamp(12px,2.4vh,30px);max-width:90%}
+/* it holds until the host starts Round 1, then the words lift away with the light */
+.gintro.out .gtext{animation:gOut .7s cubic-bezier(.5,0,.75,0) forwards}
+.gintro .pre{margin:0;display:flex;align-items:center;gap:.9em;font-weight:800;
+  font-size:clamp(14px,1.7vw,30px);letter-spacing:.38em;text-indent:.38em;text-transform:uppercase;
+  color:var(--cream);text-shadow:0 2px 0 var(--ink);animation:preIn 1s cubic-bezier(.2,.8,.2,1) .5s both}
+.gintro .pre::before,.gintro .pre::after{content:"";width:clamp(26px,4vw,70px);height:3px;
+  background:var(--sun);border-radius:2px;box-shadow:0 2px 0 var(--ink)}
+/* the name: the round card's lettering, with a flat ink outline and shadow so it
+   holds against the light behind it */
+.gintro .t{margin:0;font-family:var(--font-display);color:var(--cream);
+  font-size:clamp(48px,10.5vw,190px);line-height:.98;letter-spacing:-.01em;text-wrap:balance;
+  --o:clamp(3px,.045em,9px);
+  text-shadow:var(--o) 0 0 var(--ink),calc(-1*var(--o)) 0 0 var(--ink),0 var(--o) 0 var(--ink),0 calc(-1*var(--o)) 0 var(--ink),
+    var(--o) var(--o) 0 var(--ink),calc(-1*var(--o)) var(--o) 0 var(--ink),var(--o) calc(-1*var(--o)) 0 var(--ink),calc(-1*var(--o)) calc(-1*var(--o)) 0 var(--ink),
+    0 calc(var(--o)*3) 0 var(--ink);
+  animation:stampIn .7s cubic-bezier(.2,1.7,.4,1) 1.6s both,breathe 4.5s ease-in-out 2.3s infinite}
+@keyframes preIn{from{opacity:0;letter-spacing:.9em;text-indent:.9em}to{opacity:1}}
+@keyframes breathe{50%{transform:scale(1.022)}}
+@keyframes gOut{to{opacity:0;transform:scale(1.06)}}
+.win .g{margin:0 0 clamp(10px,2vh,24px);font-size:clamp(14px,1.6vw,28px);font-weight:800;
+  letter-spacing:.18em;text-transform:uppercase;color:rgba(255,246,230,.75)}
+@keyframes fadeOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gintro .t,.gintro .pre,.gintro .gtext{animation:none}}
 @keyframes stampIn{0%{transform:scale(2.1);opacity:0}
   62%{transform:scale(.95);opacity:1}
   100%{transform:scale(1);opacity:1}}
@@ -379,10 +409,20 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
   <!-- the end of the game -->
   <div class="win" id="win" hidden>
+    <p class="g" id="winG" hidden></p>
     <p class="w" id="winW">TEAM 1<em>WINS!</em></p>
     <div class="sc">
       <div id="winA"><span class="who"></span><span class="n"></span></div>
       <div id="winB"><span class="who"></span><span class="n"></span></div>
+    </div>
+  </div>
+
+  <!-- the opening title card -->
+  <div class="gintro" id="gintro" hidden>
+    <canvas id="gintroC" aria-hidden="true"></canvas>
+    <div class="gtext" id="gintroX">
+      <p class="pre" id="gintroPre">Welcome to</p>
+      <p class="t" id="gintroT">The Survey Family</p>
     </div>
   </div>
 
@@ -403,6 +443,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
 <script src="audio.js"></script>
+<script src="intro.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -584,9 +625,9 @@ function strikeTo(n){
 
 $('joinCode2').textContent = code;
 
-const room = joinRoom(code, msg => {
+const room = joinRoom(code, function handle(msg){
   // a game is on while the host is sending it; the lobby and the final scores end it
-  if(msg.type === 'start' || msg.type === 'roundintro') markRoom(true);
+  if(msg.type === 'start' || msg.type === 'roundintro' || msg.type === 'gameintro') markRoom(true);
   else if(msg.type === 'lobby' || msg.type === 'winner') markRoom(false);
   else if(backCode || msg.type === 'question' || msg.type === 'reveal') markRoom(true);
   if(msg.type === 'hello'){
@@ -615,6 +656,28 @@ const room = joinRoom(code, msg => {
   }
   /* the card between rounds. It holds until the game master starts, so the
      room sees what is coming instead of the QR screen they joined from. */
+  /* the opening title card holds, the name breathing under the lights, until
+     the host starts Round 1. That clears it, and Round 1's card follows. */
+  if(msg.type === 'gameintro'){
+    flushQueue();
+    $('gintroT').textContent = msg.title || 'The Survey Family';
+    $('gintro').classList.remove('out');
+    showScreen('gintro');
+    restart($('gintroX'), $('gintroPre'), $('gintroT'));
+    GameIntro.play();
+    Sound.gameIntro();
+    animTimer = setTimeout(()=>{ animTimer = null; pumpQueue(); }, ANIM.GAMEINTRO);
+    return;
+  }
+  if(msg.type === 'roundintro' && !msg._q && !$('gintro').hidden){
+    if($('gintro').classList.contains('out')) return;          // already on its way out
+    flushQueue();
+    $('gintro').classList.add('out');
+    GameIntro.leave();
+    Sound.gameIntroOut(ANIM.GAMEOUT / 1000);
+    later(()=> handle(Object.assign({ _q: true }, msg)), ANIM.GAMEOUT);
+    return;
+  }
   if(msg.type === 'roundintro'){
     flushQueue();
     showScreen('intro');
@@ -888,6 +951,8 @@ function showWinner(msg){
     $(id).querySelector('.n').textContent = sc[i];
     $(id).classList.toggle('top', msg.winner === i);
   });
+  $('winG').hidden = !msg.title;
+  $('winG').textContent = msg.title || '';
   showScreen('win');
   restart(w, $('win').querySelector('.sc'));
   celebrate('');
@@ -897,7 +962,8 @@ function showWinner(msg){
 /* One of the three screens at a time: the QR to join by, the card between
    rounds, or the board. */
 function showScreen(which){
-  ['lobby','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
+  if(which !== 'gintro' && !$('gintro').hidden){ GameIntro.stop(); Sound.gameIntroOut(.3); }   // the title card cut short
+  ['lobby','gintro','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
 }
 

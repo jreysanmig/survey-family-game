@@ -149,7 +149,7 @@ const Sound = (() => {
      hundreds of live nodes, so an old TV browser can play it without choking.
      Claps are short noise transients scattered at random; the cheer underneath
      is a noise bed that swells and falls with them. */
-  let crowdBuf = null;
+  let crowdBuf = null, introOut = null;
   function crowd(){
     if(crowdBuf || !ctx) return crowdBuf;
     const sr = ctx.sampleRate, secs = 5.6, len = Math.floor(sr * secs);
@@ -426,6 +426,200 @@ const Sound = (() => {
       src.start(t);
       // a little body under the knock
       blip(urgent ? 920 : 620, t, 0.05, 'triangle', urgent ? 0.2 : 0.11);
+    },
+
+    /* The opening title, about six and a half seconds, cut to the picture
+       in intro.js: four lamps switching on, a drum roll and a rising sweep
+       while the beams search, the hit as the name lands, then an upbeat
+       game-show groove (four-on-the-floor, claps, bass, brass, a trumpet
+       line over warm strings) with the room clapping and cheering, closing on
+       one big chord. Everything runs through a hall reverb so it sounds
+       like a studio and not a speaker. All synthesised. */
+    gameIntro(){
+      if(!ctx || !on) return;
+      duck(6.8);
+      const t = ctx.currentTime;
+      const HIT = (typeof ANIM !== 'undefined' && ANIM.GAMEHIT ? ANIM.GAMEHIT : 1600) / 1000;
+      const BEAT = 0.5;                                     // 120 bpm: eight beats from the hit to the end chord
+
+      const bus = ctx.createGain();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 22;
+      comp.ratio.value = 3.5; comp.attack.value = 0.005; comp.release.value = 0.3;
+      const out = ctx.createGain();
+      out.gain.value = 0.75;
+      bus.connect(comp); comp.connect(out); out.connect(master);
+      introOut = out;
+      // the hall
+      const verb = ctx.createConvolver(), wet = ctx.createGain();
+      const il = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, il, ctx.sampleRate);
+      for(let ch = 0; ch < 2; ch++){
+        const d = ir.getChannelData(ch);
+        for(let i = 0; i < il; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / il, 3.2);
+      }
+      verb.buffer = ir; wet.gain.value = 0.24;
+      bus.connect(verb); verb.connect(wet); wet.connect(out);
+
+      const noise = (at, dur, kind, freq, gain, q, shape) => {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, shape || 2.4);
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
+        s.buffer = buf; f.type = kind; f.frequency.value = freq; if(q) f.Q.value = q;
+        gn.gain.value = gain;
+        s.connect(f); f.connect(gn); gn.connect(bus);
+        s.start(at);
+      };
+      const drop = (at, from, to, len, gain) => {             // kicks, thumps and timpani
+        const o = ctx.createOscillator(), gn = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(from, at);
+        o.frequency.exponentialRampToValueAtTime(to, at + len * .5);
+        gn.gain.setValueAtTime(gain, at);
+        gn.gain.exponentialRampToValueAtTime(0.0001, at + len);
+        o.connect(gn); gn.connect(bus);
+        o.start(at); o.stop(at + len + .05);
+      };
+      const kick = (at, gain) => drop(at, 150, 45, .42, gain);
+      const timp = (at, gain, len) => { drop(at, 98, 82, len || 1.4, gain); drop(at, 147, 123, (len || 1.4) * .7, gain * .4); };
+      const voice = (freqs, at, dur, gain, opts) => freqs.forEach(freq => {    // brass, strings and the trumpet line
+        const o = opts || {};
+        const gn = ctx.createGain(), f = ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.Q.value = o.q || 1;
+        const lo = o.lo || 900, hi = o.hi || 3400;
+        f.frequency.setValueAtTime(lo, at);
+        f.frequency.linearRampToValueAtTime(hi, at + (o.open || .06));
+        f.frequency.linearRampToValueAtTime(lo * 1.6, at + dur);
+        const att = o.att || .025;
+        gn.gain.setValueAtTime(0, at);
+        gn.gain.linearRampToValueAtTime(gain, at + att);
+        gn.gain.setValueAtTime(gain, at + Math.max(att, dur * (o.hold || .6)));
+        gn.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        (o.det || [-7, 7]).forEach(c => {
+          const os = ctx.createOscillator();
+          os.type = o.type || 'sawtooth'; os.frequency.value = freq; os.detune.value = c;
+          if(o.vib){
+            const lfo = ctx.createOscillator(), lg = ctx.createGain();
+            lfo.frequency.value = 5.5; lg.gain.value = o.vib;
+            lfo.connect(lg); lg.connect(os.detune); lfo.start(at); lfo.stop(at + dur + .05);
+          }
+          os.connect(f); os.start(at); os.stop(at + dur + .05);
+        });
+        f.connect(gn); gn.connect(bus);
+      });
+
+      // the lamps striking, one by one, with the picture
+      [.10, .25, .40, .55].forEach((at, i) => {
+        drop(t + at, 90 - i * 6, 50, .3, .32);
+        noise(t + at, .05, 'bandpass', 2600, .25, 2);
+      });
+
+      // the build: timpani rumble and a snare roll that speeds up, with a sweep climbing
+      const rollStart = .6, rollLen = HIT - rollStart;
+      for(let x = 0; x < rollLen; x += .07) timp(t + rollStart + x, .06 + .16 * (x / rollLen), .25);
+      let x = 0, gap = .14;
+      while(x < rollLen - .02){
+        const k = x / rollLen;
+        noise(t + rollStart + x, .1, 'bandpass', 2000, .06 + .3 * k * k, .8);
+        x += gap; gap = Math.max(.04, gap * .88);
+      }
+      const rl = Math.floor(ctx.sampleRate * HIT), rb = ctx.createBuffer(1, rl, ctx.sampleRate);
+      const rd = rb.getChannelData(0);
+      for(let i = 0; i < rl; i++) rd[i] = Math.random() * 2 - 1;
+      const rise = ctx.createBufferSource(), rf = ctx.createBiquadFilter(), rg = ctx.createGain();
+      rise.buffer = rb; rf.type = 'bandpass'; rf.Q.value = 1.2;
+      rf.frequency.setValueAtTime(300, t + rollStart);
+      rf.frequency.exponentialRampToValueAtTime(8000, t + HIT);
+      rg.gain.setValueAtTime(0.0001, t);
+      rg.gain.setValueAtTime(0.0001, t + rollStart);
+      rg.gain.exponentialRampToValueAtTime(0.22, t + HIT);
+      rise.connect(rf); rf.connect(rg); rg.connect(bus); rise.start(t);
+
+      // the hit
+      const h = t + HIT;
+      noise(h, 2.2, 'highpass', 2500, .38, 0, 2);
+      kick(h, .6); timp(h, .45, 1.6);
+      voice([130.81, 261.63, 329.63, 392.0, 523.25, 659.25], h, 1.2, .1, { hi: 4200, hold: .35 });
+      [1046.5, 1318.51, 1567.98, 2093, 2637.02].forEach((f, i) => blip(f, h + .04 + i * .055, 1.6, 'sine', .11, bus));
+
+      // the groove: C, G, A minor, F, two beats each
+      const chords = [[261.63, 329.63, 392.0], [246.94, 293.66, 392.0], [220.0, 261.63, 329.63], [220.0, 261.63, 349.23]];
+      const roots = [65.41, 98.0, 110.0, 87.31];
+      // the trumpet line, in eighths (0 = rest)
+      const line = [523.25, 659.25, 783.99, 783.99, 587.33, 783.99, 987.77, 1174.66,
+                    1046.5, 880.0, 659.25, 880.0, 698.46, 880.0, 783.99, 987.77];
+      for(let b = 0; b < 8; b++){
+        const at = h + b * BEAT, ci = b >> 1;
+        if(b) kick(at, .45);
+        if(b % 2) { noise(at, .16, 'bandpass', 1400, .34, .7); noise(at + .012, .12, 'bandpass', 1900, .2, .9); }
+        [.25, .5, .75].forEach((o, i) => noise(at + o * BEAT, .045, 'highpass', 8000, i === 1 ? .13 : .06));
+        [0, .5].forEach(o => voice([o ? roots[ci] * 2 : roots[ci]], at + o * BEAT, .24, .13,
+          { lo: 300, hi: 1300, hold: .3, det: [0], att: .008 }));
+        voice(chords[ci], at + BEAT * .5, .22, .055, { hi: 3000, hold: .3 });            // brass on the off-beat
+        if(b % 2 === 0) voice(chords[ci].map(f => f / 2).concat(chords[ci]), at, BEAT * 2.05, .022,
+          { lo: 700, hi: 1500, att: .25, hold: .7, open: .4, det: [-11, 0, 11], q: .6 });      // strings
+        for(let i = 0; i < 2; i++){
+          const f = line[b * 2 + i];
+          if(f) voice([f], at + i * BEAT / 2, BEAT * .5, .06, { lo: 1200, hi: 4200, hold: .55, det: [-4, 4], vib: 9, q: 1.6 });
+        }
+      }
+      // glitter on top, mostly on the beat after the hit
+      const pent = [1567.98, 1760, 2093, 2349.32, 2637.02, 3135.96];
+      for(let i = 0; i < 18; i++)
+        blip(pent[(i * 7 + 2) % pent.length], h + .3 + i * .21 + (i % 2) * .05, .7, 'sine', .035 + (i % 3) * .01, bus);
+
+      // the end: one big chord with the timpani under it
+      const e = h + 8 * BEAT;
+      noise(e, 2.4, 'highpass', 2800, .32, 0, 2);
+      kick(e, .55); timp(e, .5, 2);
+      voice([65.41, 130.81, 261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5], e, 1.5, .085,
+        { hi: 4600, hold: .45, open: .12 });
+      [2093, 2637.02, 3135.96, 4186].forEach((f, i) => blip(f, e + .05 + i * .06, 1.2, 'sine', .07, bus));
+
+      // the room: applause from the hit, swelling to the end, with cheering
+      const room = crowd();
+      if(room){
+        const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(),
+              lp = ctx.createBiquadFilter(), gn = ctx.createGain();
+        s.buffer = room;
+        hp.type = 'highpass'; hp.frequency.value = 300;
+        lp.type = 'lowpass'; lp.frequency.value = 6500;
+        gn.gain.setValueAtTime(0.0001, h - .05);
+        gn.gain.exponentialRampToValueAtTime(1.3, h + .45);
+        gn.gain.linearRampToValueAtTime(1.6, e);
+        gn.gain.linearRampToValueAtTime(0, e + 1.4);
+        s.connect(hp); hp.connect(lp); lp.connect(gn); gn.connect(bus);
+        s.start(h - .05);
+      }
+      // a few voices whooping in the crowd, each its own pitch and place
+      [[.15, 520], [.55, 610], [1.2, 470], [2.1, 560], [3.0, 640], [4.1, 500], [4.3, 690]].forEach(([d, f0]) => {
+        const at = h + d, len = .55 + (f0 % 7) * .04;
+        const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), bp2 = ctx.createBiquadFilter(),
+              gn = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f0 * .8, at);
+        o.frequency.exponentialRampToValueAtTime(f0 * 1.35, at + len * .35);
+        o.frequency.exponentialRampToValueAtTime(f0 * .9, at + len);
+        bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 3;              // an "oo" vowel
+        bp2.type = 'bandpass'; bp2.frequency.value = 2400; bp2.Q.value = 4;
+        gn.gain.setValueAtTime(0, at);
+        gn.gain.linearRampToValueAtTime(.05, at + .06);
+        gn.gain.exponentialRampToValueAtTime(0.0001, at + len);
+        o.connect(bp); o.connect(bp2); bp.connect(gn); bp2.connect(gn);
+        if(pan){ pan.pan.value = ((f0 * 13) % 17) / 8.5 - 1; gn.connect(pan); pan.connect(bus); } else gn.connect(bus);
+        o.start(at); o.stop(at + len + .05);
+      });
+    },
+
+    // the title card clearing for Round 1: whatever is still playing fades away
+    gameIntroOut(seconds){
+      if(!ctx || !introOut) return;
+      const g = introOut.gain, t = ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(0, t + (seconds || .5));
+      introOut = null;
     },
 
     // the card between rounds: a short rising sting, no crowd

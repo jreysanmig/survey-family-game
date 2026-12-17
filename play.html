@@ -115,7 +115,18 @@ label .opt{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
 .cam .frame{position:absolute;inset:16%;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
 .cam .stop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:auto;
   padding:9px 18px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
-.sndnote{margin:9px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.bar{position:relative}
+/* the (?) by the sound switch, and what it says when tapped */
+.help{width:auto;flex:none;padding:5px;background:none;display:grid;place-items:center;margin-left:-4px}
+.help svg{width:24px;height:24px;display:block;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.help[aria-expanded=true] svg{fill:var(--ink);stroke:var(--paper)}
+.pop{position:absolute;right:0;top:calc(100% + 10px);z-index:40;width:min(270px,calc(100vw - 36px));
+  background:var(--ink);color:#fff;padding:13px 15px;font-size:14px;line-height:1.4;font-weight:600;
+  letter-spacing:0;text-transform:none;box-shadow:0 10px 30px rgba(20,16,50,.25);animation:popIn .16s ease-out}
+.pop::before{content:"";position:absolute;top:-7px;left:var(--ax,auto);right:var(--ax,20px);margin-left:-7px;
+  border:7px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.pop[style*="--ax"]::before{right:auto}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px)}}
 
 h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2;margin:18px 0 0}
 .lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px;font-weight:600}
@@ -151,6 +162,12 @@ button:disabled{opacity:.4;cursor:default}
 .verdict.good{color:var(--green)}
 .verdict.bad{color:var(--red)}
 .verdict.note{color:var(--ink-soft);font-weight:600}
+/* the face-off, step by step */
+.verdict .steps{display:inline-flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none;
+  counter-reset:step;text-align:left}
+.verdict .steps li{counter-increment:step;display:flex;align-items:center;gap:10px}
+.verdict .steps li::before{content:counter(step);flex:none;width:22px;height:22px;display:grid;place-items:center;
+  background:var(--slot);color:var(--ink);font-size:12px;font-weight:800}
 
 .found{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .found li{background:var(--blue);color:#fff;padding:11px 14px;font-weight:800;font-size:16px;
@@ -277,6 +294,9 @@ button:disabled{opacity:.4;cursor:default}
   stroke-linecap:round;stroke-linejoin:round}
 .teamset{display:flex;gap:10px}
 .teamset>div{flex:1;min-width:0}
+.teamset .tsw{flex:none;align-self:flex-end;width:50px;height:50px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
+.teamset .tsw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#wizRoundsN{letter-spacing:0}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
@@ -291,12 +311,26 @@ button:disabled{opacity:.4;cursor:default}
 .teamtog.nudge{animation:nudge .45s}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .teamtog label{margin:0 0 6px}
-/* Who buzzed first: required before anything else on the phone works. It sits
-   above the bottom bar like the time-is-up panel. */
-.teamtog.who{position:fixed;z-index:9;left:50%;transform:translateX(-50%);width:min(584px,calc(100% - 36px));
-  margin:0;bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:13px 15px}
-.teamtog.who label{color:#fff;font-size:16px;letter-spacing:0;text-transform:none;font-weight:800}
+/* Who buzzed first: required before anything else on the phone works, so it is
+   a modal in the middle of the screen, with the host's lines for the face-off. */
+.teamtog .fo{display:none}
+.teamtog.who{position:fixed;z-index:15;inset:0;margin:0;background:rgba(20,14,40,.6);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}   /* clear of the clock */
+.teamtog.who .tgbox{width:min(460px,100%);background:var(--ink);color:#fff;padding:22px 20px 20px;
+  box-shadow:0 18px 50px rgba(10,6,30,.4);animation:foIn .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes foIn{from{opacity:0;transform:scale(.94)}}
+.teamtog.who .fo{display:block}
+.fo .kick{display:block;font-size:12px;letter-spacing:.24em;font-weight:800;text-transform:uppercase;color:var(--gold)}
+.fo .call{margin:6px 0 0;font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.2}
+.fo .script{margin-top:16px;padding:13px 15px;background:rgba(255,255,255,.08);border-left:4px solid var(--gold)}
+.fo .script small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;
+  color:rgba(255,255,255,.6)}
+.fo .script p{margin:7px 0 0;font-size:16px;font-weight:700;line-height:1.35}
+.fo .script p.q{font-size:18px}
+.teamtog.who label{display:block;margin:18px 0 9px;color:#fff;font-size:16px;letter-spacing:0;text-transform:none;font-weight:800}
 .teamtog.who.nudge{animation:none}
+.teamtog.who.nudge .tgbox{animation:nudge .45s}
 .teamtog.who .tt button{padding:18px 8px;font-size:17px}
 /* a buzzer press: that team's button takes its colour for a moment, as a hint, never a choice */
 .tt button.a.lit{background:#2FD6A4;border-color:#fff;animation:litpulse .5s ease-out}
@@ -304,6 +338,11 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes litpulse{from{transform:scale(1.06)}to{transform:none}}
 /* until a team is picked only the team buttons and the clock answer; the question stays on this screen only */
 body.needteam .dock button:not(#tgo), body.needteam .found li, body.needteam #moreBtn{pointer-events:none;opacity:.4}
+/* the clock stays in reach through the face-off modal, ringed so it is easy to find */
+body.needteam .dock{z-index:16;background:transparent;border-top-color:transparent}
+body.needteam .dock button:not(#tgo){visibility:hidden}
+body.needteam .dock #tgo{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(255,201,60,.55)}
+body.needteam .timeup{z-index:16}
 .tt{display:flex;gap:9px}
 /* host facing the other way: this phone shows the teams swapped (the TV does not change) */
 body.flip .hud, body.flip .tt{flex-direction:row-reverse}
@@ -341,7 +380,11 @@ body.flip .hud, body.flip .tt{flex-direction:row-reverse}
 
 /* ---- the live screen: a strip on top, one status line, a bar at the bottom ---- */
 .hud{position:sticky;top:0;z-index:6;background:var(--paper);display:flex;gap:8px;padding:10px 0 8px;margin-top:6px}
-.hud .t{flex:1;min-width:0;background:var(--slot);padding:7px 10px;display:flex;flex-direction:column;border-left:6px solid}
+.hud .t{flex:1;min-width:0;background:var(--slot);padding:7px 10px;display:flex;flex-direction:column;text-align:center;
+  border:0 solid;border-left-width:6px}
+/* each side's colour on its outer edge, whichever way round the phone has them */
+.hud .t.b,body.flip .hud .t.a{border-left-width:0;border-right-width:6px}
+body.flip .hud .t.b{border-right-width:0;border-left-width:6px}
 .hud .t.a{border-color:#2FD6A4}
 .hud .t.b{border-color:#FF57B4}
 .hud .t span{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -422,9 +465,16 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <line class="slash" x1="3" y1="21" x2="21" y2="3" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
   </button>
+  <button type="button" id="sndHelp" class="help" aria-label="Turning sound on" aria-expanded="false" aria-controls="sndPop" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/>
+      <circle cx="12" cy="17.3" r=".6" stroke-width="1.6"/>
+    </svg>
+  </button>
   <button type="button" class="room" id="room" aria-label="Change the room code">····</button>
+  <div class="pop" id="sndPop" role="dialog" aria-label="Turning sound on" hidden>Press OK on the TV remote once to turn sound on.</div>
 </div>
-<p class="sndnote" id="sndnote" hidden>Press OK on the TV remote once to turn sound on.</p>
 
 <!-- joining a different TV -->
 <section class="join" id="join" hidden>
@@ -537,12 +587,11 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
           <button type="button" id="gcSwap" aria-label="Swap team sides">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
           <span id="gcB"></span></dd></div>
-        <div><dt>Rounds</dt><dd id="gcRounds"></dd></div>
         <div><dt>Strikes</dt><dd id="gcStrikes"></dd></div>
       </dl>
       <button type="button" id="gcEdit" class="gcedit" aria-label="Edit the game details"></button>
     </div>
-    <label>The rounds</label>
+    <label>The rounds <span id="wizRoundsN"></span></label>
     <p class="wiznote">Tap a question to edit.</p>
     <ol class="review" id="wizReview"></ol>
     <div class="swap">
@@ -560,22 +609,22 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="wizhead"><h2>Edit game</h2></div>
     <label for="wizName">Game name</label>
     <input id="wizName" maxlength="60">
+    <label for="wizTitle">Game title (shown on the TV)</label>
+    <input id="wizTitle" maxlength="40" placeholder="The Survey Family" autocomplete="off">
     <div class="teamset">
       <div>
         <label for="wizTeamA">Left team</label>
         <input id="wizTeamA" maxlength="24" placeholder="Team 1" autocomplete="off">
       </div>
+      <button type="button" id="wizSwapTeams" class="tsw" aria-label="Swap team sides">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
       <div>
         <label for="wizTeamB">Right team</label>
         <input id="wizTeamB" maxlength="24" placeholder="Team 2" autocomplete="off">
       </div>
     </div>
-    <div class="swap"><button type="button" id="wizSwapTeams">Swap team sides</button></div>
-    <p class="wiznote">Both teams play whether or not anyone joins with a phone. Buzzer
-      phones are extras: they scan the QR and pick a side.</p>
     <label for="wizStrikes">Strikes before a round ends</label>
     <div class="pills" id="wizStrikes"></div>
-    <p class="wiznote">Three is the usual. Fewer makes it brutal, more makes it gentle.</p>
     <div class="wizbtns">
       <button type="button" id="wizQuit">Cancel</button>
       <button type="button" class="go" id="wizGo">Save</button>
@@ -660,10 +709,21 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 
   <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
-    <label id="togLabel">Who won the face-off?</label>
-    <div class="tt">
-      <button type="button" id="tog0" class="a"></button>
-      <button type="button" id="tog1" class="b"></button>
+    <div class="tgbox" role="group" aria-labelledby="togLabel">
+      <div class="fo">
+        <small class="kick">Face-off</small>
+        <p class="call">Call 1 player from each team</p>
+        <div class="script">
+          <small>Host:</small>
+          <p id="foTop"></p>
+          <p class="q" id="foQ"></p>
+        </div>
+      </div>
+      <label id="togLabel">Who won the face-off?</label>
+      <div class="tt">
+        <button type="button" id="tog0" class="a"></button>
+        <button type="button" id="tog1" class="b"></button>
+      </div>
     </div>
   </div>
 
@@ -1001,8 +1061,30 @@ function paintSound(){
   btn.hidden = !mine;
   btn.classList.toggle('off', !soundOn);
   btn.setAttribute('aria-pressed', String(soundOn));
-  $('sndnote').hidden = !mine || tvAudio || !soundOn;
+  $('sndHelp').hidden = !mine || tvAudio || !soundOn;
+  if($('sndHelp').hidden) helpPop(false);
 }
+
+/* The tip about the remote lives behind the (?): tap it to read, tap anywhere
+   else to put it away. */
+function helpPop(open){
+  const pop = $('sndPop'), btn = $('sndHelp');
+  if(pop.hidden === !open) return;
+  pop.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if(open){
+    // point the little arrow at the (?)
+    const bar = pop.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    const right = bar.right - (b.left + b.width / 2);
+    pop.style.setProperty('--ax', 'calc(100% - ' + right + 'px)');
+  }
+}
+$('sndHelp').addEventListener('click', ()=> helpPop($('sndPop').hidden));
+document.addEventListener('pointerdown', e => {
+  if($('sndPop').hidden || $('sndPop').contains(e.target) || $('sndHelp').contains(e.target)) return;
+  helpPop(false);
+}, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') helpPop(false); });
 
 $('snd').addEventListener('click', ()=>{
   soundOn = !soundOn;
@@ -1245,6 +1327,7 @@ let guessing = null;          // the team answering now, 0 or 1
 let faceWinner = null;        // who won the face-off, while Pass or Play is asked
 let faceTurn = null;          // the team answering in the face-off now (null until someone buzzes or is picked)
 let faceTries = [null, null]; // each team's face-off answer: its rank on the board, or Infinity for a miss
+let faceFirst = null;         // who buzzed first: they answer first again if nobody is on the board
 let stealFrom = null;         // the team that struck out and may lose the pot
 let lastAward = null;         // { team, points }, so a mistake can be taken back
 let showAnswers = true;       // the host's own list of answers; hide it if the room can see the phone
@@ -1256,7 +1339,7 @@ function resetRound(){
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
   endedByStrike = false; undoStack.length = 0; pending = null;
   guessing = null; faceWinner = null; stealFrom = null; lastAward = null;
-  faceTurn = null; faceTries = [null, null];
+  faceTurn = null; faceTries = [null, null]; faceFirst = null;
   lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? roundMult(roundIx) : 1;
@@ -1273,6 +1356,7 @@ function resetRound(){
    puts the question up. */
 const INTRO_MS = ANIM.INTRO;
 let boardUp = false, boardTimer = null;
+let titleUp = false;        // the opening title card is on the TV, waiting for Start Round 1
 
 function pushBoard(){
   room.send('start', {
@@ -1285,37 +1369,71 @@ function pushBoard(){
 
 function startReady(ready){
   $('start').disabled = !ready;
-  $('start').textContent = ready ? 'Start Face-off' : 'Round card on the TV…';
+  $('start').textContent = !ready ? 'Round card on the TV…' : titleUp ? 'Start Round ' + (roundIx + 1) : 'Start Face-off';
 }
 
 // call right after a round card goes out
+let introLead = 0;          // extra wait when a title card plays before the round card
 function armBoard(){
   boardUp = false;
   clearTimeout(boardTimer);
   startReady(false);
   boardTimer = setTimeout(()=>{
-    if(!current || $('pick').hidden) return;
-    resetRound();
-    pushBoard();
-    sendTeams();
-    startReady(true);
-  }, INTRO_MS);
+    if(!current) return;
+    if(!$('pick').hidden){
+      resetRound();
+      pushBoard();
+      sendTeams();
+      startReady(true);
+    } else if(!$('live').hidden && phase === 'faceoff' && !boardUp){   // Round 1, started from the title card
+      pushBoard();
+      sendTeams();
+    }
+  }, INTRO_MS + introLead);
+  introLead = 0;
 }
 
+/* The title card waits on the TV for Start Round 1. That clears it, Round 1's
+   card plays, and the phone goes straight to the face-off with everything
+   locked until the board is up (the busy lock follows the TV's clock). */
 $('start').addEventListener('click', ()=>{
   if($('start').disabled) return;
+  if(titleUp){
+    titleUp = false;
+    introLead = ANIM.GAMEOUT;
+    sendIntro(true);
+    resetRound();
+    faceoff();
+    return;
+  }
   clearTimeout(boardTimer);
   if(!boardUp){ resetRound(); pushBoard(); sendTeams(); }   // e.g. after a reload
+  faceoff();
+});
+function faceoff(){
   played.add(current.q);
   introNo++;
   phase = 'faceoff';
   qOnTV = false;                       // the question goes up once the host says who buzzed first
-  say('Pick the team that buzzed first.', 'note');
+  say('', 'note');                     // the face-off modal carries the instructions
   only('live');
   paintLive();
-});
+}
 
-function say(t, kind){ $('verdict').textContent = t; $('verdict').className = 'verdict ' + (kind||'note'); }
+/* One status line, or a short list of steps (an array). What it says is kept
+   as given, so a save or an undo can put it back as it was. */
+let said = { t: '', c: 'verdict note' };
+function say(t, kind){
+  const v = $('verdict');
+  if(Array.isArray(t)){
+    const ol = document.createElement('ol');
+    ol.className = 'steps';
+    t.forEach(x => { const li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+    v.replaceChildren(ol);
+  } else v.textContent = t;
+  v.className = 'verdict ' + (kind || 'note');
+  said = { t, c: v.className };
+}
 
 function sendTurn(){ room.send('turn', { team: guessing }); }
 
@@ -1335,12 +1453,16 @@ function paintLive(){
   if(!answering) $('timeup').hidden = true;
 
   // the team choice only exists when a team has to be chosen
-  $('teamTog').hidden = !(phase === 'faceoff' || phase === 'claim');
   const who = phase === 'faceoff' && faceTurn === null;
+  $('teamTog').hidden = !(who || phase === 'claim');
   $('teamTog').classList.toggle('who', who);
   document.body.classList.toggle('needteam', who);
-  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
-    : who ? 'Who buzzed first?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
+  if(who && current){
+    const n = current.answers.length;
+    $('foTop').textContent = '\u201CTop ' + n + (n === 1 ? ' is' : ' are') + ' on the board\u201D';
+    $('foQ').textContent = '\u201C' + current.q + '\u201D';
+  }
+  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?' : 'Who buzzed first?';
   [0, 1].forEach(i => {
     $('tog' + i).textContent = teamLabel(i);
     const m = $('mtog' + i);
@@ -1496,6 +1618,7 @@ $('revealNext').addEventListener('click', ()=>{
    contestants. */
 let qOnTV = false;
 function setFaceTurn(i){
+  if(faceTurn === null && faceFirst === null){ checkpoint('Picked who buzzed first'); faceFirst = i; }
   faceTurn = i;
   if(!qOnTV && current){ qOnTV = true; room.send('question', { q: current.q }); }
   room.send('turn', { team: i });
@@ -1524,9 +1647,12 @@ function faceJudge(){
   }
   const a = faceTries[0], b = faceTries[1];
   if(a === Infinity && b === Infinity){
-    faceTries = [null, null]; faceTurn = null;
-    room.send('turn', { team: null });
-    say('Neither is on the board. Same question: two new contestants, then who buzzed first?', 'bad');
+    // nobody is on the board: same question, same order, starting with whoever buzzed first
+    const f = faceFirst === null ? 1 - t : faceFirst;
+    faceTries = [null, null]; faceTurn = f;
+    room.send('turn', { team: f });
+    say('Same question. ' + teamLabel(f) + ' answers again.', 'note');
+    paintLive();
     return;
   }
   const w = a < b ? 0 : 1;
@@ -1795,7 +1921,7 @@ $('next').addEventListener('click', ()=>{
 function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
   const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
-  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice() });
+  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
   endGame();
   showGames();
   $('gamesNote').textContent = w === null
@@ -1836,11 +1962,11 @@ $('pdCancel').addEventListener('click', ()=>{ pending = null; paintLive(); });
 function checkpoint(label){
   pending = null;
   undoStack.push({
-    label, phase, guessing, faceWinner, stealFrom, faceTurn, faceTries: faceTries.slice(),
+    label, phase, guessing, faceWinner, stealFrom, faceTurn, faceTries: faceTries.slice(), faceFirst,
     lastAward: lastAward ? Object.assign({}, lastAward) : null,
     revealed: revealed.slice(), strikes, score, roundOver, endedByStrike,
     wrongs: [...wrongs], lateShown: [...lateShown], teamScore: teamScore.slice(),
-    verdict: { t: $('verdict').textContent, c: $('verdict').className }
+    verdict: Object.assign({}, said)
   });
   if(undoStack.length > 40) undoStack.shift();
   saveSoon();
@@ -1866,6 +1992,7 @@ function undo(){
   phase = s.phase; guessing = s.guessing; stealFrom = s.stealFrom; lastAward = s.lastAward;
   faceWinner = phase === 'faceoff' ? null : s.faceWinner;
   faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = (s.faceTries || [null, null]).slice();
+  faceFirst = s.faceFirst === undefined ? null : s.faceFirst;
   revealed = s.revealed.slice(); strikes = s.strikes; score = s.score;
   roundOver = s.roundOver; endedByStrike = s.endedByStrike;
   wrongs.clear(); s.wrongs.forEach(w => wrongs.add(w));
@@ -2012,6 +2139,7 @@ function recall(){
 function only(id){
   ['role','gate','player','games','wiz','pick','list','live']
     .forEach(x => { $(x).hidden = x !== id; });
+  if(id !== 'live') document.body.classList.remove('needteam');
 }
 
 function askRole(){ role = null; paintSound(); only('role'); }
@@ -2084,9 +2212,10 @@ function restoreTV(){
   if(!inGame() || !current) return;
   sendTeams();
   if($('live').hidden){                       // between rounds, on the card
+    if(game && titleUp){ room.send('gameintro', { title: gameTitle(game) }); return; }
     if(game) room.send('roundintro', {
       n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
-      teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
+      teams: roundIx === 0 ? teamNames : null, title: gameTitle(game)
     });
     if(boardUp) pushBoard();
     return;
@@ -2098,7 +2227,7 @@ function restoreTV(){
 
 function showGames(){
   forgetGame();
-  boardUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
+  boardUp = false; titleUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
   game = null; roundIx = 0; draft = null;
   games = readGames().slice()
     .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
@@ -2174,7 +2303,7 @@ const HOLD_MS = 3000;
 })();
 
 function quickPlay(){
-  game = null; roundIx = 0;
+  game = null; roundIx = 0; titleUp = false;
   teamNames = DEFAULT_TEAMS.slice();
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
@@ -2195,15 +2324,18 @@ function playGame(g){
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
   showRound();
-  sendIntro();                          // Round 1 gets its card too
+  titleUp = true;                       // the opening title holds on the TV until Start Round 1
+  room.send('gameintro', { title: gameTitle(g) });
+  clearTimeout(boardTimer);
+  startReady(true);
 }
 
 /* The card on the TV for the round the host is about to start. Round 1 also
    names who is playing. */
-function sendIntro(){
+function sendIntro(fromTitle){
   room.send('roundintro', {
     n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
-    teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
+    teams: roundIx === 0 ? teamNames : null, title: gameTitle(game), fromTitle: !!fromTitle
   });
   armBoard();
 }
@@ -2222,6 +2354,8 @@ function showRound(){
 /* ---- setting a game up ---- */
 /* Three rounds come pre-filled from the bank so a host in a hurry can tap
    through without writing anything. Everything on the way is editable. */
+const DEFAULT_TITLE = 'The Survey Family';
+function gameTitle(g){ return ((g && g.title) || '').trim() || DEFAULT_TITLE; }
 function defaultName(){
   const d = new Date();
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' game';
@@ -2285,14 +2419,14 @@ function seedRound(used, i){
    review. */
 function openWizard(existing){
   if(existing){
-    draft = { id: existing.id, name: existing.name || defaultName(), live: existing.live,
+    draft = { id: existing.id, name: existing.name || defaultName(), title: existing.title || '', live: existing.live,
               strikes: existing.strikes || STRIKE_LIMIT,
               teams: teamsOf(existing),
               created: existing.created || Date.now(),
               rounds: JSON.parse(JSON.stringify(existing.rounds || [])) };
   } else {
     const used = new Set();
-    draft = { id: uid(), name: defaultName(), strikes: STRIKE_LIMIT,
+    draft = { id: uid(), name: defaultName(), title: '', strikes: STRIKE_LIMIT,
               teams: DEFAULT_TEAMS.slice(), created: Date.now(), rounds: [] };
     for(let i = 0; i < WIZ_ROUNDS; i++) draft.rounds.push(seedRound(used, i));
   }
@@ -2382,6 +2516,7 @@ function paintStep(){
 function paintSetup(){
   only3('wizSetup');
   if($('wizName').value !== draft.name) $('wizName').value = draft.name;
+  $('wizTitle').value = draft.title || '';
   const t = draft.teams || DEFAULT_TEAMS;
   // an untouched default shows as the placeholder, so typing replaces it
   $('wizTeamA').value = t[0] === DEFAULT_TEAMS[0] ? '' : t[0];
@@ -2392,6 +2527,7 @@ function paintSetup(){
 }
 
 // keep the draft current as they type, so tapping a pill cannot wipe the name
+$('wizTitle').addEventListener('input', ()=>{ if(draft) draft.title = $('wizTitle').value; });
 $('wizName').addEventListener('input', ()=>{
   if(draft) draft.name = $('wizName').value;
 });
@@ -2408,7 +2544,6 @@ function paintHome(){
   $('homeHead').textContent = known ? 'Edit game' : 'New game';
   $('gcName').textContent = draft.name || defaultName();
   $('gcA').textContent = t[0]; $('gcB').textContent = t[1];
-  $('gcRounds').textContent = n + (n === 1 ? ' round' : ' rounds');
   $('gcStrikes').textContent = draft.strikes || STRIKE_LIMIT;
   $('homeNote').textContent = '';
   paintReviewList();
@@ -2416,17 +2551,17 @@ function paintHome(){
 
 /* Details and rounds are edited on a copy of the draft: Cancel puts it back. */
 let origSig = '';
-const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes]);
+const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes, d.title || '']);
 let snap = null;
 function openEdit(to){
-  snap = JSON.stringify({ name: draft.name, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
+  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
   step = to;
   paintStep();
 }
 function closeEdit(keep){
   if(!keep && snap){
     const s = JSON.parse(snap);
-    draft.name = s.name; draft.teams = s.teams; draft.strikes = s.strikes; draft.rounds = s.rounds;
+    draft.name = s.name; draft.title = s.title; draft.teams = s.teams; draft.strikes = s.strikes; draft.rounds = s.rounds;
   }
   snap = null;
   step = -1;
@@ -2457,6 +2592,7 @@ function paintReviewList(flash){
   const ol = $('wizReview');
   ol.innerHTML = '';
   const n = draft.rounds.length;
+  $('wizRoundsN').textContent = '(' + n + ')';
   draft.rounds.forEach((r, i) => {
     const li = document.createElement('li');
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
@@ -2497,6 +2633,7 @@ $('wizLater').addEventListener('click', ()=> moveFromStep(1));
 
 $('wizGo').addEventListener('click', ()=>{
   draft.name = ($('wizName').value || '').trim() || defaultName();
+  draft.title = ($('wizTitle').value || '').trim();
   draft.teams = [$('wizTeamA').value, $('wizTeamB').value]
     .map((v, i) => v.trim() || DEFAULT_TEAMS[i]);
   closeEdit(true);
@@ -2579,7 +2716,7 @@ $('wizBack').addEventListener('click', ()=> closeEdit(false));
 
 // a fresh board on the end, opened straight away so it can be edited
 $('wizMore').addEventListener('click', ()=>{
-  snap = JSON.stringify({ name: draft.name, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
+  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
   const used = new Set(draft.rounds.map(r => r.q));
   draft.rounds.push(seedRound(used, draft.rounds.length));
   renumber(draft.rounds);
@@ -2768,10 +2905,10 @@ function saveGame(){
     v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
     game: game ? Object.assign({}, game, { live: undefined }) : game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
-    phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries,
+    phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries, faceFirst,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
     wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
-    verdict: { t: $('verdict').textContent, c: $('verdict').className },
+    verdict: Object.assign({}, said), titleUp,
     undo: undoStack
   };
   try { localStorage.setItem(LIVE_KEY, JSON.stringify(snap)); } catch (err) {}
@@ -2823,6 +2960,7 @@ function applySnapshot(s){
   if(s.screen === 'pick'){
     phase = 'idle';
     boardUp = false;
+    titleUp = !!(s.titleUp && game);
     startReady(true);
     if(game) showRound();
     else {
@@ -2837,6 +2975,7 @@ function applySnapshot(s){
     resetRound();
     phase = s.phase === 'buzz' ? 'faceoff' : s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
     faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = s.faceTries || [null, null];
+    faceFirst = s.faceFirst === undefined ? faceTurn : s.faceFirst;
     stealFrom = s.stealFrom; lastAward = s.lastAward;
     revealed = s.revealed || []; strikes = s.strikes || 0; score = s.score || 0;
     roundOver = !!s.roundOver; endedByStrike = !!s.endedByStrike;
