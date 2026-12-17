@@ -1,5 +1,6 @@
 /* Most sound is synthesised with Web Audio. The opening title music is a
-   recording (sfx/intro.mp3), and wrong.mp3 / fanfare.mp3 are used when present.
+   recording (sfx/intro.mp3), as are the round sting (sfx/round.mp3) and the
+   winner loop (sfx/win.mp3); wrong.mp3 / fanfare.mp3 are used when present.
    A looping quiz-bee bed, a boxing-bell "ding ding" for every reveal, a buzzer for wrong.
    Browsers block audio until someone interacts, so start() must run from a tap. */
 
@@ -10,7 +11,7 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3' };
+  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3' };
   const buffers = {};
   let clipsDone = false;
 
@@ -27,6 +28,48 @@ const Sound = (() => {
     // the title card asked for its music while the file was still loading
     if(introWait && buffers.intro){ introWait = false; playIntro(); }
     else if(!buffers.intro) prepIntro();          // no recording: build the synthesised one
+    if(winWanted && on){ if(!startWin()) winFallback(); }
+  }
+
+  /* The winner screen's music: sfx/win.mp3, eight bars at 100 bpm that loop
+     with no gap until the screen changes. The decoder can leave a few
+     milliseconds of silence at the front of an mp3, so the loop starts at
+     the first sound and runs for exactly the loop's own length. */
+  const WIN_LEN = 19.185;
+  let winSrc = null, winGain = null, winWanted = false, winFell = false;
+  function startWin(){
+    const buf = buffers.win;
+    if(winSrc) return true;
+    if(!ctx || !buf) return false;
+    const d = buf.getChannelData(0), max = Math.min(d.length, Math.floor(buf.sampleRate * .08));
+    let lead = 0;
+    while(lead < max && Math.abs(d[lead]) < .002) lead++;
+    const from = lead / buf.sampleRate;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; src.loop = true;
+    src.loopStart = from;
+    src.loopEnd = Math.min(buf.duration, from + WIN_LEN);
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(.75, ctx.currentTime + .15);
+    src.connect(g); g.connect(master);
+    src.start(0, from);
+    winSrc = src; winGain = g;
+    return true;
+  }
+  function stopWin(seconds){
+    if(!winSrc) return;
+    const t = ctx.currentTime, g = winGain.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + seconds);
+    winSrc.stop(t + seconds + .05);
+    winSrc = null; winGain = null;
+  }
+  // no recording: the old one-off fanfare, once per winner screen
+  function winFallback(){
+    if(winFell) return;
+    winFell = true;
+    api.fanfare();
   }
 
   function playClip(name, duckFor){
@@ -473,7 +516,7 @@ const Sound = (() => {
     src.start(0, Math.max(0, late));
   }
 
-  return {
+  const api = {
     get enabled(){ return on; },
     get started(){ return started; },
 
@@ -497,9 +540,18 @@ const Sound = (() => {
     toggle(){
       on = !on;
       if(!ctx) return on;
-      if(on){ if(ctx.state === 'suspended') ctx.resume(); if(bedWanted) startMusic(); }
-      else stopMusic();
+      if(on){ if(ctx.state === 'suspended') ctx.resume(); if(bedWanted) startMusic(); if(winWanted) startWin(); }
+      else { stopMusic(); stopWin(.2); }
       return on;
+    },
+
+    /* the winner screen: true starts the loop (or the fanfare if there is
+       no recording), false fades it out */
+    win(wanted){
+      winWanted = !!wanted;
+      if(!winWanted){ winFell = false; if(ctx) stopWin(.8); return; }
+      if(!ctx || !started || !on) return;
+      if(!startWin() && clipsDone) winFallback();
     },
 
     // somebody got in first
@@ -763,4 +815,5 @@ const Sound = (() => {
         blip(f, t + i * 0.09, 0.8, 'sine', 0.34));
     }
   };
+  return api;
 })();

@@ -1028,7 +1028,7 @@ function showWinner(msg){
   restart(w, $('win').querySelector('.sc'));
   GameIntro.play('bgWin', true);
   celebrate('');
-  Sound.fanfare();
+  Sound.win(true);                     // the winner loop, until the screen changes
 }
 
 /* One of the three screens at a time: the QR to join by, the card between
@@ -1038,6 +1038,7 @@ function showScreen(which){
   ['lobby','gintro','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
   Sound.bed(which === 'stage');
+  if(which !== 'win') Sound.win(false);
 }
 
 // replay a CSS entrance on an element that is already in the document

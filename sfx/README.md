@@ -13,3 +13,8 @@ the file, measure the new hit and change `GAMEHIT` too.
 
 `round.mp3` is the round card sting (four seconds, in the same style as the
 title music). It starts on its first brass hit, as the round name stamps in.
+
+`win.mp3` is the winner screen's music: eight bars at 100 bpm (19.185 s) that
+loop with no gap until the screen changes. If you replace it, keep it an exact
+number of bars and update `WIN_LEN` in `audio.js`. Without it, the winner
+screen plays the old one-off fanfare.
