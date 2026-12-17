@@ -3,9 +3,9 @@
 Drop `wrong.mp3` here and the game plays it instead of the synthesised
 chiptune. Keep it under about two seconds, or it runs past the tile flip.
 
-The right-answer sound is synthesised in `audio.js` on purpose, so there is no
-`correct.mp3`. To switch it to a file, add the path back to `CLIPS` in
-`audio.js`.
+`correct.mp3` is the right-answer chime: two notes going up on a struck metal
+bar, in a soft reverb. `tools/make-chime.py` builds it; run that and convert
+the .wav to mp3 to change it. Without the file, a synthesised ding plays.
 
 `intro.mp3` is the opening title music (about nine seconds). Its brass hit
 lands at 3.58 s, and `ANIM.GAMEHIT` in `game.js` is set to match. If you swap

@@ -1,7 +1,8 @@
 /* Most sound is synthesised with Web Audio. The opening title music is a
    recording (sfx/intro.mp3), as are the round sting (sfx/round.mp3) and the
-   winner loop (sfx/win.mp3), the ROUND WON music (sfx/won.mp3) and the
-   CHANCE TO STEAL riff (sfx/steal.mp3); wrong.mp3 / fanfare.mp3 are used when present.
+   winner loop (sfx/win.mp3), the ROUND WON music (sfx/won.mp3), the
+   CHANCE TO STEAL riff (sfx/steal.mp3) and the correct answer chime
+   (sfx/correct.mp3); wrong.mp3 / fanfare.mp3 are used when present.
    A looping quiz-bee bed, a boxing-bell "ding ding" for every reveal, a buzzer for wrong.
    Browsers block audio until someone interacts, so start() must run from a tap. */
 
@@ -12,7 +13,7 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
+  const CLIPS = { wrong: 'sfx/wrong.mp3', correct: 'sfx/correct.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
                   won: 'sfx/won.mp3', steal: 'sfx/steal.mp3' };
   const buffers = {};
   let clipsDone = false;
@@ -564,14 +565,13 @@ const Sound = (() => {
     },
     buzzVoice,
 
-    /* A reveal: "ding ding!", the bell that starts a round in the boxing ring,
-       with a little magic on top. Each strike is a struck metal bell (partials
-       that are not whole multiples of each other, which is what makes it ring
-       like metal) plus a sparkle of high bells that glides upward. A recorded
-       clip, if installed, takes its place. */
+    /* A reveal: sfx/correct.mp3, two notes on a struck metal bar going up
+       (C, then the G above it 0.16 s later) that ring with a shimmer in a
+       soft reverb. It is made by tools/make-chime.py. Without the file, the
+       synthesised "ding ding!" below plays instead. */
     correct(){
       if(!ctx || !on) return;
-      if(playClip('correct', 2.2)) return;
+      if(playClip('correct', 2.8)) return;
       duck(2);
       const t = ctx.currentTime;
       // twice as loud as before; a soft clipper keeps the peaks under full scale
