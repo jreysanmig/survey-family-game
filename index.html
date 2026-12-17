@@ -775,7 +775,8 @@ const room = joinRoom(code, function handle(msg){
     enqueue(ANIM.WON, ()=>{
       setTurn(null);
       showWon(msg.team, msg.points);
-      if(msg.cleared){ celebrate(); Sound.fanfare(); } else Sound.roundEnd();
+      if(msg.cleared) celebrate();
+      Sound.roundWon(msg.cleared);
     });
     enqueue(ANIM.XFER, ()=> award(msg.team, msg.points, msg.scores));
     return;
@@ -900,7 +901,7 @@ function showSteal(team, name){
     $('stealWho').className = team === 1 ? 'b' : '';
     $('steal').hidden = false;
     restart($('steal').querySelector('b'), $('stealWho'));
-    Sound.roundIntro();
+    Sound.steal();
     stealT2 = setTimeout(hideSteal, STEAL_MS);
   }
 }

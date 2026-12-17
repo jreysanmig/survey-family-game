@@ -18,3 +18,9 @@ title music). It starts on its first brass hit, as the round name stamps in.
 loop with no gap until the screen changes. If you replace it, keep it an exact
 number of bars and update `WIN_LEN` in `audio.js`. Without it, the winner
 screen plays the old one-off fanfare.
+
+`won.mp3` plays on the ROUND WON card: the title music from its brass hit,
+4.4 s, to cover the card and the points counting into the score.
+
+`steal.mp3` plays on CHANCE TO STEAL: the first 3 s of a band riff with the
+crowd, the same length as the card.

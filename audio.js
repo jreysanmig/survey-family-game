@@ -1,6 +1,7 @@
 /* Most sound is synthesised with Web Audio. The opening title music is a
    recording (sfx/intro.mp3), as are the round sting (sfx/round.mp3) and the
-   winner loop (sfx/win.mp3); wrong.mp3 / fanfare.mp3 are used when present.
+   winner loop (sfx/win.mp3), the ROUND WON music (sfx/won.mp3) and the
+   CHANCE TO STEAL riff (sfx/steal.mp3); wrong.mp3 / fanfare.mp3 are used when present.
    A looping quiz-bee bed, a boxing-bell "ding ding" for every reveal, a buzzer for wrong.
    Browsers block audio until someone interacts, so start() must run from a tap. */
 
@@ -11,7 +12,8 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3' };
+  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
+                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3' };
   const buffers = {};
   let clipsDone = false;
 
@@ -804,6 +806,23 @@ const Sound = (() => {
         o.connect(f); f.connect(g); g.connect(master);
         o.start(at); o.stop(at + 0.45);
       });
+    },
+
+    /* ROUND WON: sfx/won.mp3, the title music from its brass hit, with the
+       groove, the cheering and the closing chord, for as long as the card
+       and the points counting over. Without it, the fanfare when the board
+       was cleared or the soft chime when it was not. */
+    roundWon(cleared){
+      if(!ctx || !on) return;
+      if(playClip('won', 4.6)) return;
+      if(cleared) api.fanfare(); else api.roundEnd();
+    },
+
+    // CHANCE TO STEAL: sfx/steal.mp3, three seconds of a brass riff and the crowd, or the round sting
+    steal(){
+      if(!ctx || !on) return;
+      if(playClip('steal', 3.2)) return;
+      api.roundIntro();
     },
 
     // soft chime when a round ends without the board being cleared
