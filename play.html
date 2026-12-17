@@ -302,6 +302,8 @@ button:disabled{opacity:.4;cursor:default}
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
 .wiznote{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
 .wiznote.warn{color:var(--red)}
+#wizDelete{margin-top:22px;background:var(--paper);border:2px solid #ffd2d6;color:var(--red);
+  font-family:var(--font-body);font-size:14px;font-weight:800;padding:14px}
 
 /* the round, stage by stage */
 .buzzed .lamp{width:16px;height:16px;border-radius:50%;flex:none;background:var(--mint-c,#2FD6A4);
@@ -583,6 +585,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="gamecard">
       <dl>
         <div><dt>Game</dt><dd id="gcName"></dd></div>
+        <div><dt>Title</dt><dd id="gcTitle"></dd></div>
         <div><dt>Teams</dt><dd class="gcteams"><span id="gcA"></span>
           <button type="button" id="gcSwap" aria-label="Swap team sides">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
@@ -602,6 +605,9 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <button type="button" id="wizCancel">Cancel</button>
       <button type="button" id="wizSave">Save</button>
       <button type="button" class="go" id="wizStart">Start</button>
+    </div>
+    <div class="btns">
+      <button type="button" id="wizDelete" class="warn" hidden>Delete this game</button>
     </div>
   </div>
 
@@ -629,14 +635,11 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <button type="button" id="wizQuit">Cancel</button>
       <button type="button" class="go" id="wizGo">Save</button>
     </div>
-    <div class="btns">
-      <button type="button" id="wizDelete" class="warn" hidden>Delete this game</button>
-    </div>
   </div>
 
   <div id="wizRound" hidden>
     <div class="wizhead">
-      <h2 id="wizTitle">Round 1</h2>
+      <h2 id="wizRoundHead">Round 1</h2>
       <em id="wizOf"></em>
     </div>
     <label for="wizMult">Worth</label>
@@ -2493,7 +2496,7 @@ function paintStep(){
 
   only3('wizRound');
   const r = atRound();
-  $('wizTitle').textContent = 'Round ' + step;
+  $('wizRoundHead').textContent = 'Round ' + step;
   $('wizOf').textContent = 'of ' + draft.rounds.length;
   pills($('wizMult'), MULT_CHOICES, r.mult, v => '×' + v, v => {
     r.mult = v; r.custom = v !== multFor(step - 1) ? true : undefined;
@@ -2521,7 +2524,6 @@ function paintSetup(){
   // an untouched default shows as the placeholder, so typing replaces it
   $('wizTeamA').value = t[0] === DEFAULT_TEAMS[0] ? '' : t[0];
   $('wizTeamB').value = t[1] === DEFAULT_TEAMS[1] ? '' : t[1];
-  $('wizDelete').hidden = !games.some(g => g.id === draft.id);
   pills($('wizStrikes'), [2, 3, 4, 5], draft.strikes || STRIKE_LIMIT,
         v => String(v), v => { draft.strikes = v; paintSetup(); });
 }
@@ -2543,9 +2545,11 @@ function paintHome(){
   const known = games.some(g => g.id === draft.id);
   $('homeHead').textContent = known ? 'Edit game' : 'New game';
   $('gcName').textContent = draft.name || defaultName();
+  $('gcTitle').textContent = gameTitle(draft);
   $('gcA').textContent = t[0]; $('gcB').textContent = t[1];
   $('gcStrikes').textContent = draft.strikes || STRIKE_LIMIT;
   $('homeNote').textContent = '';
+  $('wizDelete').hidden = !known;
   paintReviewList();
 }
 
