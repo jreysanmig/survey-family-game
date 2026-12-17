@@ -1,4 +1,5 @@
-/* All sound is synthesised with Web Audio — no files, nothing to license.
+/* Most sound is synthesised with Web Audio. The opening title music is a
+   recording (sfx/intro.mp3), and wrong.mp3 / fanfare.mp3 are used when present.
    A looping quiz-bee bed, a boxing-bell "ding ding" for every reveal, a buzzer for wrong.
    Browsers block audio until someone interacts, so start() must run from a tap. */
 
@@ -9,8 +10,9 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3' };
+  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3' };
   const buffers = {};
+  let clipsDone = false;
 
   async function loadClips(){
     await Promise.all(Object.entries(CLIPS).map(async ([name, path]) => {
@@ -21,6 +23,10 @@ const Sound = (() => {
         buffers[name] = await ctx.decodeAudioData(bytes);
       } catch (err) { /* fall through to the synth */ }
     }));
+    clipsDone = true;
+    // the title card asked for its music while the file was still loading
+    if(introWait && buffers.intro){ introWait = false; playIntro(); }
+    else if(!buffers.intro) prepIntro();          // no recording: build the synthesised one
   }
 
   function playClip(name, duckFor){
@@ -456,11 +462,12 @@ const Sound = (() => {
     catch (err) { introJob = false; }
   }
   function playIntro(){
-    if(!ctx || !introBuf) return;
-    const late = ctx.currentTime - introAsk;                 // rendered after the card began: join it in progress
-    if(late > introBuf.duration - .5) return;
+    const buf = buffers.intro || introBuf;                   // the recording when there is one
+    if(!ctx || !buf) return;
+    const late = ctx.currentTime - introAsk;                 // loaded after the card began: join it in progress
+    if(late > buf.duration - .5) return;
     const src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = introBuf; g.gain.value = 1;
+    src.buffer = buf; g.gain.value = buffers.intro ? .9 : 1;
     src.connect(g); g.connect(master);
     introOut = g;
     src.start(0, Math.max(0, late));
@@ -475,9 +482,8 @@ const Sound = (() => {
       if(!ensure()) return false;
       if(ctx.state === 'suspended') ctx.resume();
       started = true;
-      loadClips();
+      loadClips();                             // builds the synthesised intro if sfx/intro.mp3 is missing
       if(on && bedWanted) startMusic();
-      prepIntro();
       return true;
     },
 
@@ -681,19 +687,18 @@ const Sound = (() => {
       blip(urgent ? 920 : 620, t, 0.05, 'triangle', urgent ? 0.2 : 0.11);
     },
 
-    /* The opening title, about six and a half seconds, cut to the picture
-       in intro.js: four lamps switching on, a drum roll and a rising sweep
-       while the beams search, the hit as the name lands, then an upbeat
-       game-show groove (four-on-the-floor, claps, bass, brass, a trumpet
-       line over warm strings) with the room clapping and cheering, closing on
-       one big chord. Everything runs through a hall reverb so it sounds
-       like a studio and not a speaker. All synthesised. */
+    /* The opening title, about nine seconds: sfx/intro.mp3, a big band and
+       marching band fanfare with the studio audience cheering. A snare roll
+       and brass build while the beams search, the brass hit at ANIM.GAMEHIT
+       as the name lands, then the groove and one big closing chord. If the
+       file is missing, the synthesised version (buildIntro) plays instead,
+       cut to the same hit. */
     gameIntro(){
       if(!ctx || !on) return;
-      duck(6.8);
+      duck(9.2);
       introAsk = ctx.currentTime;
-      if(introBuf) playIntro();
-      else { introWait = true; prepIntro(); }
+      if(buffers.intro || introBuf) playIntro();
+      else { introWait = true; if(clipsDone) prepIntro(); }
     },
 
     // the title card clearing for Round 1: whatever is still playing fades away
