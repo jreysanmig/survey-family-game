@@ -1165,6 +1165,7 @@ const room = joinRoom(code || 'NOTV', msg => {
 
   // what the sides are called, kept even before this phone has picked a role
   if(msg.type === 'teams' && role !== 'host'){
+    teamsSeen = true;
     teamNames = [ (msg.a && msg.a.name) || teamNames[0], (msg.b && msg.b.name) || teamNames[1] ];
     paintTeamPicker();
     paintMine();
@@ -2155,7 +2156,13 @@ function only(id){
 
 /* A phone choosing its role is told when a host is already signed in on this
    room, and then only offers the buzzer. */
-let hostHere = false;
+let hostHere = false, teamsSeen = false;
+/* A buzzer phone asks again a few times until somebody tells it what the game's teams are called. */
+function askTeams(n){
+  if(teamsSeen || role === 'host' || n <= 0) return;
+  room.send('hello', {});
+  setTimeout(()=> askTeams(n - 1), 2500);
+}
 function paintRolePick(){
   $('beHost').hidden = hostHere;
   $('roleLead').textContent = hostHere ? 'A host is already running this game. This phone can be a buzzer.'
@@ -2834,6 +2841,7 @@ function paintTeamPicker(){
 }
 
 function startPlayer(){
+  askTeams(4);
   paintSound();                       // a player has no business muting the TV
   only('player');
   paintTeamPicker();
