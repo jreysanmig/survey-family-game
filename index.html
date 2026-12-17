@@ -637,7 +637,7 @@ const room = joinRoom(code, function handle(msg){
   // a game is on while the host is sending it; the lobby and the final scores end it
   if(msg.type === 'start' || msg.type === 'roundintro' || msg.type === 'gameintro') markRoom(true);
   else if(msg.type === 'lobby' || msg.type === 'winner') markRoom(false);
-  else if(backCode || msg.type === 'question' || msg.type === 'reveal') markRoom(true);
+  else if(msg.type === 'question' || msg.type === 'reveal') markRoom(true);   // not hello, sound, teams: those say nothing about a game
   if(msg.type === 'hello'){
     setStatus('Game master connected', true);
     room.send('tv-here', { audio: audioReady });
