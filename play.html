@@ -313,6 +313,12 @@ body.flip .hud, body.flip .tt{flex-direction:row-reverse}
 .teamtog.steal label{color:var(--red)}
 .ansbar{display:flex;align-items:center;gap:10px;margin-top:18px}
 .ansbar span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.ansbar .anscount{font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.ansbar .anscount svg{width:15px;height:15px;vertical-align:-2px;margin-left:3px;fill:none;stroke:var(--green);stroke-width:3;
+  stroke-linecap:round;stroke-linejoin:round}
+.found li.open .glyph svg{stroke:#fff}
+.found li.late .glyph svg{stroke:var(--ink-soft)}
+.found li .glyph{margin-left:2px;display:grid;place-items:center}
 .ansbar .peek{margin:0 0 0 auto;width:auto;padding:8px 14px}
 .found li.cover{background:var(--paper);border:2px dashed var(--line);color:var(--ink-soft);font-weight:700}
 .found li .num{flex:none;width:1.6em;opacity:.7;font-family:var(--font-display);font-weight:400}
@@ -392,7 +398,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .found li.tap:active{background:var(--slot)}
 .found li .glyph svg{width:22px;height:22px;display:block;fill:none;stroke:var(--green);stroke-width:2.4;
   stroke-linecap:round;stroke-linejoin:round}
-.found li.tap.eye .glyph svg{stroke:var(--ink-soft)}
+.found li.tap .glyph svg{stroke:var(--ink-soft)}
 .minor{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .minor button{flex:1 1 auto;width:auto;padding:11px 12px;font-size:13px}
 </style>
@@ -656,7 +662,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   </div>
 
   <div class="ansbar" id="ansbar">
-    <span>Answers</span>
+    <span>Answers <b class="anscount" id="ansCount"></b></span>
     <button type="button" class="peek" id="showAns" aria-pressed="true">Hide answers</button>
   </div>
   <ul class="found" id="found"></ul>
@@ -1393,6 +1399,8 @@ function paintHostBoard(){
   btn.classList.toggle('on', !showAnswers);
   btn.textContent = showAnswers ? 'Hide answers' : 'Show answers';
   btn.setAttribute('aria-pressed', String(showAnswers));
+  const upNow = revealed.length + lateShown.size;
+  $('ansCount').innerHTML = '(' + upNow + '/' + current.answers.length + ')' + TICK;
   const done = phase === 'done';
   const canScore = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   current.answers.forEach((a, i) => {
@@ -1400,7 +1408,7 @@ function paintHostBoard(){
     const open = revealed.includes(i);
     const see = open || showAnswers || done;
     const tappable = !open && see && !lateShown.has(i) && (canScore || done);
-    li.className = open ? '' : lateShown.has(i) ? 'late' : tappable ? 'tap' + (canScore ? '' : ' eye') + (pending && pending.row === i ? ' sel' : '')
+    li.className = open ? 'open' : lateShown.has(i) ? 'late' : tappable ? 'tap' + (canScore ? '' : ' eye') + (pending && pending.row === i ? ' sel' : '')
       : see ? 'hidden-ans' : 'cover';
     li.innerHTML = '<span class="num"></span><span class="label"></span><span class="pts"></span>';
     li.querySelector('.num').textContent = i + 1;
@@ -1420,7 +1428,14 @@ function paintHostBoard(){
       li.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
       const g = document.createElement('span');
       g.className = 'glyph';
-      g.innerHTML = canScore ? TICK : EYE;
+      g.innerHTML = EYE;
+      li.appendChild(g);
+    }
+    // an eye on what is still covered on the TV, a tick once it is up
+    if(!tappable && (open || lateShown.has(i))){
+      const g = document.createElement('span');
+      g.className = 'glyph';
+      g.innerHTML = TICK;
       li.appendChild(g);
     }
     ul.appendChild(li);
@@ -1450,14 +1465,15 @@ function revealRest(){
   room.send('showall', { answers: left });
   paintLive();
 }
-$('revealAll').addEventListener('click', ()=> ask('Reveal the rest', 'plain', revealRest));
+// showing what nobody got is harmless to the score, so there is nothing to review; Undo still takes it back
+$('revealAll').addEventListener('click', ()=>{ if(!isBusy()) revealRest(); });
 
 // one answer at a time, from the bottom of the board up
 $('revealNext').addEventListener('click', ()=>{
   const left = unrevealed();
   if(!left.length) return;
-  const i = left[left.length - 1];
-  ask('Show "' + current.answers[i].t + '"', 'plain', ()=> revealLate(i));
+  if(isBusy()) return;
+  revealLate(left[left.length - 1]);
 });
 
 /* ---- the face-off winner, and Pass or Play ---- */
