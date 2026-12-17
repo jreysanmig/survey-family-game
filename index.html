@@ -184,6 +184,9 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 @keyframes beat{from{transform:scale(1)}to{transform:scale(1.09)}}
 @media (prefers-reduced-motion:reduce){.clock.hurry{animation:none}}
 
+/* the round cards and the winner screen sit on the same lit wall as the title card */
+.bgc{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.intro>*:not(.bgc),.win>*:not(.bgc){position:relative;z-index:1}
 /* the card between rounds, in place of the QR screen */
 .intro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:clamp(18px,3vh,40px);text-align:center}
@@ -319,7 +322,15 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   0%{transform:translate(-50%,-50%) scale(.3) rotate(-9deg);opacity:0}
   65%{transform:translate(-50%,-50%) scale(1.06) rotate(2deg);opacity:1}
   100%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}}
+/* confetti popping out of the ROUND WON banner */
+.steal .pop{position:absolute;left:50%;top:50%;display:block;border:2px solid var(--ink);
+  animation-name:pop2;animation-timing-function:cubic-bezier(.12,.7,.3,1);animation-fill-mode:both;z-index:-1}
+@keyframes pop2{
+  0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}
+  55%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--spin));opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx) * 1.1),calc(-50% + var(--dy) + 34vh)) scale(.9) rotate(calc(var(--spin) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){
+  .steal .pop{display:none}
   .party i{display:none}
   .party .shout{animation:none}
 }
@@ -414,6 +425,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
   <!-- the end of the game -->
   <div class="win" id="win" hidden>
+    <canvas class="bgc" id="bgWin" aria-hidden="true"></canvas>
     <p class="g" id="winG" hidden></p>
     <p class="w" id="winW">TEAM 1<em>WINS!</em></p>
     <div class="sc">
@@ -434,6 +446,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
   <!-- between rounds, in place of the QR screen -->
   <div class="intro" id="intro" hidden>
+    <canvas class="bgc" id="bgIntro" aria-hidden="true"></canvas>
     <p class="g" id="introG" hidden></p>
     <span class="r" id="introR">ROUND 2</span>
     <strong class="m" id="introM" hidden></strong>
@@ -721,6 +734,7 @@ const room = joinRoom(code, function handle(msg){
     $('introG').hidden = !msg.title;
     $('introG').textContent = msg.title || '';
     restart($('introG'), $('introR'), $('introM'), $('introQ'), $('introVs'));
+    GameIntro.play('bgIntro', true);
     Sound.roundIntro();
     return;
   }
@@ -905,12 +919,38 @@ function showWon(team, points){
     $('won').querySelector('b').className = team === 1 ? 'b' : '';
     $('won').hidden = false;
     restart($('won').querySelector('b'), $('wonWho'));
+    popConfetti($('won'));
     $(team === 1 ? 'teamB' : 'teamA').classList.add('won');
     wonT2 = setTimeout(hideWon, WON_MS);
   }
 }
+/* Confetti popping out of the banner: two bursts, thrown outward and then
+   falling, on transform only so a weak TV can manage it. */
+function popConfetti(layer){
+  layer.querySelectorAll('.pop').forEach(n => n.remove());
+  const small = window.matchMedia('(max-width:760px)').matches;
+  [0, .45].forEach(delay => {
+    for(let i = 0; i < (small ? 26 : 48); i++){
+      const b = document.createElement('i');
+      b.className = 'pop';
+      const a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 34;       // vw
+      const size = 9 + Math.random() * 15;
+      b.style.width = size + 'px'; b.style.height = size * (Math.random() < .4 ? .45 : 1) + 'px';
+      b.style.background = 'var(' + PARTY_COLOURS[i % PARTY_COLOURS.length] + ')';
+      b.style.borderRadius = Math.random() < .35 ? '50%' : '3px';
+      b.style.setProperty('--dx', Math.cos(a) * d + 'vw');
+      b.style.setProperty('--dy', Math.sin(a) * d * .75 - 6 + 'vh');
+      b.style.setProperty('--spin', Math.round(Math.random() * 1080 - 540) + 'deg');
+      b.style.animationDuration = (1.5 + Math.random() * .9) + 's';
+      b.style.animationDelay = (delay + Math.random() * .12) + 's';
+      layer.appendChild(b);
+    }
+  });
+}
+
 function hideWon(){
   clearTimeout(wonT1); clearTimeout(wonT2);
+  $('won').querySelectorAll('.pop').forEach(n => n.remove());
   $('won').hidden = true;
   $('teamA').classList.remove('won');
   $('teamB').classList.remove('won');
@@ -980,6 +1020,7 @@ function showWinner(msg){
   $('winG').textContent = msg.title || '';
   showScreen('win');
   restart(w, $('win').querySelector('.sc'));
+  GameIntro.play('bgWin', true);
   celebrate('');
   Sound.fanfare();
 }

@@ -23,7 +23,7 @@ const GameIntro = (() => {
   const CREAM = [255, 246, 230], SUN = [255, 201, 60], SKY = [56, 168, 255], ROSE = [255, 87, 180];
   const BASES = [[46, 28, 99], [66, 42, 140], [84, 56, 176], [52, 70, 168], [38, 30, 92]];
 
-  let run = 0, cv = null, g = null, W = 0, H = 0, dpr = 1, t0 = 0, leaveAt = Infinity;
+  let run = 0, cv = null, g = null, W = 0, H = 0, dpr = 1, t0 = 0, leaveAt = Infinity, fadeBase = 0, ambient = false;
   let cell = 20, cols = 0, rows = 0, tiles = [], sparks = [], bits = [], glitter = [];
 
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -86,7 +86,7 @@ const GameIntro = (() => {
     g.fillStyle = '#120a26';
     g.fillRect(0, 0, W, H);
 
-    const fadeIn = smooth(0, .5, t) * (.45 + .55 * out);
+    const fadeIn = smooth(fadeBase, fadeBase + .5, t) * (.45 + .55 * out);
     const flash = t > HIT ? Math.exp(-(t - HIT) * 7) : 0;
     const ringR = t > HIT ? (t - HIT) * Math.hypot(W, H) * .75 : -1;
     const ringFade = t > HIT ? 1 - smooth(HIT, HIT + 1.3, t) : 0;
@@ -250,19 +250,25 @@ const GameIntro = (() => {
     g.fillStyle = v; g.fillRect(0, 0, W, H);
   }
 
-  // it runs until it is hidden, replaced or has finished leaving
-  function play(){
-    cv = document.getElementById('gintroC');
+  /* It runs until it is hidden, replaced or has finished leaving. Given a
+     canvas of its own and ambient = true it is only the backdrop: the settled
+     wall and drifting beams, with no title burst, for the round cards and the
+     winner screen. */
+  function play(canvasId, isAmbient){
+    cv = document.getElementById(canvasId || 'gintroC');
     g = cv.getContext('2d');
     const r = ++run;
     sparks = []; bits = []; glitter = [];
     leaveAt = Infinity;
+    ambient = !!isAmbient;
+    if(ambient) bits.started = true;                 // no burst, no falling glitter
+    fadeBase = ambient ? CALM : 0;
     size();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    t0 = performance.now() - (reduced ? CALM * 1000 : 0);
-    if(reduced){ draw(t0 + CALM * 1000); return; }
+    t0 = performance.now() - (reduced || ambient ? CALM * 1000 : 0);
+    if(reduced){ draw(t0 + CALM * 1000 + 600); return; }
     const step = now => {
-      if(r !== run || document.getElementById('gintro').hidden) return;
+      if(r !== run || cv.parentElement.hidden) return;
       draw(now);
       if((now - t0) / 1000 < leaveAt + OUT + .1) requestAnimationFrame(step);
     };
@@ -274,7 +280,7 @@ const GameIntro = (() => {
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) draw(t0 + (leaveAt + OUT) * 1000);
   }
   function stop(){ run++; }
-  addEventListener('resize', () => { if(cv && !document.getElementById('gintro').hidden) size(); });
+  addEventListener('resize', () => { if(cv && !cv.parentElement.hidden) size(); });
 
   return { play, leave, stop, HIT };
 })();
