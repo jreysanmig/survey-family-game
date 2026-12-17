@@ -139,6 +139,7 @@ h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.
 button{font-family:var(--font-display);font-size:16px;border:0;padding:16px 18px;cursor:pointer;
   background:var(--slot);color:var(--ink);width:100%}
 button.go{background:var(--green);color:#fff;font-size:19px;padding:20px}
+#pSwitch{margin-top:18px}
 button.ghost{background:var(--paper);border:2px solid var(--line);color:var(--ink-soft);
   font-family:var(--font-body);font-size:14px;font-weight:700;padding:14px}
 button.alt{background:var(--violet);color:#fff}
@@ -504,11 +505,11 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 <!-- host or player -->
 <section class="pickrole" id="role" hidden>
   <h2>Who is on this phone?</h2>
-  <p class="lead">Only one phone runs the game. Everyone else is a player.</p>
+  <p class="lead" id="roleLead">Only one phone runs the game. Everyone else is a buzzer.</p>
   <div class="btns">
     <button class="go" id="beHost">I am running the game
       <span class="sub">Pick the questions and judge the answers</span></button>
-    <button id="bePlayer">I am playing
+    <button id="bePlayer">Connect a buzzer
       <span class="sub">This phone becomes your team's buzzer</span></button>
   </div>
 </section>
@@ -562,6 +563,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <button type="button" id="buzz">BUZZ</button>
     <p class="buzzstate" id="buzzState"></p>
     <span class="myteam" id="pMine2"></span>
+    <button type="button" class="ghost" id="pSwitch">Switch team</button>
   </div>
 </section>
 
@@ -1159,6 +1161,8 @@ const room = joinRoom(code || 'NOTV', msg => {
     return;
   }
 
+  if(msg.type === 'host-here' && role !== 'host'){ hostHere = true; paintRolePick(); return; }
+
   // what the sides are called, kept even before this phone has picked a role
   if(msg.type === 'teams' && role !== 'host'){
     teamNames = [ (msg.a && msg.a.name) || teamNames[0], (msg.b && msg.b.name) || teamNames[1] ];
@@ -1170,7 +1174,11 @@ const room = joinRoom(code || 'NOTV', msg => {
   /* ---- the buzzer ---- */
   if(role === 'host'){
     // a phone that just connected, or came back, is told where things stand
-    if(msg.type === 'hello' || msg.type === 'join'){ sendTeams(); return; }
+    if(msg.type === 'hello' || msg.type === 'join'){
+      sendTeams();
+      if(msg.type === 'hello' && typeof Host !== 'undefined' && Host.signedIn()) room.send('host-here', {});   // so a second phone does not offer to host
+      return;
+    }
     if(msg.type === 'buzz' && !$('live').hidden){
       showBuzzed(msg.name || teamLabel(msg.team === 1 ? 1 : 0), msg.team === 1 ? 1 : 0);
       return;
@@ -2145,7 +2153,15 @@ function only(id){
   if(id !== 'live') document.body.classList.remove('needteam');
 }
 
-function askRole(){ role = null; paintSound(); only('role'); }
+/* A phone choosing its role is told when a host is already signed in on this
+   room, and then only offers the buzzer. */
+let hostHere = false;
+function paintRolePick(){
+  $('beHost').hidden = hostHere;
+  $('roleLead').textContent = hostHere ? 'A host is already running this game. This phone can be a buzzer.'
+    : 'Only one phone runs the game. Everyone else is a buzzer.';
+}
+function askRole(){ role = null; paintSound(); paintRolePick(); only('role'); }
 
 $('beHost').addEventListener('click', ()=>{ role = 'host'; remember(); startHost(); });
 $('bePlayer').addEventListener('click', ()=>{ role = 'player'; remember(); startPlayer(); });
@@ -2861,6 +2877,17 @@ function enterBuzzer(){
   $('buzzState').textContent = '';
   paintMine();
 }
+
+$('pSwitch').addEventListener('click', ()=>{
+  me.team = 1 - me.team;
+  remember();
+  paintTeamPicker();
+  paintMine();
+  room.send('join', { name: whoAmI(), team: me.team });
+  $('buzzState').textContent = 'Now on ' + whoAmI();
+  clearTimeout(enterBuzzer.t);
+  enterBuzzer.t = setTimeout(()=>{ $('buzzState').textContent = ''; }, 1500);
+});
 
 $('buzz').addEventListener('click', ()=>{
   const now = Date.now();
