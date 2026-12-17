@@ -56,7 +56,7 @@ The host's phone keeps each stage to what it needs: scores and the board total
 in a strip on top (the guessing team's box is outlined and shows its strikes),
 one status line, and a pinned bar at the bottom (Start Face-off → Wrong / clock /
 Type → Reveal next / Reveal rest → Next round, plus a "more" menu
-for switching the guessing team, the clock length and leaving the game). Answers
+for switching the guessing team, the clock length and stopping the game, which has to be held for three seconds). Answers
 are scored by tapping their row; Type opens a box at the top of the screen so the
 keyboard never covers it. The clock button starts a countdown with the last
 length used.
