@@ -1935,7 +1935,9 @@ function finishGame(){
   const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
   room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
   endGame();
+  gameOver = true;                    // the winner screen stays up on the TV
   showGames();
+  gameOver = false;
   $('gamesNote').textContent = w === null
     ? '"' + done + '" ends in a tie, ' + teamScore[0] + ' each.'
     : teamLabel(w) + ' win "' + done + '", ' + teamScore[w] + ' to ' + teamScore[1 - w] + '.';
@@ -2251,7 +2253,9 @@ function restoreTV(){
   syncTV();
 }
 
+let gameOver = false;
 function showGames(){
+  if((game || boardUp || titleUp) && !gameOver) room.send('lobby', {});     // the TV is not left holding a game that was walked away from
   forgetGame();
   boardUp = false; titleUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
   game = null; roundIx = 0; draft = null;
