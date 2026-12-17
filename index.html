@@ -343,12 +343,14 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   font-family:var(--font-display);font-size:clamp(11px,1vw,17px);letter-spacing:.14em;color:rgba(255,246,230,.5);
   pointer-events:none}
 /* until the host says who buzzed first, the way in for buzzer phones sits under the board */
-.joinqr{flex:none;display:none;align-items:center;justify-content:center;gap:clamp(12px,1.4vw,22px);color:var(--cream)}
-.ask.waiting ~ .joinqr{display:flex}
-.joinqr .qr{background:#fff;padding:6px;border:4px solid var(--ink);border-radius:12px;flex:none;line-height:0}
-.joinqr .qr img,.joinqr .qr canvas{display:block;width:clamp(64px,11vh,120px);height:auto}
-.joinqr p{margin:0;font-weight:700;font-size:clamp(12px,1.2vw,20px);line-height:1.25;color:rgba(255,246,230,.8)}
-.joinqr b{display:block;font-family:var(--font-display);font-weight:400;letter-spacing:.14em;color:var(--sun);font-size:clamp(16px,1.8vw,30px)}
+.joinqr{display:none;flex-direction:column;align-items:center;gap:clamp(3px,.6vh,7px);color:var(--cream);text-align:center}
+.floor.qr .joinqr{display:flex;grid-column:2;grid-row:1}
+.floor .clock{grid-row:1}
+.clock.on ~ .joinqr{visibility:hidden}      /* the clock takes its place while it runs */
+.joinqr .lbl{font-weight:800;font-size:clamp(10px,1vw,17px);letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:rgba(255,246,230,.8)}
+.joinqr .qr{background:#fff;padding:5px;border:4px solid var(--ink);border-radius:12px;flex:none;line-height:0}
+.joinqr .qr img,.joinqr .qr canvas{display:block;width:clamp(56px,9.5vh,104px);height:auto}
+.joinqr b{display:block;font-family:var(--font-display);font-weight:400;letter-spacing:.14em;text-indent:.14em;color:var(--sun);font-size:clamp(14px,1.5vw,26px);line-height:1}
 </style>
 </head>
 <body>
@@ -382,7 +384,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
     </div>
   </div>
 
-  <div class="roomtag" id="roomTag" hidden>ROOM <span id="roomTagCode"></span></div>
+  <div class="roomtag" id="roomTag" hidden><span id="roomTagCode"></span></div>
   <div id="stage" hidden style="display:flex;flex-direction:column;gap:inherit;flex:1;min-height:0">
     <div class="ask card" id="ask">
       <span class="tag" id="tag">ROUND 1</span>
@@ -395,14 +397,14 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       </div>
     </div>
     <ol class="board" id="board"></ol>
-    <div class="joinqr" id="joinQr"><div class="qr" id="qr2"></div>
-      <p>Scan to join as a buzzer<b id="joinCode2"></b></p></div>
-    <div class="floor">
+    <div class="floor" id="floor">
       <div class="team a" id="teamA" hidden>
         <span class="who" id="nameA">TEAM 1</span>
         <div class="box"><span class="num" id="scoreA">0</span></div>
       </div>
       <div class="clock" id="clock" aria-hidden="true"></div>
+      <div class="joinqr" id="joinQr"><span class="lbl">Buzzer</span><div class="qr" id="qr2"></div>
+        <b id="joinCode2"></b></div>
       <div class="team b" id="teamB" hidden>
         <span class="who" id="nameB">TEAM 2</span>
         <div class="box"><span class="num" id="scoreB">0</span></div>
@@ -840,6 +842,7 @@ function clearBuzz(){
 function setQuestion(q, animate){
   const h = $('question');
   $('ask').classList.toggle('waiting', !q);
+  $('floor').classList.toggle('qr', !q);
   h.textContent = q || 'FACE-OFF';
   h.classList.remove('in');
   if(animate){ void h.offsetWidth; h.classList.add('in'); }
