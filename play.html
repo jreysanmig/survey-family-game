@@ -139,7 +139,11 @@ h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.
 button{font-family:var(--font-display);font-size:16px;border:0;padding:16px 18px;cursor:pointer;
   background:var(--slot);color:var(--ink);width:100%}
 button.go{background:var(--green);color:#fff;font-size:19px;padding:20px}
-#pSwitch{margin-top:18px}
+/* tucked at the bottom, well clear of the buzzer so a thumb on BUZZ never lands on them */
+.pfoot{position:fixed;left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px));
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;max-width:584px;margin:0 auto}
+.pfoot button{flex:1;padding:11px 8px;font-size:13px}
+#pOff{border-color:#ffd2d6;color:var(--red)}
 button.ghost{background:var(--paper);border:2px solid var(--line);color:var(--ink-soft);
   font-family:var(--font-body);font-size:14px;font-weight:700;padding:14px}
 button.alt{background:var(--violet);color:#fff}
@@ -563,7 +567,10 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <button type="button" id="buzz">BUZZ</button>
     <p class="buzzstate" id="buzzState"></p>
     <span class="myteam" id="pMine2"></span>
-    <button type="button" class="ghost" id="pSwitch">Switch team</button>
+    <div class="pfoot">
+      <button type="button" class="ghost" id="pSwitch">Switch team</button>
+      <button type="button" class="ghost" id="pOff">Disconnect buzzer</button>
+    </div>
   </div>
 </section>
 
@@ -2889,6 +2896,15 @@ function enterBuzzer(){
   $('buzzState').textContent = '';
   paintMine();
 }
+
+/* Gives the phone back: it forgets its team and asks what it is again. */
+$('pOff').addEventListener('click', ()=>{
+  if(!window.confirm('Disconnect this buzzer?')) return;
+  try { localStorage.removeItem(ROLE_KEY); localStorage.removeItem('sfg-role-last'); } catch (err) {}
+  role = null;
+  me = { name: '', team: 0 };
+  askRole();
+});
 
 $('pSwitch').addEventListener('click', ()=>{
   me.team = 1 - me.team;
