@@ -10,7 +10,7 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3' };
+  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3' };
   const buffers = {};
   let clipsDone = false;
 
@@ -711,9 +711,12 @@ const Sound = (() => {
       introOut = null;
     },
 
-    // the card between rounds: a short rising sting, no crowd
+    /* the card between rounds: sfx/round.mp3, four seconds of the title
+       music's band (three brass hits on the beat, the crowd cheering) when
+       it is there, or a short synthesised rising sting */
     roundIntro(){
       if(!ctx || !on) return;
+      if(playClip('round', 4.2)) return;
       duck(1.6);
       const t = ctx.currentTime;
       [392.00, 523.25, 659.25, 783.99].forEach((f, i) => {
