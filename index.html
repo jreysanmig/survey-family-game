@@ -220,6 +220,9 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   gap:clamp(12px,2.4vh,30px);max-width:90%}
 /* it holds until the host starts Round 1, then the words lift away with the light */
 .gintro.out .gtext{animation:gOut .7s cubic-bezier(.5,0,.75,0) forwards}
+.gintro .gsound{position:absolute;left:0;right:0;bottom:4vh;margin:0;text-align:center;font-weight:800;
+  font-size:clamp(12px,1.3vw,22px);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,246,230,.8);
+  animation:breathe 2s ease-in-out infinite}
 .gintro .pre{margin:0;display:flex;align-items:center;gap:.9em;font-weight:800;
   font-size:clamp(14px,1.7vw,30px);letter-spacing:.38em;text-indent:.38em;text-transform:uppercase;
   color:var(--cream);text-shadow:0 2px 0 var(--ink);animation:preIn 1s cubic-bezier(.2,.8,.2,1) .5s both}
@@ -424,6 +427,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       <p class="pre" id="gintroPre">Welcome to</p>
       <p class="t" id="gintroT">The Survey Family</p>
     </div>
+    <p class="gsound" id="gintroSnd" hidden>Press OK on the remote for sound</p>
   </div>
 
   <!-- between rounds, in place of the QR screen -->
@@ -466,6 +470,7 @@ function unlockAudio(){
   if(audioReady) return;
   if(!Sound.start()) return;
   audioReady = true;
+  $('gintroSnd').hidden = true;
   applySound();
   room.send('audio', { ready: true });
 }
@@ -662,6 +667,7 @@ const room = joinRoom(code, function handle(msg){
     flushQueue();
     $('gintroT').textContent = msg.title || 'The Survey Family';
     $('gintro').classList.remove('out');
+    $('gintroSnd').hidden = audioReady;
     showScreen('gintro');
     restart($('gintroX'), $('gintroPre'), $('gintroT'));
     GameIntro.play();
@@ -673,8 +679,9 @@ const room = joinRoom(code, function handle(msg){
     if($('gintro').classList.contains('out')) return;          // already on its way out
     flushQueue();
     $('gintro').classList.add('out');
+    $('gintroSnd').hidden = true;
     GameIntro.leave();
-    Sound.gameIntroOut(ANIM.GAMEOUT / 1000);
+    Sound.gameIntroOut(2.6);                 // let the music tail off under Round 1's card, not cut
     later(()=> handle(Object.assign({ _q: true }, msg)), ANIM.GAMEOUT);
     return;
   }
