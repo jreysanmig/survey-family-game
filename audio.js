@@ -1,5 +1,5 @@
 /* All sound is synthesised with Web Audio — no files, nothing to license.
-   A looping quiz-bee bed, a ding-ding-ding for right answers, a buzzer for wrong.
+   A looping quiz-bee bed, a boxing-bell "ding ding" for every reveal, a buzzer for wrong.
    Browsers block audio until someone interacts, so start() must run from a tap. */
 
 const Sound = (() => {
@@ -504,17 +504,49 @@ const Sound = (() => {
     },
     buzzVoice,
 
-    // recorded sting if one is installed, otherwise three rising bells
+    /* A reveal: "ding ding!", the bell that starts a round in the boxing ring,
+       with a little magic on top. Each strike is a struck metal bell (partials
+       that are not whole multiples of each other, which is what makes it ring
+       like metal) plus a sparkle of high bells that glides upward. A recorded
+       clip, if installed, takes its place. */
     correct(){
       if(!ctx || !on) return;
       if(playClip('correct', 2.2)) return;
-      duck(1.1);
+      duck(1.8);
       const t = ctx.currentTime;
-      [0, 0.14, 0.28].forEach((d,i) => {
-        const f = [1046.5, 1318.5, 1568.0][i];
-        blip(f, t + d, 0.42, 'sine', 0.5);
-        blip(f * 2, t + d, 0.3, 'sine', 0.16);
-      });
+      const bell = (at, base, gain) => {
+        // [ratio, level, decay seconds]
+        [[1, 1, 1.5], [2.0, .5, 1.2], [2.76, .6, .9], [4.07, .32, .6], [5.4, .26, .45], [8.93, .12, .25]].forEach(([r, lv, dec]) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = base * r;
+          g.gain.setValueAtTime(0, at);
+          g.gain.linearRampToValueAtTime(gain * lv, at + .004);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + dec);
+          o.connect(g); g.connect(master);
+          o.start(at); o.stop(at + dec + .05);
+        });
+        // the hammer on the metal
+        const len = Math.floor(ctx.sampleRate * .03), buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for(let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
+        const n = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), ng = ctx.createGain();
+        n.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 3500; ng.gain.value = gain * .5;
+        n.connect(hp); hp.connect(ng); ng.connect(master); n.start(at);
+        // the magic: a few high bells that rise as they fade
+        [3, 4, 5].forEach((m, k) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(base * m * 1.5, at + k * .035);
+          o.frequency.exponentialRampToValueAtTime(base * m * 1.5 * 1.12, at + .5 + k * .035);
+          g.gain.setValueAtTime(0, at + k * .035);
+          g.gain.linearRampToValueAtTime(gain * .16, at + .02 + k * .035);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + .7 + k * .035);
+          o.connect(g); g.connect(master);
+          o.start(at + k * .035); o.stop(at + .8 + k * .035);
+        });
+      };
+      bell(t, 880, .34);
+      bell(t + .26, 880, .4);
     },
 
     // recorded clip if installed, otherwise the synthesised low buzzer
