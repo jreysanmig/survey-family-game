@@ -347,6 +347,12 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   font-style:normal;font-family:var(--font-display);font-size:clamp(76px,12vw,170px);color:#fff;
   background:var(--coral);border:9px solid var(--ink);border-radius:38px;
   animation:stamp .45s cubic-bezier(.2,1.6,.4,1) backwards}
+/* the X is drawn, not typed: the display font has no X glyph, and the stand-in
+   font a TV picks sits off the middle of the tile */
+.flash i svg{width:64%;height:64%;display:block;overflow:visible}
+.flash i path{fill:none;stroke-linecap:round}
+.flash i .o{stroke:var(--ink);stroke-width:30}
+.flash i .w{stroke:#fff;stroke-width:16}
 @keyframes stamp{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:none}}
 @keyframes flashOut{0%,70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
@@ -656,7 +662,9 @@ function strikeTo(n){
   f.classList.remove('go');
   void f.offsetWidth;
   if(n <= 0){ f.innerHTML = ''; return; }
-  f.innerHTML = '<i>✕</i>'.repeat(n);
+  const X = '<i><svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path class="o" d="M18 18 82 82M82 18 18 82"/><path class="w" d="M18 18 82 82M82 18 18 82"/></svg></i>';
+  f.innerHTML = X.repeat(n);
   f.classList.add('go');
 }
 
@@ -1029,13 +1037,20 @@ function showWinner(msg){
   restart(w, $('win').querySelector('.sc'));
   GameIntro.play('bgWin', true);
   celebrate('');
-  Sound.win(true);                     // the winner loop, until the screen changes
+  /* the game's own title music once, then the winner loop until the screen
+     changes. The host phone keeps Finish the game locked for the same time. */
+  clearTimeout(winTimer);
+  Sound.win(false);
+  Sound.gameIntro();
+  winTimer = setTimeout(()=>{ winTimer = null; if(!$('win').hidden) Sound.win(true); }, ANIM.WINNER);
 }
+let winTimer = null;
 
 /* One of the three screens at a time: the QR to join by, the card between
    rounds, or the board. */
 function showScreen(which){
   if(which !== 'gintro' && !$('gintro').hidden){ GameIntro.stop(); Sound.gameIntroOut(.3); }   // the title card cut short
+  if(which !== 'win' && !$('win').hidden){ clearTimeout(winTimer); winTimer = null; Sound.gameIntroOut(.8); }   // the winner screen cut short
   ['lobby','gintro','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
   Sound.bed(which === 'stage');

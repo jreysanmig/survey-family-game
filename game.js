@@ -18,7 +18,8 @@ const ANIM = {
   INTRO: 3500,      // the round card
   GAMEINTRO: 4400,  // the opening title card, until the name has landed (then it holds)
   GAMEHIT: 3580,    // when the name lands on it, in the picture and the music (the brass hit in sfx/intro.mp3)
-  GAMEOUT: 700      // the title card clearing for Round 1's card
+  GAMEOUT: 700,     // the title card clearing for Round 1's card
+  WINNER: 8900      // the winner screen: the title music once (sfx/intro.mp3), then the loop
 };
 function animMs(type, msg){
   switch(type){

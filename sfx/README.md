@@ -1,7 +1,8 @@
 # Sound effects
 
-Drop `wrong.mp3` here and the game plays it instead of the synthesised
-chiptune. Keep it under about two seconds, or it runs past the tile flip.
+`wrong.mp3` is the wrong answer buzzer: one harsh electric buzz of about a
+second, played with the strike X's. Keep a replacement under about two
+seconds, or it runs past the strike. Without it, a synthesised buzzer plays.
 
 `correct.mp3` is the right-answer chime: two notes going up on a struck metal
 bar, in a soft reverb. `tools/make-chime.py` builds it; run that and convert
