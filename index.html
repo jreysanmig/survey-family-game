@@ -487,6 +487,7 @@ function unlockAudio(){
    otherwise every load is a fresh room, as before. */
 const TV_ROOM = 'sfg-tv-room';
 function remembered(){
+  if(/[?&]new\b/.test(location.search)) return '';     // index.html?new always starts a fresh room
   try {
     const s = JSON.parse(localStorage.getItem(TV_ROOM) || 'null');
     if(s && s.live && /^[A-Z0-9]{4}$/.test(s.code) && [...s.code].every(c => ALPHABET.includes(c)) &&
@@ -500,6 +501,15 @@ function markRoom(live){
   try { localStorage.setItem(TV_ROOM, JSON.stringify({ code, live, at: Date.now() })); } catch (err) {}
 }
 markRoom(!!backCode);
+/* A room remembered from a game nobody is running any more (a phone that went
+   home, a game abandoned before this was tracked) must not hold the TV for ever.
+   If the host's phone does not pick the game up soon after a reload, start over. */
+let heardGame = false;
+if(backCode) setTimeout(()=>{
+  if(heardGame) return;
+  try { localStorage.removeItem(TV_ROOM); } catch (err) {}
+  location.reload();
+}, 15000);
 $('code').textContent = code;
 $('roomTagCode').textContent = code;
 
@@ -635,6 +645,7 @@ $('joinCode2').textContent = code;
 
 const room = joinRoom(code, function handle(msg){
   // a game is on while the host is sending it; the lobby and the final scores end it
+  if(['start','roundintro','gameintro','teams','question','sync','turn','reveal'].includes(msg.type)) heardGame = true;
   if(msg.type === 'start' || msg.type === 'roundintro' || msg.type === 'gameintro') markRoom(true);
   else if(msg.type === 'lobby' || msg.type === 'winner') markRoom(false);
   else if(msg.type === 'question' || msg.type === 'reveal') markRoom(true);   // not hello, sound, teams: those say nothing about a game
