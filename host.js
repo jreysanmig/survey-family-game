@@ -115,6 +115,7 @@ const Host = (() => {
     const extra = {};
     if(Array.isArray(g.teams)) extra.teams = g.teams.slice(0, 2);
     if(g.strikes) extra.strikes = g.strikes;
+    if(g.live) extra.live = g.live;                 // a game in progress, to resume on any device
     if(rounds.length && Object.keys(extra).length) rounds[0]._game = extra;
     return rounds;
   }
@@ -123,6 +124,7 @@ const Host = (() => {
     if(first && first._game){
       if(Array.isArray(first._game.teams)) g.teams = first._game.teams;
       if(first._game.strikes) g.strikes = first._game.strikes;
+      if(first._game.live) g.live = first._game.live;
       g.rounds = g.rounds.map(r => { const c = Object.assign({}, r); delete c._game; return c; });
     }
     return g;
@@ -185,6 +187,24 @@ const Host = (() => {
   async function saveGame(game){
     if(!user) return;
     try { await pushGames([game]); } catch (err) { /* the next sync catches it */ }
+  }
+
+  /* A game in progress is written onto its saved game, so it can be picked up
+     from the games list on this phone or any other, even days later. The local
+     copy is written at once; the server copy follows a few seconds after the
+     last move so a fast game is not one request per tap. */
+  let livePush = null;
+  function setLive(id, live){
+    const data = readGames();
+    const g = data.games.find(x => x.id === id);
+    if(!g) return;
+    if(live) g.live = live; else delete g.live;
+    g.updated = Date.now();
+    writeGames(data);
+    clearTimeout(livePush);
+    if(!user) return;
+    if(!live){ saveGame(g); return; }
+    livePush = setTimeout(()=> saveGame(g), 6000);
   }
 
   async function removeGame(id){
@@ -278,7 +298,7 @@ const Host = (() => {
       user = null; tell();
     },
 
-    sync, savePack, removePack, saveGame, removeGame, saveAliases,
+    sync, savePack, removePack, saveGame, removeGame, saveAliases, setLive,
     readPacks, writePacks, readGames, writeGames, readAliases, writeAliases
   };
 })();

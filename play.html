@@ -45,6 +45,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .room{background:var(--slot);padding:5px 10px;letter-spacing:.16em;color:var(--ink);
   width:auto;flex:none;font-family:var(--font-body);font-size:12px;font-weight:700;border:0}
 .room:active{background:var(--line)}
+.notv{margin-top:12px;width:100%;background:var(--red);color:#fff;padding:14px;font-size:15px}
 .join{margin-top:16px;background:var(--slot);padding:18px}
 .join h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:18px}
 .join p{margin:7px 0 0;font-size:14px;font-weight:600;color:var(--ink-soft)}
@@ -407,6 +408,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   </button>
   <button type="button" class="room" id="room" aria-label="Change the room code">····</button>
 </div>
+<button type="button" class="notv" id="noTv" hidden>No TV connected. Tap to connect one</button>
 <p class="sndnote" id="sndnote" hidden>Press OK on the TV remote once to turn sound on.</p>
 
 <!-- joining a different TV -->
@@ -819,10 +821,12 @@ function hideJoin(){
   $('joinHint').textContent = 'Type the code shown on the TV, or scan its QR.';
 }
 
-$('room').addEventListener('click', ()=>{
+function toggleJoin(){
   if($('join').hidden) showJoin();
   else hideJoin();
-});
+}
+$('room').addEventListener('click', toggleJoin);
+$('noTv').addEventListener('click', toggleJoin);
 
 // accept a bare code or the whole join link the QR carries
 function codeFrom(text){
@@ -840,6 +844,19 @@ function connectTo(text){
   }
   if(next === code){ hideJoin(); return true; }
   stopCamera();
+  // a game in progress follows the host to the new TV's room
+  if(inGame()){
+    try {
+      saveGame();
+      const s = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+      if(s){
+        s.at = Date.now();
+        localStorage.setItem('sfg-live-' + next, JSON.stringify(s));
+        localStorage.setItem('sfg-restore-' + next, '1');
+        localStorage.setItem('sfg-role-' + next, JSON.stringify({ role, me }));
+      }
+    } catch (err) {}
+  }
   location.hash = next;
   location.reload();
   return true;
@@ -916,10 +933,11 @@ $('scanBtn').addEventListener('click', async ()=>{
   camRaf = requestAnimationFrame(tick);
 });
 
-// a phone that arrived without a code has nothing to control yet
+// a phone that arrived without a code has no TV yet: say so, but let the host in
+// to pick or resume a game and connect a TV whenever they are ready
 if(!code){
   $('pick').hidden = true;
-  showJoin('No TV yet. Scan the QR on the screen, or type its code.');
+  $('noTv').hidden = false;
 }
 
 let current = null, revealed = [], strikes = 0, score = 0, roundOver = false;
@@ -978,14 +996,16 @@ $('snd').addEventListener('click', ()=>{
    all: the phone sits on "looking for the TV" and the room blames the wifi.
    Say it out loud and put the join panel back up. */
 let tvSeen = false, lonely = null;
+// a game resumed from the list waits for its TV here; a reload keeps the wait across a new room
+let restoreTvOnConnect = false;
+try { restoreTvOnConnect = localStorage.getItem('sfg-restore-' + code) === '1'; } catch (err) {}
 
 function watchForTv(){
   clearTimeout(lonely);
   lonely = setTimeout(()=>{
     if(tvSeen) return;
     setStatus('No TV on ' + code, false);
-    if($('join').hidden) showJoin('No TV is using the code ' + code +
-      '. Scan the QR on the screen again — the code changes every time the TV reloads.');
+    $('noTv').hidden = false;                  // a button, not a panel in the face
   }, 6000);
 }
 
@@ -1009,11 +1029,19 @@ function trackAnim(type, data){
   paintBusy();
 }
 
-const room = joinRoom(code, msg => {
-  if(msg.type === 'tv-here'){
+const room = joinRoom(code || 'NOTV', msg => {
+  if(msg.type === 'tv-here' || msg.type === 'tv-back'){
     tvSeen = true;
     clearTimeout(lonely);
+    $('noTv').hidden = true;
     setStatus('TV connected', true);
+    // a TV that just joined a game already under way (a reloaded TV, or a new
+    // one for a game resumed on this phone) is handed the board
+    if(role === 'host' && inGame() && (msg.type === 'tv-back' || restoreTvOnConnect)){
+      restoreTvOnConnect = false;
+      try { localStorage.removeItem('sfg-restore-' + code); } catch (err) {}
+      setTimeout(restoreTV, 150);
+    }
     tvAudio = !!msg.audio;
     paintSound();
     if(tvAudio) room.send('sound', { on: soundOn });   // match the TV to this switch
@@ -1718,6 +1746,7 @@ function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
   const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
   room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice() });
+  endGame();
   showGames();
   $('gamesNote').textContent = w === null
     ? '"' + done + '" ends in a tie, ' + teamScore[0] + ' each.'
@@ -1912,12 +1941,20 @@ $('tLetGo').addEventListener('click', ()=>{ $('timeup').hidden = true; });
 const ROLE_KEY = 'sfg-role-' + code;
 
 function remember(){
-  try { localStorage.setItem(ROLE_KEY, JSON.stringify({ role, me })); } catch (err) {}
+  try {
+    localStorage.setItem(ROLE_KEY, JSON.stringify({ role, me }));
+    localStorage.setItem('sfg-role-last', JSON.stringify({ role, me }));
+  } catch (err) {}
 }
 function recall(){
   try {
     const r = JSON.parse(localStorage.getItem(ROLE_KEY) || 'null');
     if(r && r.role){ role = r.role; me = r.me || me; return true; }
+    // opened with no room at all (to resume a game, say): a phone that has been the host is the host
+    if(!code){
+      const last = JSON.parse(localStorage.getItem('sfg-role-last') || 'null');
+      if(last && last.role === 'host'){ role = 'host'; me = last.me || me; return true; }
+    }
   } catch (err) {}
   return false;
 }
@@ -1979,6 +2016,36 @@ function writeGames(list, touched){
 const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 
+/* Pick a game up where it stopped, on this phone or another, tonight or later.
+   The TV is handed the board as soon as one is connected. */
+function resumeSaved(g){
+  const s = liveOf(g);
+  if(!s) return;
+  applySnapshot(Object.assign({}, s, { game: g }));
+  saveSoon();
+  if(tvSeen){ restoreTvOnConnect = false; restoreTV(); }
+  else restoreTvOnConnect = true;
+}
+
+/* A TV that arrives (or reloads) in the middle of a game gets the whole board
+   again: the card or the board, the question if it is up, open tiles, the pot,
+   whose turn it is and the scores. */
+function restoreTV(){
+  if(!inGame() || !current) return;
+  sendTeams();
+  if($('live').hidden){                       // between rounds, on the card
+    if(game) room.send('roundintro', {
+      n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
+      teams: roundIx === 0 ? teamNames : null, title: roundIx === 0 ? (game.name || '') : ''
+    });
+    if(boardUp) pushBoard();
+    return;
+  }
+  pushBoard();
+  if(phase !== 'faceoff' || faceTurn !== null || qOnTV){ qOnTV = true; room.send('question', { q: current.q }); }
+  syncTV();
+}
+
 function showGames(){
   forgetGame();
   boardUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
@@ -2000,7 +2067,10 @@ function showGames(){
     what.innerHTML = '<b></b><span></span>';
     what.children[0].textContent = g.name || 'Untitled game';
     const n = (g.rounds || []).length;
-    what.children[1].textContent = n + (n === 1 ? ' round' : ' rounds');
+    const live = liveOf(g);
+    what.children[1].textContent = live
+      ? 'In progress · round ' + ((live.roundIx || 0) + 1) + ' of ' + n
+      : n + (n === 1 ? ' round' : ' rounds');
 
     const edit = document.createElement('button');
     edit.type = 'button';
@@ -2012,8 +2082,8 @@ function showGames(){
     const play = document.createElement('button');
     play.type = 'button';
     play.className = 'play';
-    play.textContent = 'Start';
-    play.addEventListener('click', ()=> playGame(g));
+    play.textContent = live ? 'Resume' : 'Start';
+    play.addEventListener('click', ()=> live ? resumeSaved(g) : playGame(g));
 
     li.append(what, edit, play);
     ul.appendChild(li);
@@ -2026,7 +2096,7 @@ function showGames(){
 $('hostOut').addEventListener('click', async ()=>{
   if(typeof Host !== 'undefined') await Host.signOut();
   forgetGame();
-  try { localStorage.removeItem(ROLE_KEY); } catch (err) {}
+  try { localStorage.removeItem(ROLE_KEY); localStorage.removeItem('sfg-role-last'); } catch (err) {}
   role = null;
   me = { name: '', team: 0 };
   game = null; roundIx = 0; current = null;
@@ -2043,7 +2113,7 @@ const HOLD_MS = 3000;
   const start = () => {
     if(t) return;
     b.classList.add('holding');
-    t = setTimeout(()=>{ stop(); closeMenu(); room.send('lobby', {}); showGames(); }, HOLD_MS);
+    t = setTimeout(()=>{ stop(); closeMenu(); endGame(); room.send('lobby', {}); showGames(); }, HOLD_MS);
   };
   b.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
@@ -2165,7 +2235,7 @@ function seedRound(used, i){
    review. */
 function openWizard(existing){
   if(existing){
-    draft = { id: existing.id, name: existing.name || defaultName(),
+    draft = { id: existing.id, name: existing.name || defaultName(), live: existing.live,
               strikes: existing.strikes || STRIKE_LIMIT,
               teams: teamsOf(existing),
               created: existing.created || Date.now(),
@@ -2179,6 +2249,7 @@ function openWizard(existing){
   if(!draft.rounds.length) draft.rounds.push(blankRound(0));
   renumber(draft.rounds);
   step = -1; snap = null;
+  origSig = sig(draft);
   only('wiz');
   paintStep();
 }
@@ -2294,6 +2365,8 @@ function paintHome(){
 }
 
 /* Details and rounds are edited on a copy of the draft: Cancel puts it back. */
+let origSig = '';
+const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes]);
 let snap = null;
 function openEdit(to){
   snap = JSON.stringify({ name: draft.name, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
@@ -2481,6 +2554,7 @@ function readyToKeep(){
 }
 function keepDraft(){
   const keep = draft;
+  if(keep.live && sig(keep) !== origSig) delete keep.live;      // the game changed: its progress no longer fits
   const list = readGames().filter(g => g.id !== keep.id);
   list.push(keep);
   return writeGames(list, keep) ? keep : null;
@@ -2494,6 +2568,10 @@ $('wizSave').addEventListener('click', ()=>{
 });
 $('wizStart').addEventListener('click', ()=>{
   if(!readyToKeep()) return;
+  if(draft.live){
+    if(!window.confirm('This game is in progress. Start it over and lose that progress?')) return;
+    delete draft.live;
+  }
   const keep = keepDraft();
   if(keep) playGame(keep);
 });
@@ -2638,7 +2716,7 @@ function saveGame(){
   if(!inGame() || !current) return;
   const snap = {
     v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
-    game, roundIx, current, played: [...played], introNo,
+    game: game ? Object.assign({}, game, { live: undefined }) : game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
     phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
@@ -2647,6 +2725,21 @@ function saveGame(){
     undo: undoStack
   };
   try { localStorage.setItem(LIVE_KEY, JSON.stringify(snap)); } catch (err) {}
+  // and onto the saved game itself, so it can be resumed from the list anywhere
+  if(game && game.id && typeof Host !== 'undefined' && Host.setLive){
+    const live = Object.assign({}, snap, { game: undefined, undo: undoStack.slice(-10) });
+    Host.setLive(game.id, JSON.parse(JSON.stringify(live)));
+  }
+}
+const LIVE_RESUME_AGE = 30 * 24 * 60 * 60 * 1000;      // a game can wait a month
+const liveOf = g => {
+  const s = g && g.live;
+  return s && s.v === 1 && s.current && Date.now() - s.at < LIVE_RESUME_AGE ? s : null;
+};
+/* a game that is really over, or abandoned on purpose, no longer waits to be resumed */
+function endGame(){
+  forgetGame();
+  if(game && game.id && typeof Host !== 'undefined' && Host.setLive) Host.setLive(game.id, null);
 }
 function saveSoon(){ if(!saveTimer) saveTimer = setTimeout(saveGame, 0); }
 function forgetGame(){
@@ -2666,7 +2759,11 @@ function resumeGame(){
   let s = null;
   try { s = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch (err) {}
   if(!s || s.v !== 1 || !s.current || Date.now() - s.at > LIVE_MAX_AGE){ forgetGame(); return false; }
+  return applySnapshot(s);
+}
 
+/* Put the host phone back where a saved snapshot says the game was. */
+function applySnapshot(s){
   game = s.game; roundIx = s.roundIx || 0; current = s.current;
   played.clear(); (s.played || []).forEach(q => played.add(q));
   introNo = s.introNo || 0;
@@ -2716,11 +2813,9 @@ function resumeGame(){
 }
 
 /* ---- start ---- */
-if(code){
-  if(recall()){
-    if(role === 'host') startHost(); else startPlayer();
-  } else askRole();
-}
+if(recall()){
+  if(role === 'host') startHost(); else startPlayer();
+} else askRole();
 </script>
 </body>
 </html>
