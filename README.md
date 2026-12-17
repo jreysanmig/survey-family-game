@@ -11,8 +11,9 @@ the round from their phone.
 2. Each round opens with its card on the TV (Round 1 also names the teams).
    A few seconds later the board goes up by itself with the question hidden
    (FACE-OFF), and the host's Start Face-off button, greyed out until then, wakes up.
-3. **Start Face-off** puts the question on the board. A buzzer phone is always live: a press lights that team's lamp on the TV for three
-   seconds, and presses while it is lit are ignored.
+3. **Start Face-off** puts the question on the board. A buzzer phone is always live: a press makes that team's name pill glow on the TV for three
+   seconds, and presses while it is lit are ignored. Until the host says who buzzed first, the room's QR
+   code sits under the board so buzzer phones can still join.
 4. Face-off: the host's phone asks **Who buzzed first?** in a panel above the bottom bar. It
    is required: everything else on the phone except the clock is disabled until a team is tapped (the question is visible on the phone, not the TV), and the
    TV keeps showing FACE-OFF (no question) until then. A buzzer press only tints that
@@ -68,13 +69,19 @@ round finishes, or they sign out.
 
 ## Games, rounds and teams
 
-A saved game is set up in the wizard: its name, the two team names, the strike
-limit, then its rounds. There are always two teams. Buzzer phones are extras
+There is no wizard. **New game** opens one overview screen that already holds a
+playable game: a card with the name, teams, rounds and strikes (the pencil opens
+"Edit game", and a swap button flips the team sides), then the list of rounds
+("Tap a question to edit"). The screen has only **Cancel**, **Save** (both back to
+the games list) and **Start**, so a new host can be playing in three taps:
+New game, Start, Start Face-off. Editing the details or a round has only Save and
+Cancel, and Cancel puts back what was there. "Delete this game" is at the bottom of
+Edit game for saved games. There are always two teams. Buzzer phones are extras
 that scan the QR, join as a player and pick the left or right team, and the
 host can start without any of them.
 
 A new game has four rounds worth ×1, ×1, ×2 and ×3 (a round added after the fourth
-is ×3). Each round has a Worth picker (×1 to ×3) in the wizard; a value picked by
+is ×3). Each round has a Worth picker (×1 to ×3) in the round editor; a value picked by
 hand is kept with its round slot. Rounds left on the default follow their place, so
 removing one closes the gap. The arrows on the review screen and the Swap buttons
 move a question to a different round; the value stays with the slot, not the
@@ -86,6 +93,22 @@ off again when they load (`host.js`).
 
 The plan for automated turns (face-off, play or pass, strikes, steal, award)
 is in [`docs/turn-flow-plan.md`](docs/turn-flow-plan.md).
+
+## Rooms, reloads and resuming
+
+- The board shows its room code small in the top corner.
+- A TV that is reloaded while a game is running comes back to the **same room** (it remembers
+  the code for up to twelve hours, until the game ends or the lobby returns) and asks the host
+  phone to re-send the board, so the open tiles, pot, turn and scores reappear.
+- With no TV connected the host phone shows a red **No TV connected** button, which opens the
+  Connect-to-a-TV panel like the room-code button does; the panel no longer pops up on its own.
+- Every move of a game in progress is also written onto its saved game (and to the host's
+  account once signed in). The games list then shows **In progress** with **Resume** on that
+  game, on this phone or another, for up to a month. Resume works with no TV: connect one
+  afterwards (red button or the QR scanner) and it is handed the board for that game, even
+  though it has a different room code. Stopping the game (hold) or finishing the last round
+  ends it; Start from the editor on an in-progress game asks before starting over, and editing
+  its rounds, teams or strikes drops the saved progress.
 
 ## Files
 
