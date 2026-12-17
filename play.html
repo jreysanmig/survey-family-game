@@ -289,14 +289,6 @@ button:disabled{opacity:.4;cursor:default}
 .worthtag{flex:none;background:var(--ink);color:#fff;padding:4px 10px;font-size:12px;font-weight:800;
   letter-spacing:.1em;text-transform:uppercase}
 .worthtag.x1{background:var(--slot);color:var(--ink-soft)}
-.mover{display:flex;gap:9px;margin-top:10px}
-.mover button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
-  background:var(--paper);border:2px solid var(--line);padding:10px 8px;
-  font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0;color:var(--ink);
-  white-space:nowrap;min-width:0}
-.mover button[hidden]{display:none}
-.mover svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.4;
-  stroke-linecap:round;stroke-linejoin:round}
 .teamset{display:flex;gap:10px}
 .teamset>div{flex:1;min-width:0}
 .teamset .tsw{flex:none;align-self:flex-end;width:50px;height:50px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
@@ -653,14 +645,6 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     </div>
     <label for="wizMult">Worth</label>
     <div class="pills" id="wizMult"></div>
-    <div class="mover" id="wizMover">
-      <button type="button" id="wizEarlier" aria-label="Swap with the round before">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        <span id="wizEarlierT">Swap with Round 1</span></button>
-      <button type="button" id="wizLater" aria-label="Swap with the round after">
-        <span id="wizLaterT">Swap with Round 3</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-    </div>
     <label for="wizQ">The question</label>
     <textarea id="wizQ" placeholder="Name something…"></textarea>
     <div class="swap">
@@ -2559,11 +2543,6 @@ function paintStep(){
   });
   $('wizQ').value = r.q || '';
   const n = draft.rounds.length;
-  $('wizMover').hidden = n <= 1;
-  $('wizEarlier').hidden = step <= 1;
-  $('wizLater').hidden = step >= n;
-  $('wizEarlierT').textContent = 'Swap with Round ' + (step - 1);
-  $('wizLaterT').textContent = 'Swap with Round ' + (step + 1);
   $('wizDropRow').hidden = n <= 1;
   paintAnswers();
   note('Points are shared out to 100 for you.');
@@ -2674,19 +2653,6 @@ function paintReviewList(flash){
     ol.appendChild(li);
   });
 }
-
-// the same swap from inside a round, so the host can follow the question
-function moveFromStep(by){
-  atRound().q = $('wizQ').value;
-  const from = step - 1, to = from + by;
-  if(!swapRounds(from, to)) return;
-  step = to + 1;
-  paintStep();
-  note('Moved to Round ' + step + '. It is worth ' +
-       (draft.rounds[step - 1].mult === 1 ? 'normal points' : '×' + draft.rounds[step - 1].mult) + ' here.');
-}
-$('wizEarlier').addEventListener('click', ()=> moveFromStep(-1));
-$('wizLater').addEventListener('click', ()=> moveFromStep(1));
 
 $('wizGo').addEventListener('click', ()=>{
   draft.name = ($('wizName').value || '').trim() || defaultName();
