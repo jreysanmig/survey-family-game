@@ -36,6 +36,10 @@ def reverb(x, secs=2.6, seed=0):
 def chime(gap, total=2.8, wet=.5):
     n = int(total * sr); L = np.zeros(n); R = np.zeros(n)
     cl, cr = note(523.25, total, layers=((1, 0), (2, -3)))   # C, with the C above it
+    # the C is damped once the G is struck, so only the G rings on
+    t = np.arange(n) / sr
+    damp = np.where(t < gap + .02, 1, np.exp(-(t - gap - .02) / .045))
+    cl *= damp; cr *= damp
     gl, gr = note(783.99, total - gap)                       # then G
     L += cl; R += cr
     k = int(gap * sr); m = min(n - k, len(gl)); L[k:k + m] += gl[:m] * 1.1; R[k:k + m] += gr[:m] * 1.1
