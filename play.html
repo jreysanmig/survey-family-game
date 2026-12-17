@@ -1208,7 +1208,7 @@ let peeking = false;
 function paintPeek(){
   const btn = $('peek'), list = $('peeklist');
   btn.classList.toggle('on', peeking);
-  btn.textContent = peeking ? 'Hide the answers' : 'Show the answers';
+  btn.textContent = (peeking ? 'Hide the answers' : 'Show the answers') + (current ? ' (' + current.answers.length + ')' : '');
   list.hidden = !peeking;
   if(!peeking || !current) return;
   list.innerHTML = '';
@@ -1397,7 +1397,7 @@ function paintHostBoard(){
   if(!current) return;
   const btn = $('showAns');
   btn.classList.toggle('on', !showAnswers);
-  btn.textContent = showAnswers ? 'Hide answers' : 'Show answers';
+  btn.textContent = (showAnswers ? 'Hide answers' : 'Show answers') + ' (' + current.answers.length + ')';
   btn.setAttribute('aria-pressed', String(showAnswers));
   const upNow = revealed.length + lateShown.size;
   $('ansCount').innerHTML = '(' + upNow + '/' + current.answers.length + ')' + TICK;
