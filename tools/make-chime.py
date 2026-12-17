@@ -38,17 +38,19 @@ def chime(gap, total=2.8, wet=.5):
     cl, cr = note(523.25, total, layers=((1, 0), (2, -3)))   # C, with the C above it
     # the C is damped once the G is struck, so only the G rings on
     t = np.arange(n) / sr
-    damp = np.where(t < gap + .02, 1, np.exp(-(t - gap - .02) / .045))
+    damp = np.where(t < gap, 1, np.exp(-(t - gap) / .03))
     cl *= damp; cr *= damp
     gl, gr = note(783.99, total - gap)                       # then G
-    L += cl; R += cr
-    k = int(gap * sr); m = min(n - k, len(gl)); L[k:k + m] += gl[:m] * 1.1; R[k:k + m] += gr[:m] * 1.1
-    L = L + wet * reverb(L, seed=1); R = R + wet * reverb(R, seed=2)
+    gL = np.zeros(n); gR = np.zeros(n)
+    k = int(gap * sr); m = min(n - k, len(gl)); gL[k:k + m] = gl[:m] * 1.1; gR[k:k + m] = gr[:m] * 1.1
+    # the G fills the room; only a little of the short C goes into the reverb, so it stays short
+    L = cl + gL + wet * reverb(gL + .25 * cl, seed=1)
+    R = cr + gR + wet * reverb(gR + .25 * cr, seed=2)
     f = int(.5 * sr); fade = np.ones(n); fade[-f:] = np.linspace(1, 0, f) ** 2
     out = np.stack([L * fade, R * fade], 1)
     return out / np.abs(out).max() * .89
 
-for name, gap in [('rising', .24)]:
+for name, gap in [('rising', .16)]:      # the first note lasts 0.16 s
     y = chime(gap)
     w = wave.open(f'chime-{name}.wav', 'w'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
     w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
