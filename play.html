@@ -1596,12 +1596,14 @@ function wrong(label, snapped){
   }
 }
 
-$('wrongBtn').addEventListener('click', ()=>{
-  if(!['faceoff', 'play', 'steal'].includes(phase)) return;
-  const what = phase === 'faceoff' ? 'Wrong answer'
+function wrongLabel(){
+  return phase === 'faceoff' ? 'Wrong answer'
     : phase === 'steal' ? 'Wrong: the steal fails'
     : strikes + 1 >= strikeCap ? 'Strike ' + (strikes + 1) + ': starts the steal' : 'Strike ' + (strikes + 1);
-  ask(what, 'bad', ()=> wrong('Wrong answer'));
+}
+$('wrongBtn').addEventListener('click', ()=>{
+  if(!['faceoff', 'play', 'steal'].includes(phase)) return;
+  ask(wrongLabel(), 'bad', ()=> wrong('Wrong answer'));
 });
 
 /* The pot, times the round's value, goes to one team and the round is over. */
@@ -1714,18 +1716,30 @@ $('guessForm').addEventListener('submit', e=>{
   $('guess').value = '';
   closeType();
 
+  /* A typed answer is judged by the phone but committed by the host, exactly
+     like a tapped answer or the Wrong button: it is marked, and the bar waits
+     for OK before the TV sees anything. */
   const idx = bestMatch(raw, current.answers);
   if(idx === -1){
     const key = norm(raw);
     if(wrongs.has(key)){ say('Already tried "' + raw + '".', 'note'); return; }
-    checkpoint('Typed "' + raw + '"');
-    wrongs.add(key);
-    wrong('"' + raw + '" is not up there.', true);
+    ask(wrongLabel(), 'bad', ()=>{
+      checkpoint('Typed "' + raw + '"');
+      wrongs.add(key);
+      wrong('"' + raw + '" is not up there.', true);
+    });
+    if(pending) say('Typed "' + raw + '": not on the board.', 'bad');
     return;
   }
   // a repeat of something already on the board is wrong, same as the show
-  if(revealed.includes(idx)){ wrong('Nasabi na — that one is already up.'); return; }
-  correct(idx, null);
+  if(revealed.includes(idx)){
+    ask(wrongLabel(), 'bad', ()=> wrong('Nasabi na — that one is already up.'));
+    if(pending) say('Typed "' + raw + '": already up on the board.', 'bad');
+    return;
+  }
+  const a = current.answers[idx];
+  ask('Count "' + a.t + '"', 'good', ()=> correct(idx, null), idx);
+  if(pending) say('Typed "' + raw + '": matches "' + a.t + '".', 'note');
 });
 
 /* Between rounds the TV shows what is coming next. After the last round it
