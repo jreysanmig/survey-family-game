@@ -16,7 +16,7 @@ const ANIM = {
   WON: 3200,        // ROUND WON card
   XFER: 1200,       // the pot counting into the team's score
   INTRO: 3500,      // the round card
-  GAMEINTRO: 6200   // the opening title card
+  GAMEINTRO: 4200   // the opening title card
 };
 function animMs(type, msg){
   switch(type){

@@ -42,7 +42,7 @@ To prevent slips, tapping an answer, typing one, or Wrong only selects
 it: a bar at the bottom shows what will happen and the host confirms it with OK
 (or cancels). Row taps are ignored while the Type box or the menu is open. Reveal next and Reveal rest (which only show what nobody got) act at once with no review, and Undo still takes them back. The Answers heading shows how many are up, e.g. (3/7) with a tick; unrevealed answers carry an eye icon and revealed ones a tick. The Answers heading is also the show/hide toggle (an eye icon in front of it; crossed out while the answers are hidden). The round multiplier (×2, ×3) sits under the round score at the top.
 
-Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a six-second title card (a shimmering pixel mosaic, sweeping spotlights, a drum roll into the reveal, and a synthesised game-show theme), then Round 1's card, and the title also shows on every round card and on the winner screen. The
+Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card, then Round 1's card, and the title also shows on every round card and on the winner screen. The
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
 board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an

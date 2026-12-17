@@ -211,52 +211,15 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .intro .vs .who.b{background:var(--rose)}
 @media (prefers-reduced-motion:reduce){.intro .g,.intro .vs{animation:none}}
-/* the opening title card: a mosaic of pixels, spotlights, and the name */
-.gintro{position:fixed;inset:0;z-index:5;overflow:hidden;display:flex;align-items:center;
-  justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#422A8C 0%,#2E1C63 45%,#1A1033 100%)}
-.gintro canvas{position:absolute;inset:0;width:100%;height:100%}
-.gintro .beams{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none}
-.gintro .beams i{position:absolute;top:-6%;width:34vw;height:125vh;transform-origin:50% 0;
-  background:linear-gradient(to bottom,rgba(255,246,230,.62),rgba(255,246,230,.16) 55%,rgba(255,246,230,0) 92%);
-  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(7px);opacity:0;
-  animation:beam 6s ease-in-out both}
-.gintro .beams i:nth-child(1){left:-8vw;--a:-24deg;--b:6deg;animation-delay:0s}
-.gintro .beams i:nth-child(2){right:-8vw;--a:24deg;--b:-6deg;animation-delay:.15s;
-  background:linear-gradient(to bottom,rgba(56,168,255,.7),rgba(56,168,255,.18) 55%,rgba(56,168,255,0) 92%)}
-.gintro .beams i:nth-child(3){left:33vw;--a:-10deg;--b:10deg;animation-delay:.3s;
-  background:linear-gradient(to bottom,rgba(255,201,60,.55),rgba(255,201,60,.14) 55%,rgba(255,201,60,0) 92%)}
-.gintro .beams i:nth-child(4){left:12vw;--a:14deg;--b:-14deg;animation-delay:.45s;width:22vw;
-  background:linear-gradient(to bottom,rgba(255,87,180,.55),rgba(255,87,180,.14) 55%,rgba(255,87,180,0) 92%)}
-@keyframes beam{0%{opacity:0;transform:rotate(var(--a))}15%{opacity:.9}
-  24%{transform:rotate(calc(var(--a) * -.5))}
-  38%{transform:rotate(var(--a))}
-  50%{transform:rotate(var(--b));opacity:1}
-  100%{transform:rotate(var(--b));opacity:.6}}
-.gintro .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0%,rgba(255,246,230,.7) 25%,rgba(255,246,230,0) 60%);
-  opacity:0;animation:flash .9s ease-out 1.43s both}
-@keyframes flash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
-.gintro .gtext{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,26px);
-  max-width:92%;animation:fadeOut .6s ease-in 5.5s forwards}
-.gintro .pre{margin:0;font-weight:800;font-size:clamp(14px,1.9vw,34px);letter-spacing:.42em;text-transform:uppercase;
-  color:var(--sun);display:flex;gap:1.2em;align-items:center;animation:fadeUp .8s ease-out .5s both}
-.gintro .pre span{font-size:.9em;letter-spacing:0}
-.gintro .t{margin:0;font-family:var(--font-display);font-size:clamp(44px,10.5vw,185px);line-height:1;
-  letter-spacing:-.01em;text-wrap:balance;color:var(--cream);
-  background:linear-gradient(180deg,#fff 0%,var(--cream) 38%,var(--sun) 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 .05em 0 #1A1033) drop-shadow(0 0 .35em rgba(255,201,60,.55));
-  animation:titleIn .9s cubic-bezier(.2,1.7,.4,1) 1.43s both}
-@keyframes titleIn{0%{transform:scale(2.4);opacity:0;filter:blur(14px)}
-  55%{transform:scale(.94);opacity:1;filter:blur(0)}100%{transform:scale(1);opacity:1}}
-.gintro .rule{display:block;height:.5vh;min-height:4px;width:0;border-radius:99px;
-  background:linear-gradient(90deg,transparent,var(--sun),var(--cream),var(--sun),transparent);
-  box-shadow:0 0 18px rgba(255,201,60,.8);animation:rule 1s ease-out 2.1s forwards}
-@keyframes rule{to{width:min(62vw,900px)}}
+/* the opening title card */
+.gintro{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.gintro .t{margin:0;max-width:90%;font-family:var(--font-display);color:var(--cream);
+  font-size:clamp(44px,10vw,170px);line-height:1;letter-spacing:-.01em;text-wrap:balance;
+  animation:stampIn .8s cubic-bezier(.2,1.7,.4,1) both,fadeOut .6s ease-in 3.5s forwards}
 .win .g{margin:0 0 clamp(10px,2vh,24px);font-size:clamp(14px,1.6vw,28px);font-weight:800;
   letter-spacing:.18em;text-transform:uppercase;color:rgba(255,246,230,.75)}
 @keyframes fadeOut{to{opacity:0}}
-@media (prefers-reduced-motion:reduce){.gintro .beams i,.gintro .t,.gintro .pre,.gintro .rule,.gintro .flash{animation:none;opacity:1}
-  .gintro .rule{width:min(62vw,900px)}.gintro .flash{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gintro .t{animation:none}}
 @keyframes stampIn{0%{transform:scale(2.1);opacity:0}
   62%{transform:scale(.95);opacity:1}
   100%{transform:scale(1);opacity:1}}
@@ -435,14 +398,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
   <!-- the opening title card -->
   <div class="gintro" id="gintro" hidden>
-    <canvas id="gintroC" aria-hidden="true"></canvas>
-    <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="flash" aria-hidden="true"></div>
-    <div class="gtext">
-      <p class="pre" id="gintroPre"><span>&#9733;</span> Welcome to <span>&#9733;</span></p>
-      <p class="t" id="gintroT">The Survey Family</p>
-      <i class="rule" aria-hidden="true"></i>
-    </div>
+    <p class="t" id="gintroT">The Survey Family</p>
   </div>
 
   <!-- between rounds, in place of the QR screen -->
@@ -679,10 +635,8 @@ const room = joinRoom(code, function handle(msg){
     flushQueue();
     $('gintroT').textContent = msg.title || 'The Survey Family';
     showScreen('gintro');
-    restart($('gintroT'), $('gintroPre'), document.querySelector('#gintro .gtext'), document.querySelector('#gintro .flash'),
-      document.querySelector('#gintro .rule'), ...document.querySelectorAll('#gintro .beams i'));
-    startMosaic();
-    Sound.gameIntro();
+    restart($('gintroT'));
+    Sound.fanfare();
     gintroUntil = Date.now() + ANIM.GAMEINTRO - 200;
     animTimer = setTimeout(()=>{ animTimer = null; pumpQueue(); }, ANIM.GAMEINTRO);
     return;
@@ -970,49 +924,6 @@ function showWinner(msg){
   restart(w, $('win').querySelector('.sc'));
   celebrate('');
   Sound.fanfare();
-}
-
-/* The mosaic behind the opening title: a grid of little squares in the
-   theme's purples and blues that shimmer, a ring of light that rolls out when
-   the name lands, and a few white sparkles. Stops itself when the card goes. */
-let mosaicRun = 0;
-function startMosaic(){
-  const cv = $('gintroC'), run = ++mosaicRun;
-  const W = cv.width = innerWidth, H = cv.height = innerHeight;
-  const ctx = cv.getContext('2d');
-  const cell = Math.max(16, Math.round(W / 56)), cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-  const seed = []; for(let i = 0; i < cols * rows; i++) seed.push(Math.random());
-  const pal = [[26,16,51],[46,28,99],[66,42,140],[96,62,200],[56,168,255],[47,214,164],[255,87,180]];
-  const t0 = performance.now(), HIT = 1430, cx = cols / 2, cy = rows * .42;
-  const mix = (a, b, k) => [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k];
-  const frame = now => {
-    if(run !== mosaicRun || $('gintro').hidden) return;
-    const t = now - t0, s = t / 1000;
-    ctx.clearRect(0, 0, W, H);
-    const ring = t > HIT ? (t - HIT) / 1000 * 38 : -99;       // cells per second, rolling out
-    for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++){
-      const r = seed[y * cols + x];
-      // slow blobs of light drifting across, plus each square's own twinkle
-      const blob = Math.sin(x * .21 + s * .9) * Math.sin(y * .27 - s * .7) * .5 + .5;
-      const tw = Math.sin(s * (1.6 + r * 3.2) + r * 40) * .5 + .5;
-      let v = blob * .62 + tw * .38 * r;
-      const d = Math.hypot((x - cx) * .8, (y - cy));
-      v *= 1 - Math.min(.7, d / (cols * .75));                 // darker at the edges
-      const band = Math.max(0, 1 - Math.abs(d - ring) / 3.2);  // the shockwave
-      let c;
-      const pick = v * 3.2 + r * .6;
-      if(pick < 1) c = mix(pal[0], pal[1], pick);
-      else if(pick < 2) c = mix(pal[1], pal[2], pick - 1);
-      else c = mix(pal[2], pal[r < .55 ? 3 : r < .8 ? 4 : r < .92 ? 5 : 6], Math.min(1, pick - 2));
-      c = mix(c, [255,246,230], band * .85);
-      if(tw > .985 && r > .7) c = [255,246,230];                // a white sparkle
-      else if(tw > .97 && r > .85) c = [255,201,60];
-      ctx.fillStyle = 'rgb(' + (c[0]|0) + ',' + (c[1]|0) + ',' + (c[2]|0) + ')';
-      ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
-    }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
 }
 
 /* One of the three screens at a time: the QR to join by, the card between
