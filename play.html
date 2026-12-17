@@ -666,7 +666,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="swap">
       <button type="button" id="wizAnother">Another board</button>
       <button type="button" id="wizClear">Start blank</button>
-      <button type="button" id="wizDrop" class="warn">Remove round</button>
+      <button type="button" id="wizBrowse">Browse questions</button>
     </div>
     <label>Top answers, best first</label>
     <div id="wizAnswers"></div>
@@ -675,6 +675,9 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="wizbtns">
       <button type="button" id="wizBack">Cancel</button>
       <button type="button" class="go" id="wizNext">Save</button>
+    </div>
+    <div class="swap" id="wizDropRow">
+      <button type="button" id="wizDrop" class="warn">Remove round</button>
     </div>
   </div>
 </section>
@@ -691,7 +694,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 </section>
 
 <section id="list" hidden>
-  <h2>Pick a question</h2>
+  <h2 id="listHead">Pick a question</h2>
   <input id="search" placeholder="Search…" aria-label="Search questions" autocomplete="off">
   <div class="chips" id="chips"></div>
   <label class="cleanline"><input type="checkbox" id="cleanOnly"> Hide the cheeky ones</label>
@@ -1288,13 +1291,28 @@ function paintList(){
     tag.textContent = played.has(q.q) ? 'played' : (q.custom ? q.pack : catLabel(q.c));
     b.appendChild(label);
     b.appendChild(tag);
-    b.addEventListener('click', ()=> showPick(q));
+    b.addEventListener('click', ()=> browseFor ? useForRound(q) : showPick(q));
     li.appendChild(b);
     list.appendChild(li);
   });
 }
 
+/* The Round editor can open this same list to swap a round's board. browseFor
+   is the round number it is choosing for, or 0 when the host is just picking. */
+let browseFor = 0;
+function listHead(){
+  $('listHead').textContent = browseFor ? 'Pick a board for Round ' + browseFor : 'Pick a question';
+}
+function useForRound(q){
+  const i = browseFor - 1;
+  browseFor = 0;
+  keepSlot(i, copyRound(q, i));
+  only('wiz');
+  paintStep();
+}
+
 $('browse').addEventListener('click', ()=>{
+  browseFor = 0; listHead();
   $('pick').hidden = true;
   $('live').hidden = true;
   $('list').hidden = false;
@@ -1303,6 +1321,7 @@ $('browse').addEventListener('click', ()=>{
 });
 
 $('closeList').addEventListener('click', ()=>{
+  if(browseFor){ browseFor = 0; only('wiz'); paintStep(); return; }
   $('list').hidden = true;
   $('pick').hidden = false;
 });
@@ -2545,7 +2564,7 @@ function paintStep(){
   $('wizLater').hidden = step >= n;
   $('wizEarlierT').textContent = 'Swap with Round ' + (step - 1);
   $('wizLaterT').textContent = 'Swap with Round ' + (step + 1);
-  $('wizDrop').hidden = n <= 1;
+  $('wizDropRow').hidden = n <= 1;
   paintAnswers();
   note('Points are shared out to 100 for you.');
 }
@@ -2713,6 +2732,14 @@ $('wizAdd').addEventListener('click', ()=>{
   if(r.answers.length >= 8){ note('Eight lines is the most a board holds.', true); return; }
   r.answers.push({ t: '', p: 0, a: [] });
   paintAnswers();
+});
+
+$('wizBrowse').addEventListener('click', ()=>{
+  atRound().q = $('wizQ').value;
+  browseFor = step; listHead();
+  only('list');
+  paintChips();
+  paintList();
 });
 
 $('wizAnother').addEventListener('click', ()=>{
