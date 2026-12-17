@@ -512,14 +512,13 @@ const Sound = (() => {
     correct(){
       if(!ctx || !on) return;
       if(playClip('correct', 2.2)) return;
-      duck(2.2);
+      duck(2);
       const t = ctx.currentTime;
-      // loud enough to turn every head in the room; a hard limiter keeps it from clipping on the way out
-      const bus = ctx.createGain(), lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -32; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
-      bus.gain.value = 6;
-      const mk = ctx.createGain(); mk.gain.value = 2.1;      // make-up gain after the limiter
-      bus.connect(lim); lim.connect(mk); mk.connect(master);
+      // twice as loud as before; a soft clipper keeps the peaks under full scale
+      const bus = ctx.createGain(), sat = ctx.createWaveShaper(), sc = new Float32Array(1024);
+      for(let i = 0; i < 1024; i++) sc[i] = Math.tanh((i / 511.5 - 1) * 1.5) / Math.tanh(1.5);
+      sat.curve = sc; sat.oversample = '2x';
+      bus.gain.value = 1.7; bus.connect(sat); sat.connect(master);
       const bell = (at, base, gain) => {
         // [ratio, level, decay seconds]
         [[1, 1, 1.5], [2.0, .5, 1.2], [2.76, .6, .9], [4.07, .32, .6], [5.4, .26, .45], [8.93, .12, .25]].forEach(([r, lv, dec]) => {
