@@ -512,13 +512,14 @@ const Sound = (() => {
     correct(){
       if(!ctx || !on) return;
       if(playClip('correct', 2.2)) return;
-      duck(2.6);
+      duck(2.2);
       const t = ctx.currentTime;
-      // a compressor keeps a louder bell from clipping on the way out
+      // loud enough to turn every head in the room; a hard limiter keeps it from clipping on the way out
       const bus = ctx.createGain(), lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = .002; lim.release.value = .2;
-      bus.gain.value = 2.6;
-      bus.connect(lim); lim.connect(master);
+      lim.threshold.value = -32; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
+      bus.gain.value = 6;
+      const mk = ctx.createGain(); mk.gain.value = 2.1;      // make-up gain after the limiter
+      bus.connect(lim); lim.connect(mk); mk.connect(master);
       const bell = (at, base, gain) => {
         // [ratio, level, decay seconds]
         [[1, 1, 1.5], [2.0, .5, 1.2], [2.76, .6, .9], [4.07, .32, .6], [5.4, .26, .45], [8.93, .12, .25]].forEach(([r, lv, dec]) => {
@@ -552,21 +553,6 @@ const Sound = (() => {
       };
       bell(t, 880, .34);
       bell(t + .26, 880, .4);
-      // and the room applauds it
-      const room = crowd();
-      if(room){
-        const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
-        src.buffer = room;
-        hp.type = 'highpass'; hp.frequency.value = 300;
-        const at = t + .35;                                         // right after the second ding
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(1.1, at + .18);
-        g.gain.setValueAtTime(1.1, at + .9);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + 2.0);
-        src.connect(hp); hp.connect(g); g.connect(bus);
-        src.start(at, .6 + Math.random() * 2);                      // somewhere in the full roar, a different bit each time
-        src.stop(at + 2.1);
-      }
     },
 
     // recorded clip if installed, otherwise the synthesised low buzzer
