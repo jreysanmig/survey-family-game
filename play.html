@@ -140,6 +140,7 @@ button{font-family:var(--font-display);font-size:16px;border:0;padding:16px 18px
   background:var(--slot);color:var(--ink);width:100%}
 button.go{background:var(--green);color:#fff;font-size:19px;padding:20px}
 #pSwitch{margin-top:18px}
+#pOff{margin-top:10px;border-color:#ffd2d6;color:var(--red)}
 button.ghost{background:var(--paper);border:2px solid var(--line);color:var(--ink-soft);
   font-family:var(--font-body);font-size:14px;font-weight:700;padding:14px}
 button.alt{background:var(--violet);color:#fff}
@@ -564,6 +565,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <p class="buzzstate" id="buzzState"></p>
     <span class="myteam" id="pMine2"></span>
     <button type="button" class="ghost" id="pSwitch">Switch team</button>
+    <button type="button" class="ghost" id="pOff">Disconnect buzzer</button>
   </div>
 </section>
 
@@ -2885,6 +2887,15 @@ function enterBuzzer(){
   $('buzzState').textContent = '';
   paintMine();
 }
+
+/* Gives the phone back: it forgets its team and asks what it is again. */
+$('pOff').addEventListener('click', ()=>{
+  if(!window.confirm('Disconnect this buzzer?')) return;
+  try { localStorage.removeItem(ROLE_KEY); localStorage.removeItem('sfg-role-last'); } catch (err) {}
+  role = null;
+  me = { name: '', team: 0 };
+  askRole();
+});
 
 $('pSwitch').addEventListener('click', ()=>{
   me.team = 1 - me.team;
