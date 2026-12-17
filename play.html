@@ -312,6 +312,10 @@ body.flip .hud, body.flip .tt{flex-direction:row-reverse}
 .tt button.b.on{background:#FF57B4;border-color:var(--ink)}
 .teamtog.steal label{color:var(--red)}
 .ansbar{display:flex;align-items:center;gap:10px;margin-top:18px}
+.ansbar .anslabel{display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:6px 8px 6px 0;background:none;border:0;
+  font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer}
+.ansbar .anslabel .eyeic svg{width:20px;height:20px;display:block;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ansbar .anslabel.on .eyeic svg{stroke:var(--ink-soft)}
 .ansbar span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
 .ansbar .anscount{font-weight:800;letter-spacing:.06em;color:var(--ink)}
 .ansbar .anscount svg{width:15px;height:15px;vertical-align:-2px;margin-left:3px;fill:none;stroke:var(--green);stroke-width:3;
@@ -344,6 +348,7 @@ body.flip .hud, body.flip .tt{flex-direction:row-reverse}
 .hud .mid{flex:none;min-width:96px;background:var(--gold);text-align:center;padding:6px 8px;
   display:flex;flex-direction:column;justify-content:center}
 .hud .mid small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.hud .mid em{display:block;font-style:normal;font-size:11px;letter-spacing:.12em;font-weight:800;line-height:1}
 .hud .mid strong{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 #live .qbox{margin-top:6px;padding:14px 16px}
 #live .qbox p{margin:0;font-size:18px}
@@ -638,7 +643,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 <section id="live" hidden>
   <div class="hud">
     <div class="t a" id="boxA"><span id="lsA">Team 1</span><strong id="lsAn">0</strong><em id="subA"></em></div>
-    <div class="mid"><small id="liveTag">In play</small><strong id="mScore">0</strong></div>
+    <div class="mid"><small id="liveTag">In play</small><strong id="mScore">0</strong><em id="liveMult" hidden></em></div>
     <div class="t b" id="boxB"><span id="lsB">Team 2</span><strong id="lsBn">0</strong><em id="subB"></em></div>
   </div>
 
@@ -662,8 +667,9 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   </div>
 
   <div class="ansbar" id="ansbar">
-    <span>Answers <b class="anscount" id="ansCount"></b></span>
-    <button type="button" class="peek" id="showAns" aria-pressed="true">Hide answers</button>
+    <button type="button" class="anslabel" id="showAns" aria-pressed="true" aria-label="Hide answers">
+      <span class="eyeic" id="ansIcon"></span>Answers <b class="anscount" id="ansCount"></b>
+    </button>
   </div>
   <ul class="found" id="found"></ul>
 </section>
@@ -1321,7 +1327,9 @@ function paintScores(){
    here rather than toggled piecemeal. */
 function paintLive(){
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
-  $('liveTag').textContent = (game ? 'Round ' + (roundIx + 1) + (mult > 1 ? ' · ×' + mult : '') : 'In play');
+  $('liveTag').textContent = game ? 'Round ' + (roundIx + 1) : 'In play';
+  $('liveMult').hidden = !(game && mult > 1);
+  $('liveMult').textContent = '×' + mult;
   $('liveQ').textContent = current ? current.q : '—';
   if(!answering) $('timeup').hidden = true;
 
@@ -1389,6 +1397,9 @@ function paintDock(){
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>' +
   '<circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>' +
+  '<circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 
 function paintHostBoard(){
@@ -1397,7 +1408,8 @@ function paintHostBoard(){
   if(!current) return;
   const btn = $('showAns');
   btn.classList.toggle('on', !showAnswers);
-  btn.textContent = (showAnswers ? 'Hide answers' : 'Show answers') + ' (' + current.answers.length + ')';
+  $('ansIcon').innerHTML = showAnswers ? EYE : EYE_OFF;
+  btn.setAttribute('aria-label', showAnswers ? 'Hide answers' : 'Show answers');
   btn.setAttribute('aria-pressed', String(showAnswers));
   const upNow = revealed.length + lateShown.size;
   $('ansCount').innerHTML = '(' + upNow + '/' + current.answers.length + ')' + TICK;
