@@ -2851,8 +2851,22 @@ function paintTeamPicker(){
   });
 }
 
+/* A phone that sleeps in a pocket misses what the host says meanwhile (the team
+   names for the game that started, say). So a buzzer asks again whenever it
+   wakes up, and every few seconds while it is open. */
+let keepAsking = null;
+function stayCurrent(){
+  if(keepAsking) return;
+  const ask = ()=>{ if(role === 'player' && !document.hidden) room.send('hello', {}); };
+  keepAsking = setInterval(ask, 6000);
+  document.addEventListener('visibilitychange', ask);
+  addEventListener('focus', ask);
+  addEventListener('online', ask);
+}
+
 function startPlayer(){
   askTeams(4);
+  stayCurrent();
   paintSound();                       // a player has no business muting the TV
   only('player');
   paintTeamPicker();
