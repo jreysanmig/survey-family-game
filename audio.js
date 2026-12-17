@@ -518,8 +518,13 @@ const Sound = (() => {
       const bus = ctx.createGain(), lim = ctx.createDynamicsCompressor();
       lim.threshold.value = -32; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
       bus.gain.value = 6;
-      const mk = ctx.createGain(); mk.gain.value = 2.1;      // make-up gain after the limiter
-      bus.connect(lim); lim.connect(mk); mk.connect(master);
+      const mk = ctx.createGain(); mk.gain.value = 3.4;      // make-up gain after the limiter
+      // a soft clipper squeezes the peaks so the whole ding sits close to full scale
+      const sat = ctx.createWaveShaper(), sc = new Float32Array(1024);
+      for(let i = 0; i < 1024; i++) sc[i] = Math.tanh((i / 511.5 - 1) * 1.6) / Math.tanh(1.6);
+      sat.curve = sc; sat.oversample = '2x';
+      const outg = ctx.createGain(); outg.gain.value = .96;
+      bus.connect(lim); lim.connect(mk); mk.connect(sat); sat.connect(outg); outg.connect(master);
       const bell = (at, base, gain) => {
         // [ratio, level, decay seconds]
         [[1, 1, 1.5], [2.0, .5, 1.2], [2.76, .6, .9], [4.07, .32, .6], [5.4, .26, .45], [8.93, .12, .25]].forEach(([r, lv, dec]) => {
