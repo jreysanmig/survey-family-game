@@ -315,14 +315,14 @@ button:disabled{opacity:.4;cursor:default}
    a modal in the middle of the screen, with the host's lines for the face-off. */
 .teamtog .fo{display:none}
 .teamtog.who{position:fixed;z-index:15;inset:0;margin:0;background:rgba(20,14,40,.6);
-  display:flex;align-items:center;justify-content:center;padding:18px}
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}   /* clear of the clock */
 .teamtog.who .tgbox{width:min(460px,100%);background:var(--ink);color:#fff;padding:22px 20px 20px;
   box-shadow:0 18px 50px rgba(10,6,30,.4);animation:foIn .22s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes foIn{from{opacity:0;transform:scale(.94)}}
 .teamtog.who .fo{display:block}
 .fo .kick{display:block;font-size:12px;letter-spacing:.24em;font-weight:800;text-transform:uppercase;color:var(--gold)}
 .fo .call{margin:6px 0 0;font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.2}
-.fo .note{margin:10px 0 0;font-size:14px;font-weight:700;color:#ff8a94}
 .fo .script{margin-top:16px;padding:13px 15px;background:rgba(255,255,255,.08);border-left:4px solid var(--gold)}
 .fo .script small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;
   color:rgba(255,255,255,.6)}
@@ -338,6 +338,11 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes litpulse{from{transform:scale(1.06)}to{transform:none}}
 /* until a team is picked only the team buttons and the clock answer; the question stays on this screen only */
 body.needteam .dock button:not(#tgo), body.needteam .found li, body.needteam #moreBtn{pointer-events:none;opacity:.4}
+/* the clock stays in reach through the face-off modal, ringed so it is easy to find */
+body.needteam .dock{z-index:16;background:transparent;border-top-color:transparent}
+body.needteam .dock button:not(#tgo){visibility:hidden}
+body.needteam .dock #tgo{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(255,201,60,.55)}
+body.needteam .timeup{z-index:16}
 .tt{display:flex;gap:9px}
 /* host facing the other way: this phone shows the teams swapped (the TV does not change) */
 body.flip .hud, body.flip .tt{flex-direction:row-reverse}
@@ -708,7 +713,6 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <div class="fo">
         <small class="kick">Face-off</small>
         <p class="call">Call 1 player from each team</p>
-        <p class="note" id="foNote" hidden></p>
         <div class="script">
           <small>Host:</small>
           <p id="foTop"></p>
@@ -1323,6 +1327,7 @@ let guessing = null;          // the team answering now, 0 or 1
 let faceWinner = null;        // who won the face-off, while Pass or Play is asked
 let faceTurn = null;          // the team answering in the face-off now (null until someone buzzes or is picked)
 let faceTries = [null, null]; // each team's face-off answer: its rank on the board, or Infinity for a miss
+let faceFirst = null;         // who buzzed first: they answer first again if nobody is on the board
 let stealFrom = null;         // the team that struck out and may lose the pot
 let lastAward = null;         // { team, points }, so a mistake can be taken back
 let showAnswers = true;       // the host's own list of answers; hide it if the room can see the phone
@@ -1334,7 +1339,7 @@ function resetRound(){
   revealed = []; strikes = 0; score = 0; roundOver = false; wrongs.clear();
   endedByStrike = false; undoStack.length = 0; pending = null;
   guessing = null; faceWinner = null; stealFrom = null; lastAward = null;
-  faceTurn = null; faceTries = [null, null];
+  faceTurn = null; faceTries = [null, null]; faceFirst = null;
   lateShown.clear();
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? roundMult(roundIx) : 1;
@@ -1428,13 +1433,6 @@ function say(t, kind){
   } else v.textContent = t;
   v.className = 'verdict ' + (kind || 'note');
   said = { t, c: v.className };
-  paintFoNote();
-}
-// a face-off that has to start over says why at the top of the face-off modal
-function paintFoNote(){
-  const t = typeof said.t === 'string' && / bad$/.test(said.c) ? said.t : '';
-  $('foNote').textContent = t;
-  $('foNote').hidden = !t;
 }
 
 function sendTurn(){ room.send('turn', { team: guessing }); }
@@ -1455,8 +1453,8 @@ function paintLive(){
   if(!answering) $('timeup').hidden = true;
 
   // the team choice only exists when a team has to be chosen
-  $('teamTog').hidden = !(phase === 'faceoff' || phase === 'claim');
   const who = phase === 'faceoff' && faceTurn === null;
+  $('teamTog').hidden = !(who || phase === 'claim');
   $('teamTog').classList.toggle('who', who);
   document.body.classList.toggle('needteam', who);
   if(who && current){
@@ -1464,9 +1462,7 @@ function paintLive(){
     $('foTop').textContent = '\u201CTop ' + n + (n === 1 ? ' is' : ' are') + ' on the board\u201D';
     $('foQ').textContent = '\u201C' + current.q + '\u201D';
   }
-  paintFoNote();
-  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
-    : who ? 'Who buzzed first?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
+  $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?' : 'Who buzzed first?';
   [0, 1].forEach(i => {
     $('tog' + i).textContent = teamLabel(i);
     const m = $('mtog' + i);
@@ -1622,6 +1618,7 @@ $('revealNext').addEventListener('click', ()=>{
    contestants. */
 let qOnTV = false;
 function setFaceTurn(i){
+  if(faceTurn === null && faceFirst === null){ checkpoint('Picked who buzzed first'); faceFirst = i; }
   faceTurn = i;
   if(!qOnTV && current){ qOnTV = true; room.send('question', { q: current.q }); }
   room.send('turn', { team: i });
@@ -1650,9 +1647,12 @@ function faceJudge(){
   }
   const a = faceTries[0], b = faceTries[1];
   if(a === Infinity && b === Infinity){
-    faceTries = [null, null]; faceTurn = null;
-    room.send('turn', { team: null });
-    say('Neither is on the board. Same question: two new contestants, then who buzzed first?', 'bad');
+    // nobody is on the board: same question, same order, starting with whoever buzzed first
+    const f = faceFirst === null ? 1 - t : faceFirst;
+    faceTries = [null, null]; faceTurn = f;
+    room.send('turn', { team: f });
+    say('Same question. ' + teamLabel(f) + ' answers again.', 'note');
+    paintLive();
     return;
   }
   const w = a < b ? 0 : 1;
@@ -1962,7 +1962,7 @@ $('pdCancel').addEventListener('click', ()=>{ pending = null; paintLive(); });
 function checkpoint(label){
   pending = null;
   undoStack.push({
-    label, phase, guessing, faceWinner, stealFrom, faceTurn, faceTries: faceTries.slice(),
+    label, phase, guessing, faceWinner, stealFrom, faceTurn, faceTries: faceTries.slice(), faceFirst,
     lastAward: lastAward ? Object.assign({}, lastAward) : null,
     revealed: revealed.slice(), strikes, score, roundOver, endedByStrike,
     wrongs: [...wrongs], lateShown: [...lateShown], teamScore: teamScore.slice(),
@@ -1992,6 +1992,7 @@ function undo(){
   phase = s.phase; guessing = s.guessing; stealFrom = s.stealFrom; lastAward = s.lastAward;
   faceWinner = phase === 'faceoff' ? null : s.faceWinner;
   faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = (s.faceTries || [null, null]).slice();
+  faceFirst = s.faceFirst === undefined ? null : s.faceFirst;
   revealed = s.revealed.slice(); strikes = s.strikes; score = s.score;
   roundOver = s.roundOver; endedByStrike = s.endedByStrike;
   wrongs.clear(); s.wrongs.forEach(w => wrongs.add(w));
@@ -2138,6 +2139,7 @@ function recall(){
 function only(id){
   ['role','gate','player','games','wiz','pick','list','live']
     .forEach(x => { $(x).hidden = x !== id; });
+  if(id !== 'live') document.body.classList.remove('needteam');
 }
 
 function askRole(){ role = null; paintSound(); only('role'); }
@@ -2903,7 +2905,7 @@ function saveGame(){
     v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
     game: game ? Object.assign({}, game, { live: undefined }) : game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
-    phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries,
+    phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries, faceFirst,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
     wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
     verdict: Object.assign({}, said), titleUp,
@@ -2973,6 +2975,7 @@ function applySnapshot(s){
     resetRound();
     phase = s.phase === 'buzz' ? 'faceoff' : s.phase; guessing = s.guessing; faceWinner = s.faceWinner;
     faceTurn = s.faceTurn === undefined ? null : s.faceTurn; faceTries = s.faceTries || [null, null];
+    faceFirst = s.faceFirst === undefined ? faceTurn : s.faceFirst;
     stealFrom = s.stealFrom; lastAward = s.lastAward;
     revealed = s.revealed || []; strikes = s.strikes || 0; score = s.score || 0;
     roundOver = !!s.roundOver; endedByStrike = !!s.endedByStrike;
