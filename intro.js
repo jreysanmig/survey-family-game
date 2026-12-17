@@ -8,18 +8,22 @@
      0.6 s   the beams search the stage
      1.6 s   the hit: the beams lock onto the title, a flash, a ring of light
              rolls across the wall, the name lands and the pixels burst out
-     1.6-5.7 the beams sway around the name, glitter falls, the room cheers
-     5.7 s   everything fades to the first round's card                      */
+     after   the card holds until the host starts Round 1: the name breathes,
+             the beams drift slowly around it and a few sparkles keep catching
+             the light (the music plays once)
+     leave() the beams dim, the sparkles go out and the name lifts away, in
+             ANIM.GAMEOUT, and Round 1's card takes over                     */
 
 const GameIntro = (() => {
   const HIT = (typeof ANIM !== 'undefined' && ANIM.GAMEHIT ? ANIM.GAMEHIT : 1600) / 1000;
-  const END = (typeof ANIM !== 'undefined' && ANIM.GAMEINTRO ? ANIM.GAMEINTRO : 6400) / 1000;
+  const OUT = (typeof ANIM !== 'undefined' && ANIM.GAMEOUT ? ANIM.GAMEOUT : 700) / 1000;
+  const CALM = HIT + 3.5;          // by now the burst is over and the card settles into its hold
 
   // the theme's colours, as numbers
   const CREAM = [255, 246, 230], SUN = [255, 201, 60], SKY = [56, 168, 255], ROSE = [255, 87, 180];
   const BASES = [[46, 28, 99], [66, 42, 140], [84, 56, 176], [52, 70, 168], [38, 30, 92]];
 
-  let run = 0, cv = null, g = null, W = 0, H = 0, dpr = 1;
+  let run = 0, cv = null, g = null, W = 0, H = 0, dpr = 1, t0 = 0, leaveAt = Infinity;
   let cell = 20, cols = 0, rows = 0, tiles = [], sparks = [], bits = [], glitter = [];
 
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -59,26 +63,30 @@ const GameIntro = (() => {
   function target(l, t){
     const cx = W / 2, cy = H * .5;
     const search = { x: cx + Math.sin(t * l.w * 2.1 + l.ph) * W * .42, y: H * (.62 + .22 * Math.sin(t * l.w * 1.3 + l.ph)) };
-    const lock = { x: cx + l.aim * W + Math.sin((t - HIT) * .55 + l.ph) * W * .07,
-                   y: cy + Math.cos((t - HIT) * .45 + l.ph) * H * .14 };
+    // once locked the beams drift slowly around the name, each on its own path
+    const lock = { x: cx + l.aim * W + Math.sin((t - HIT) * .34 * l.w + l.ph) * W * .085,
+                   y: cy + Math.cos((t - HIT) * .27 * l.w + l.ph) * H * .15 };
     const k = ease(smooth(HIT - .45, HIT, t));
     return { x: search.x + (lock.x - search.x) * k, y: search.y + (lock.y - search.y) * k };
   }
   function power(l, t){
-    // a quick flicker as the lamp strikes, then steady; it dims as the card fades
+    // a quick flicker as the lamp strikes, then steady; it dims as the card leaves
     const s = t - l.on;
     if(s < 0) return 0;
     const strike = s < .12 ? (Math.sin(s * 160) > 0 ? .9 : .3) : 1;
-    return strike * (1 - smooth(END - .8, END - .1, t));
+    return strike * gone(t);
   }
 
-  function draw(now, t0){
+  const gone = t => t <= leaveAt ? 1 : 1 - smooth(leaveAt, leaveAt + OUT * .85, t);
+
+  function draw(now){
     const t = (now - t0) / 1000;
+    const out = gone(t);
     g.globalCompositeOperation = 'source-over';
     g.fillStyle = '#120a26';
     g.fillRect(0, 0, W, H);
 
-    const fadeIn = smooth(0, .5, t);
+    const fadeIn = smooth(0, .5, t) * (.45 + .55 * out);
     const flash = t > HIT ? Math.exp(-(t - HIT) * 7) : 0;
     const ringR = t > HIT ? (t - HIT) * Math.hypot(W, H) * .75 : -1;
     const ringFade = t > HIT ? 1 - smooth(HIT, HIT + 1.3, t) : 0;
@@ -90,6 +98,10 @@ const GameIntro = (() => {
     });
     const cx = W / 2, cy = H * .5;
     const amb = .52 + flash * .9;
+
+    // fewer sparkles once the burst is over and the card is holding
+    const calm = 1 - .65 * smooth(HIT + 1.5, CALM, t);
+    const cap = t < HIT ? 18 : Math.round(40 - 28 * smooth(HIT + 1.5, CALM, t));
 
     // the wall: every tile lit by the spots that fall on it
     const gap = Math.max(1.2, cell * .1), rad = Math.min(3, cell * .14);
@@ -131,7 +143,7 @@ const GameIntro = (() => {
       else g.fillRect(x0, y0, s, s);
       // tiles under the light sometimes catch it and sparkle
       const lit = (lr + lg + lb) / 765;
-      if(t > .5 && Math.random() < (.00003 + lit * .0035) * (tl.mirror ? 4 : 1) && sparks.length < (t < HIT ? 18 : 40))
+      if(t > .5 && out > .5 && Math.random() < (.00003 + lit * .0035) * (tl.mirror ? 4 : 1) * calm && sparks.length < cap)
         sparks.push({ x: px, y: py, t0: t, life: .7 + Math.random() * .7, s: cell * (1 + Math.random() * 1.3) });
     }
 
@@ -200,7 +212,7 @@ const GameIntro = (() => {
       g.fillStyle = 'rgba(' + p.c.join(',') + ',' + life + ')';
       g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); g.restore();
     }
-    const gl = 1 - smooth(END - .9, END - .2, t);
+    const gl = out;
     for(const p of glitter){
       p.y += p.v * dt;
       if(p.y < -10 || p.y > H + 10) continue;
@@ -238,24 +250,31 @@ const GameIntro = (() => {
     g.fillStyle = v; g.fillRect(0, 0, W, H);
   }
 
-  function play(title){
+  // it runs until it is hidden, replaced or has finished leaving
+  function play(){
     cv = document.getElementById('gintroC');
     g = cv.getContext('2d');
     const r = ++run;
     sparks = []; bits = []; glitter = [];
+    leaveAt = Infinity;
     size();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t0 = performance.now() - (reduced ? (HIT + 1) * 1000 : 0);
-    if(reduced){ draw(t0 + (HIT + 1) * 1000, t0); return; }
+    t0 = performance.now() - (reduced ? CALM * 1000 : 0);
+    if(reduced){ draw(t0 + CALM * 1000); return; }
     const step = now => {
       if(r !== run || document.getElementById('gintro').hidden) return;
-      draw(now, t0);
-      if((now - t0) / 1000 < END + .5) requestAnimationFrame(step);
+      draw(now);
+      if((now - t0) / 1000 < leaveAt + OUT + .1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  }
+  function leave(){
+    if(!g) return;
+    leaveAt = Math.min(leaveAt, (performance.now() - t0) / 1000);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) draw(t0 + (leaveAt + OUT) * 1000);
   }
   function stop(){ run++; }
   addEventListener('resize', () => { if(cv && !document.getElementById('gintro').hidden) size(); });
 
-  return { play, stop, HIT, END };
+  return { play, leave, stop, HIT };
 })();

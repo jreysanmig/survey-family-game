@@ -115,7 +115,18 @@ label .opt{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
 .cam .frame{position:absolute;inset:16%;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
 .cam .stop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:auto;
   padding:9px 18px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
-.sndnote{margin:9px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.bar{position:relative}
+/* the (?) by the sound switch, and what it says when tapped */
+.help{width:auto;flex:none;padding:5px;background:none;display:grid;place-items:center;margin-left:-4px}
+.help svg{width:24px;height:24px;display:block;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.help[aria-expanded=true] svg{fill:var(--ink);stroke:var(--paper)}
+.pop{position:absolute;right:0;top:calc(100% + 10px);z-index:40;width:min(270px,calc(100vw - 36px));
+  background:var(--ink);color:#fff;padding:13px 15px;font-size:14px;line-height:1.4;font-weight:600;
+  letter-spacing:0;text-transform:none;box-shadow:0 10px 30px rgba(20,16,50,.25);animation:popIn .16s ease-out}
+.pop::before{content:"";position:absolute;top:-7px;left:var(--ax,auto);right:var(--ax,20px);margin-left:-7px;
+  border:7px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.pop[style*="--ax"]::before{right:auto}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px)}}
 
 h2{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.2;margin:18px 0 0}
 .lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px;font-weight:600}
@@ -151,6 +162,12 @@ button:disabled{opacity:.4;cursor:default}
 .verdict.good{color:var(--green)}
 .verdict.bad{color:var(--red)}
 .verdict.note{color:var(--ink-soft);font-weight:600}
+/* the face-off, step by step */
+.verdict .steps{display:inline-flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none;
+  counter-reset:step;text-align:left}
+.verdict .steps li{counter-increment:step;display:flex;align-items:center;gap:10px}
+.verdict .steps li::before{content:counter(step);flex:none;width:22px;height:22px;display:grid;place-items:center;
+  background:var(--slot);color:var(--ink);font-size:12px;font-weight:800}
 
 .found{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .found li{background:var(--blue);color:#fff;padding:11px 14px;font-weight:800;font-size:16px;
@@ -344,7 +361,11 @@ body.flip .hud, body.flip .tt{flex-direction:row-reverse}
 
 /* ---- the live screen: a strip on top, one status line, a bar at the bottom ---- */
 .hud{position:sticky;top:0;z-index:6;background:var(--paper);display:flex;gap:8px;padding:10px 0 8px;margin-top:6px}
-.hud .t{flex:1;min-width:0;background:var(--slot);padding:7px 10px;display:flex;flex-direction:column;border-left:6px solid}
+.hud .t{flex:1;min-width:0;background:var(--slot);padding:7px 10px;display:flex;flex-direction:column;text-align:center;
+  border:0 solid;border-left-width:6px}
+/* each side's colour on its outer edge, whichever way round the phone has them */
+.hud .t.b,body.flip .hud .t.a{border-left-width:0;border-right-width:6px}
+body.flip .hud .t.b{border-right-width:0;border-left-width:6px}
 .hud .t.a{border-color:#2FD6A4}
 .hud .t.b{border-color:#FF57B4}
 .hud .t span{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -425,9 +446,16 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <line class="slash" x1="3" y1="21" x2="21" y2="3" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
   </button>
+  <button type="button" id="sndHelp" class="help" aria-label="Turning sound on" aria-expanded="false" aria-controls="sndPop" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/>
+      <circle cx="12" cy="17.3" r=".6" stroke-width="1.6"/>
+    </svg>
+  </button>
   <button type="button" class="room" id="room" aria-label="Change the room code">····</button>
+  <div class="pop" id="sndPop" role="dialog" aria-label="Turning sound on" hidden>Press OK on the TV remote once to turn sound on.</div>
 </div>
-<p class="sndnote" id="sndnote" hidden>Press OK on the TV remote once to turn sound on.</p>
 
 <!-- joining a different TV -->
 <section class="join" id="join" hidden>
@@ -1003,8 +1031,30 @@ function paintSound(){
   btn.hidden = !mine;
   btn.classList.toggle('off', !soundOn);
   btn.setAttribute('aria-pressed', String(soundOn));
-  $('sndnote').hidden = !mine || tvAudio || !soundOn;
+  $('sndHelp').hidden = !mine || tvAudio || !soundOn;
+  if($('sndHelp').hidden) helpPop(false);
 }
+
+/* The tip about the remote lives behind the (?): tap it to read, tap anywhere
+   else to put it away. */
+function helpPop(open){
+  const pop = $('sndPop'), btn = $('sndHelp');
+  if(pop.hidden === !open) return;
+  pop.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if(open){
+    // point the little arrow at the (?)
+    const bar = pop.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    const right = bar.right - (b.left + b.width / 2);
+    pop.style.setProperty('--ax', 'calc(100% - ' + right + 'px)');
+  }
+}
+$('sndHelp').addEventListener('click', ()=> helpPop($('sndPop').hidden));
+document.addEventListener('pointerdown', e => {
+  if($('sndPop').hidden || $('sndPop').contains(e.target) || $('sndHelp').contains(e.target)) return;
+  helpPop(false);
+}, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') helpPop(false); });
 
 $('snd').addEventListener('click', ()=>{
   soundOn = !soundOn;
@@ -1275,6 +1325,7 @@ function resetRound(){
    puts the question up. */
 const INTRO_MS = ANIM.INTRO;
 let boardUp = false, boardTimer = null;
+let titleUp = false;        // the opening title card is on the TV, waiting for Start Round 1
 
 function pushBoard(){
   room.send('start', {
@@ -1287,7 +1338,7 @@ function pushBoard(){
 
 function startReady(ready){
   $('start').disabled = !ready;
-  $('start').textContent = ready ? 'Start Face-off' : 'Round card on the TV…';
+  $('start').textContent = !ready ? 'Round card on the TV…' : titleUp ? 'Start Round ' + (roundIx + 1) : 'Start Face-off';
 }
 
 // call right after a round card goes out
@@ -1297,29 +1348,62 @@ function armBoard(){
   clearTimeout(boardTimer);
   startReady(false);
   boardTimer = setTimeout(()=>{
-    if(!current || $('pick').hidden) return;
-    resetRound();
-    pushBoard();
-    sendTeams();
-    startReady(true);
+    if(!current) return;
+    if(!$('pick').hidden){
+      resetRound();
+      pushBoard();
+      sendTeams();
+      startReady(true);
+    } else if(!$('live').hidden && phase === 'faceoff' && !boardUp){   // Round 1, started from the title card
+      pushBoard();
+      sendTeams();
+    }
   }, INTRO_MS + introLead);
   introLead = 0;
 }
 
+/* The title card waits on the TV for Start Round 1. That clears it, Round 1's
+   card plays, and the phone goes straight to the face-off with everything
+   locked until the board is up (the busy lock follows the TV's clock). */
 $('start').addEventListener('click', ()=>{
   if($('start').disabled) return;
+  if(titleUp){
+    titleUp = false;
+    introLead = ANIM.GAMEOUT;
+    sendIntro(true);
+    resetRound();
+    faceoff();
+    return;
+  }
   clearTimeout(boardTimer);
   if(!boardUp){ resetRound(); pushBoard(); sendTeams(); }   // e.g. after a reload
+  faceoff();
+});
+function faceoff(){
   played.add(current.q);
   introNo++;
   phase = 'faceoff';
   qOnTV = false;                       // the question goes up once the host says who buzzed first
-  say('Pick the team that buzzed first.', 'note');
+  say(FACE_STEPS, 'note');
   only('live');
   paintLive();
-});
+}
 
-function say(t, kind){ $('verdict').textContent = t; $('verdict').className = 'verdict ' + (kind||'note'); }
+/* One status line, or a short list of steps (an array). What it says is kept
+   as given, so a save or an undo can put it back as it was. */
+let said = { t: '', c: 'verdict note' };
+function say(t, kind){
+  const v = $('verdict');
+  if(Array.isArray(t)){
+    const ol = document.createElement('ol');
+    ol.className = 'steps';
+    t.forEach(x => { const li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+    v.replaceChildren(ol);
+  } else v.textContent = t;
+  v.className = 'verdict ' + (kind || 'note');
+  said = { t, c: v.className };
+}
+const FACE_STEPS = ['Call players for the face-off', 'Read the question', 'Pick the team that buzzed first'];
 
 function sendTurn(){ room.send('turn', { team: guessing }); }
 
@@ -1844,7 +1928,7 @@ function checkpoint(label){
     lastAward: lastAward ? Object.assign({}, lastAward) : null,
     revealed: revealed.slice(), strikes, score, roundOver, endedByStrike,
     wrongs: [...wrongs], lateShown: [...lateShown], teamScore: teamScore.slice(),
-    verdict: { t: $('verdict').textContent, c: $('verdict').className }
+    verdict: Object.assign({}, said)
   });
   if(undoStack.length > 40) undoStack.shift();
   saveSoon();
@@ -2088,6 +2172,7 @@ function restoreTV(){
   if(!inGame() || !current) return;
   sendTeams();
   if($('live').hidden){                       // between rounds, on the card
+    if(game && titleUp){ room.send('gameintro', { title: gameTitle(game) }); return; }
     if(game) room.send('roundintro', {
       n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
       teams: roundIx === 0 ? teamNames : null, title: gameTitle(game)
@@ -2102,7 +2187,7 @@ function restoreTV(){
 
 function showGames(){
   forgetGame();
-  boardUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
+  boardUp = false; titleUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
   game = null; roundIx = 0; draft = null;
   games = readGames().slice()
     .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
@@ -2178,7 +2263,7 @@ const HOLD_MS = 3000;
 })();
 
 function quickPlay(){
-  game = null; roundIx = 0;
+  game = null; roundIx = 0; titleUp = false;
   teamNames = DEFAULT_TEAMS.slice();
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
@@ -2199,17 +2284,18 @@ function playGame(g){
   teamScore[0] = teamScore[1] = 0;
   sendTeams();
   showRound();
-  room.send('gameintro', { title: gameTitle(g) });    // the opening title, then Round 1's card
-  introLead = ANIM.GAMEINTRO;
-  sendIntro();
+  titleUp = true;                       // the opening title holds on the TV until Start Round 1
+  room.send('gameintro', { title: gameTitle(g) });
+  clearTimeout(boardTimer);
+  startReady(true);
 }
 
 /* The card on the TV for the round the host is about to start. Round 1 also
    names who is playing. */
-function sendIntro(){
+function sendIntro(fromTitle){
   room.send('roundintro', {
     n: roundIx + 1, of: game.rounds.length, mult: roundMult(roundIx),
-    teams: roundIx === 0 ? teamNames : null, title: gameTitle(game)
+    teams: roundIx === 0 ? teamNames : null, title: gameTitle(game), fromTitle: !!fromTitle
   });
   armBoard();
 }
@@ -2782,7 +2868,7 @@ function saveGame(){
     phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries,
     revealed, strikes, score, roundOver, endedByStrike, strikeCap, mult,
     wrongs: [...wrongs], lateShown: [...lateShown], showAnswers,
-    verdict: { t: $('verdict').textContent, c: $('verdict').className },
+    verdict: Object.assign({}, said), titleUp,
     undo: undoStack
   };
   try { localStorage.setItem(LIVE_KEY, JSON.stringify(snap)); } catch (err) {}
@@ -2834,6 +2920,7 @@ function applySnapshot(s){
   if(s.screen === 'pick'){
     phase = 'idle';
     boardUp = false;
+    titleUp = !!(s.titleUp && game);
     startReady(true);
     if(game) showRound();
     else {

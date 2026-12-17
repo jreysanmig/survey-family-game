@@ -149,7 +149,7 @@ const Sound = (() => {
      hundreds of live nodes, so an old TV browser can play it without choking.
      Claps are short noise transients scattered at random; the cheer underneath
      is a noise bed that swells and falls with them. */
-  let crowdBuf = null;
+  let crowdBuf = null, introOut = null;
   function crowd(){
     if(crowdBuf || !ctx) return crowdBuf;
     const sr = ctx.sampleRate, secs = 5.6, len = Math.floor(sr * secs);
@@ -449,6 +449,7 @@ const Sound = (() => {
       const out = ctx.createGain();
       out.gain.value = 0.75;
       bus.connect(comp); comp.connect(out); out.connect(master);
+      introOut = out;
       // the hall
       const verb = ctx.createConvolver(), wet = ctx.createGain();
       const il = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, il, ctx.sampleRate);
@@ -609,6 +610,16 @@ const Sound = (() => {
         if(pan){ pan.pan.value = ((f0 * 13) % 17) / 8.5 - 1; gn.connect(pan); pan.connect(bus); } else gn.connect(bus);
         o.start(at); o.stop(at + len + .05);
       });
+    },
+
+    // the title card clearing for Round 1: whatever is still playing fades away
+    gameIntroOut(seconds){
+      if(!ctx || !introOut) return;
+      const g = introOut.gain, t = ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(0, t + (seconds || .5));
+      introOut = null;
     },
 
     // the card between rounds: a short rising sting, no crowd
