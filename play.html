@@ -1366,6 +1366,7 @@ function resetRound(){
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? roundMult(roundIx) : 1;
   showAnswers = true;
+  unwinner();
   $('mScore').textContent = 0;
   $('next').hidden = true;
   $('revealAll').hidden = true;
@@ -1373,9 +1374,9 @@ function resetRound(){
   stopTimer(true);
 }
 
-/* After the round card has had its moment the board goes up on its own, with
-   the question hidden and the buzzers live. Start Face-off waits for that, then
-   puts the question up. */
+/* The round card stays on the TV until the host taps Start Face-off. Only then
+   does the board go up, with the question hidden and the buzzers live. The
+   button wakes once the card has had its moment. */
 const INTRO_MS = ANIM.INTRO;
 let boardUp = false, boardTimer = null;
 let titleUp = false;        // the opening title card is on the TV, waiting for Start Round 1
@@ -1400,36 +1401,23 @@ function armBoard(){
   boardUp = false;
   clearTimeout(boardTimer);
   startReady(false);
-  boardTimer = setTimeout(()=>{
-    if(!current) return;
-    if(!$('pick').hidden){
-      resetRound();
-      pushBoard();
-      sendTeams();
-      startReady(true);
-    } else if(!$('live').hidden && phase === 'faceoff' && !boardUp){   // Round 1, started from the title card
-      pushBoard();
-      sendTeams();
-    }
-  }, INTRO_MS + introLead);
+  boardTimer = setTimeout(()=>{ if(current) startReady(true); }, INTRO_MS + introLead);
   introLead = 0;
 }
 
-/* The title card waits on the TV for Start Round 1. That clears it, Round 1's
-   card plays, and the phone goes straight to the face-off with everything
-   locked until the board is up (the busy lock follows the TV's clock). */
+/* The title card waits on the TV for Start Round 1. That clears it and Round
+   1's card plays, and then this same button becomes Start Face-off. */
 $('start').addEventListener('click', ()=>{
   if($('start').disabled) return;
   if(titleUp){
     titleUp = false;
     introLead = ANIM.GAMEOUT;
     sendIntro(true);
-    resetRound();
-    faceoff();
+    saveSoon();
     return;
   }
   clearTimeout(boardTimer);
-  if(!boardUp){ resetRound(); pushBoard(); sendTeams(); }   // e.g. after a reload
+  resetRound(); pushBoard(); sendTeams();
   faceoff();
 });
 function faceoff(){
@@ -1529,6 +1517,7 @@ function paintDock(){
     const left = unrevealed().length;
     $('revealNext').hidden = $('revealAll').hidden = left === 0;
     $('next').hidden = left > 0;
+    if(!left && lastRound()) armWinner();
   }
 }
 ['pick', 'live', 'list'].forEach(id =>
@@ -1919,9 +1908,11 @@ $('guessForm').addEventListener('submit', e=>{
   if(pending) say('Typed "' + raw + '": matches "' + a.t + '".', 'note');
 });
 
-/* Between rounds the TV shows what is coming next. After the last round it
-   shows who won. */
+/* Between rounds the TV shows what is coming next. After the last round the
+   TV is already showing who won (see showWinner), and this ends the game. */
 $('next').addEventListener('click', ()=>{
+  if($('next').disabled) return;
+  if(winnerUp){ finishGame(); return; }
   stopTimer(true);
   phase = 'idle';
   boardUp = false;
@@ -1940,12 +1931,43 @@ $('next').addEventListener('click', ()=>{
   finishGame();
 });
 
+/* The last round, once every answer is on the board: the TV goes to the
+   winner screen by itself, after whatever it is still showing. The title
+   music plays there once, and Finish the game stays locked until it ends. */
+let winnerUp = false, winnerTimer = null;
+const winnerOf = () => teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
+function lastRound(){ return !!game && roundIx + 1 >= game.rounds.length; }
+function armWinner(){
+  if(winnerUp || winnerTimer) return;
+  winnerTimer = setTimeout(sendWinner, Math.max(0, busyUntil - Date.now()) + 400);
+}
+function sendWinner(){
+  winnerTimer = null;
+  if(winnerUp || phase !== 'done' || !lastRound() || unrevealed().length) return;
+  winnerUp = true;
+  const w = winnerOf();
+  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: gameTitle(game) });
+  say(w === null ? 'It\u2019s a tie! The winner screen is on the TV.'
+                 : teamLabel(w) + ' win! The winner screen is on the TV.', 'good');
+  const b = $('next');
+  b.disabled = true;
+  setTimeout(()=>{ b.disabled = false; }, ANIM.WINNER);
+}
+function unwinner(){
+  clearTimeout(winnerTimer); winnerTimer = null;
+  winnerUp = false;
+  $('next').disabled = false;
+}
+
+// Finish the game: it is over, and the TV goes back to its QR screen
 function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
-  const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
-  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
+  const w = winnerOf();
+  unwinner();
+  phase = 'idle';
   endGame();
-  gameOver = true;                    // the winner screen stays up on the TV
+  room.send('lobby', {});
+  gameOver = true;                    // lobby already sent
   showGames();
   gameOver = false;
   $('gamesNote').textContent = w === null
@@ -2008,7 +2030,7 @@ function syncTV(){
 }
 
 function undo(){
-  if(isBusy()) return;
+  if(isBusy() || winnerUp) return;      // the winner screen is up: the game is decided
   const s = undoStack.pop();
   if(!s) return;
   if(tTimer !== null) stopTimer();
