@@ -972,6 +972,7 @@ function showScreen(which){
   if(which !== 'gintro' && !$('gintro').hidden){ GameIntro.stop(); Sound.gameIntroOut(.3); }   // the title card cut short
   ['lobby','gintro','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
+  Sound.bed(which === 'stage');
 }
 
 // replay a CSS entrance on an element that is already in the document
