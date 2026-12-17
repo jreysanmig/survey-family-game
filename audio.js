@@ -512,8 +512,14 @@ const Sound = (() => {
     correct(){
       if(!ctx || !on) return;
       if(playClip('correct', 2.2)) return;
-      duck(1.8);
+      duck(2.2);
       const t = ctx.currentTime;
+      // loud enough to turn every head in the room; a hard limiter keeps it from clipping on the way out
+      const bus = ctx.createGain(), lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -32; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
+      bus.gain.value = 6;
+      const mk = ctx.createGain(); mk.gain.value = 2.1;      // make-up gain after the limiter
+      bus.connect(lim); lim.connect(mk); mk.connect(master);
       const bell = (at, base, gain) => {
         // [ratio, level, decay seconds]
         [[1, 1, 1.5], [2.0, .5, 1.2], [2.76, .6, .9], [4.07, .32, .6], [5.4, .26, .45], [8.93, .12, .25]].forEach(([r, lv, dec]) => {
@@ -522,7 +528,7 @@ const Sound = (() => {
           g.gain.setValueAtTime(0, at);
           g.gain.linearRampToValueAtTime(gain * lv, at + .004);
           g.gain.exponentialRampToValueAtTime(0.0001, at + dec);
-          o.connect(g); g.connect(master);
+          o.connect(g); g.connect(bus);
           o.start(at); o.stop(at + dec + .05);
         });
         // the hammer on the metal
@@ -531,7 +537,7 @@ const Sound = (() => {
         for(let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
         const n = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), ng = ctx.createGain();
         n.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 3500; ng.gain.value = gain * .5;
-        n.connect(hp); hp.connect(ng); ng.connect(master); n.start(at);
+        n.connect(hp); hp.connect(ng); ng.connect(bus); n.start(at);
         // the magic: a few high bells that rise as they fade
         [3, 4, 5].forEach((m, k) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
@@ -541,7 +547,7 @@ const Sound = (() => {
           g.gain.setValueAtTime(0, at + k * .035);
           g.gain.linearRampToValueAtTime(gain * .16, at + .02 + k * .035);
           g.gain.exponentialRampToValueAtTime(0.0001, at + .7 + k * .035);
-          o.connect(g); g.connect(master);
+          o.connect(g); g.connect(bus);
           o.start(at + k * .035); o.stop(at + .8 + k * .035);
         });
       };
