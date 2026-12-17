@@ -111,7 +111,8 @@ label .opt{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
 .buzzed button{width:auto;flex:none;margin-left:auto;padding:8px 12px;font-size:13px;
   background:rgba(255,255,255,.18);color:#fff}
 .cam{margin-top:12px;position:relative;background:#000;aspect-ratio:1;display:grid;place-items:center}
-.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam{overflow:hidden;touch-action:none}
+.cam video{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
 .cam .frame{position:absolute;inset:16%;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
 .cam .stop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:auto;
   padding:9px 18px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
@@ -972,6 +973,38 @@ function loadQrLib(){
 
 if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('scanBtn').hidden = false;
 
+/* Pinch on the camera zooms the camera, not the page. Phones that let the
+   browser set the lens zoom use that; the rest get a digital zoom of the
+   middle of the picture, which is also what the scanner reads. */
+let camDigital = 1;
+function camZoomInit(video){
+  camDigital = 1;
+  video.style.transform = '';
+  const track = camStream && camStream.getVideoTracks()[0];
+  const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+  const hw = caps && caps.zoom ? caps.zoom : null;
+  let z = hw ? (track.getSettings().zoom || hw.min) : 1;
+  const lo = hw ? hw.min : 1, hi = hw ? Math.min(hw.max, hw.min * 8) : 4;
+  const apply = ()=>{
+    z = Math.max(lo, Math.min(hi, z));
+    if(hw) track.applyConstraints({ advanced: [{ zoom: z }] }).catch(()=>{});
+    else { camDigital = z; video.style.transform = 'scale(' + z + ')'; }
+  };
+  const box = $('cam'), pts = new Map();
+  let d0 = 0, z0 = z;
+  const dist = ()=>{ const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  box.onpointerdown = e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if(pts.size === 2){ d0 = dist(); z0 = z; } };
+  box.onpointermove = e => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if(pts.size === 2 && d0){ z = z0 * dist() / d0; apply(); }
+  };
+  box.onpointerup = box.onpointercancel = e => { pts.delete(e.pointerId); d0 = 0; };
+  box.onwheel = e => { e.preventDefault(); z *= e.deltaY < 0 ? 1.1 : 1 / 1.1; apply(); };
+  // Safari's own pinch gesture on iPhone
+  box.addEventListener('gesturestart', e => e.preventDefault());
+}
+
 $('scanBtn').addEventListener('click', async ()=>{
   try { await loadQrLib(); }
   catch (err) {
@@ -993,6 +1026,7 @@ $('scanBtn').addEventListener('click', async ()=>{
   video.srcObject = camStream;
   await video.play().catch(()=>{});
   $('cam').hidden = false;
+  camZoomInit(video);
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -1002,7 +1036,10 @@ $('scanBtn').addEventListener('click', async ()=>{
       // a quarter-size frame is plenty for a QR and keeps an old phone smooth
       const w = canvas.width = Math.min(480, video.videoWidth);
       const h = canvas.height = Math.round(video.videoHeight * (w / video.videoWidth));
-      ctx.drawImage(video, 0, 0, w, h);
+      // digital zoom crops the same middle part the host is looking at
+      const z = camDigital > 1 ? camDigital : 1;
+      const sw = video.videoWidth / z, sh = video.videoHeight / z;
+      ctx.drawImage(video, (video.videoWidth - sw) / 2, (video.videoHeight - sh) / 2, sw, sh, 0, 0, w, h);
       const found = qrLib(ctx.getImageData(0, 0, w, h).data, w, h,
         { inversionAttempts: 'dontInvert' });
       if(found && found.data && connectTo(found.data)) return;
