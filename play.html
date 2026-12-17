@@ -277,6 +277,9 @@ button:disabled{opacity:.4;cursor:default}
   stroke-linecap:round;stroke-linejoin:round}
 .teamset{display:flex;gap:10px}
 .teamset>div{flex:1;min-width:0}
+.teamset .tsw{flex:none;align-self:flex-end;width:50px;height:50px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
+.teamset .tsw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#wizRoundsN{letter-spacing:0}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
@@ -537,12 +540,11 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
           <button type="button" id="gcSwap" aria-label="Swap team sides">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
           <span id="gcB"></span></dd></div>
-        <div><dt>Rounds</dt><dd id="gcRounds"></dd></div>
         <div><dt>Strikes</dt><dd id="gcStrikes"></dd></div>
       </dl>
       <button type="button" id="gcEdit" class="gcedit" aria-label="Edit the game details"></button>
     </div>
-    <label>The rounds</label>
+    <label>The rounds <span id="wizRoundsN"></span></label>
     <p class="wiznote">Tap a question to edit.</p>
     <ol class="review" id="wizReview"></ol>
     <div class="swap">
@@ -565,17 +567,15 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
         <label for="wizTeamA">Left team</label>
         <input id="wizTeamA" maxlength="24" placeholder="Team 1" autocomplete="off">
       </div>
+      <button type="button" id="wizSwapTeams" class="tsw" aria-label="Swap team sides">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
       <div>
         <label for="wizTeamB">Right team</label>
         <input id="wizTeamB" maxlength="24" placeholder="Team 2" autocomplete="off">
       </div>
     </div>
-    <div class="swap"><button type="button" id="wizSwapTeams">Swap team sides</button></div>
-    <p class="wiznote">Both teams play whether or not anyone joins with a phone. Buzzer
-      phones are extras: they scan the QR and pick a side.</p>
     <label for="wizStrikes">Strikes before a round ends</label>
     <div class="pills" id="wizStrikes"></div>
-    <p class="wiznote">Three is the usual. Fewer makes it brutal, more makes it gentle.</p>
     <div class="wizbtns">
       <button type="button" id="wizQuit">Cancel</button>
       <button type="button" class="go" id="wizGo">Save</button>
@@ -2408,7 +2408,6 @@ function paintHome(){
   $('homeHead').textContent = known ? 'Edit game' : 'New game';
   $('gcName').textContent = draft.name || defaultName();
   $('gcA').textContent = t[0]; $('gcB').textContent = t[1];
-  $('gcRounds').textContent = n + (n === 1 ? ' round' : ' rounds');
   $('gcStrikes').textContent = draft.strikes || STRIKE_LIMIT;
   $('homeNote').textContent = '';
   paintReviewList();
@@ -2457,6 +2456,7 @@ function paintReviewList(flash){
   const ol = $('wizReview');
   ol.innerHTML = '';
   const n = draft.rounds.length;
+  $('wizRoundsN').textContent = '(' + n + ')';
   draft.rounds.forEach((r, i) => {
     const li = document.createElement('li');
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
