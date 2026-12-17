@@ -45,7 +45,10 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bo
 .room{background:var(--slot);padding:5px 10px;letter-spacing:.16em;color:var(--ink);
   width:auto;flex:none;font-family:var(--font-body);font-size:12px;font-weight:700;border:0}
 .room:active{background:var(--line)}
-.notv{margin-top:12px;width:100%;background:var(--red);color:#fff;padding:14px;font-size:15px}
+.notv{width:auto;flex:none;background:var(--red);color:#fff;padding:9px 14px;font-size:13px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase}
+/* no TV: the red button takes the place of the status words */
+.bar.notv-on #dot,.bar.notv-on #status{display:none}
 .join{margin-top:16px;background:var(--slot);padding:18px}
 .join h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:18px}
 .join p{margin:7px 0 0;font-size:14px;font-weight:600;color:var(--ink-soft)}
@@ -398,6 +401,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 
 <div class="bar">
   <span class="dot" id="dot"></span><span id="status">Connecting…</span>
+  <button type="button" class="notv" id="noTv" hidden>Connect a TV</button>
   <button type="button" id="snd" class="snd" aria-pressed="true" aria-label="Sound on the TV">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9v6h4l5 4V5L8 9H4z"/>
@@ -408,7 +412,6 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   </button>
   <button type="button" class="room" id="room" aria-label="Change the room code">····</button>
 </div>
-<button type="button" class="notv" id="noTv" hidden>No TV connected. Tap to connect one</button>
 <p class="sndnote" id="sndnote" hidden>Press OK on the TV remote once to turn sound on.</p>
 
 <!-- joining a different TV -->
@@ -821,6 +824,10 @@ function hideJoin(){
   $('joinHint').textContent = 'Type the code shown on the TV, or scan its QR.';
 }
 
+function setNoTv(on){
+  $('noTv').hidden = !on;
+  document.querySelector('.bar').classList.toggle('notv-on', !!on);
+}
 function toggleJoin(){
   if($('join').hidden) showJoin();
   else hideJoin();
@@ -937,7 +944,7 @@ $('scanBtn').addEventListener('click', async ()=>{
 // to pick or resume a game and connect a TV whenever they are ready
 if(!code){
   $('pick').hidden = true;
-  $('noTv').hidden = false;
+  setNoTv(true);
 }
 
 let current = null, revealed = [], strikes = 0, score = 0, roundOver = false;
@@ -1005,7 +1012,7 @@ function watchForTv(){
   lonely = setTimeout(()=>{
     if(tvSeen) return;
     setStatus('No TV on ' + code, false);
-    $('noTv').hidden = false;                  // a button, not a panel in the face
+    setNoTv(true);                             // a button in the status's place, not a panel in the face
   }, 6000);
 }
 
@@ -1033,7 +1040,7 @@ const room = joinRoom(code || 'NOTV', msg => {
   if(msg.type === 'tv-here' || msg.type === 'tv-back'){
     tvSeen = true;
     clearTimeout(lonely);
-    $('noTv').hidden = true;
+    setNoTv(false);
     setStatus('TV connected', true);
     // a TV that just joined a game already under way (a reloaded TV, or a new
     // one for a game resumed on this phone) is handed the board

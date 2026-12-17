@@ -100,7 +100,7 @@ is in [`docs/turn-flow-plan.md`](docs/turn-flow-plan.md).
 - A TV that is reloaded while a game is running comes back to the **same room** (it remembers
   the code for up to twelve hours, until the game ends or the lobby returns) and asks the host
   phone to re-send the board, so the open tiles, pot, turn and scores reappear.
-- With no TV connected the host phone shows a red **No TV connected** button, which opens the
+- With no TV connected the host phone shows a red **CONNECT A TV** button in the top-left status spot (where "No TV on …" used to show), which opens the
   Connect-to-a-TV panel like the room-code button does; the panel no longer pops up on its own.
 - Every move of a game in progress is also written onto its saved game (and to the host's
   account once signed in). The games list then shows **In progress** with **Resume** on that
