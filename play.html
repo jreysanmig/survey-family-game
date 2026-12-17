@@ -311,12 +311,26 @@ button:disabled{opacity:.4;cursor:default}
 .teamtog.nudge{animation:nudge .45s}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .teamtog label{margin:0 0 6px}
-/* Who buzzed first: required before anything else on the phone works. It sits
-   above the bottom bar like the time-is-up panel. */
-.teamtog.who{position:fixed;z-index:9;left:50%;transform:translateX(-50%);width:min(584px,calc(100% - 36px));
-  margin:0;bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:13px 15px}
-.teamtog.who label{color:#fff;font-size:16px;letter-spacing:0;text-transform:none;font-weight:800}
+/* Who buzzed first: required before anything else on the phone works, so it is
+   a modal in the middle of the screen, with the host's lines for the face-off. */
+.teamtog .fo{display:none}
+.teamtog.who{position:fixed;z-index:15;inset:0;margin:0;background:rgba(20,14,40,.6);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.teamtog.who .tgbox{width:min(460px,100%);background:var(--ink);color:#fff;padding:22px 20px 20px;
+  box-shadow:0 18px 50px rgba(10,6,30,.4);animation:foIn .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes foIn{from{opacity:0;transform:scale(.94)}}
+.teamtog.who .fo{display:block}
+.fo .kick{display:block;font-size:12px;letter-spacing:.24em;font-weight:800;text-transform:uppercase;color:var(--gold)}
+.fo .call{margin:6px 0 0;font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.2}
+.fo .note{margin:10px 0 0;font-size:14px;font-weight:700;color:#ff8a94}
+.fo .script{margin-top:16px;padding:13px 15px;background:rgba(255,255,255,.08);border-left:4px solid var(--gold)}
+.fo .script small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;
+  color:rgba(255,255,255,.6)}
+.fo .script p{margin:7px 0 0;font-size:16px;font-weight:700;line-height:1.35}
+.fo .script p.q{font-size:18px}
+.teamtog.who label{display:block;margin:18px 0 9px;color:#fff;font-size:16px;letter-spacing:0;text-transform:none;font-weight:800}
 .teamtog.who.nudge{animation:none}
+.teamtog.who.nudge .tgbox{animation:nudge .45s}
 .teamtog.who .tt button{padding:18px 8px;font-size:17px}
 /* a buzzer press: that team's button takes its colour for a moment, as a hint, never a choice */
 .tt button.a.lit{background:#2FD6A4;border-color:#fff;animation:litpulse .5s ease-out}
@@ -690,10 +704,22 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 
   <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
-    <label id="togLabel">Who won the face-off?</label>
-    <div class="tt">
-      <button type="button" id="tog0" class="a"></button>
-      <button type="button" id="tog1" class="b"></button>
+    <div class="tgbox" role="group" aria-labelledby="togLabel">
+      <div class="fo">
+        <small class="kick">Face-off</small>
+        <p class="call">Call 1 player from each team</p>
+        <p class="note" id="foNote" hidden></p>
+        <div class="script">
+          <small>Host:</small>
+          <p id="foTop"></p>
+          <p class="q" id="foQ"></p>
+        </div>
+      </div>
+      <label id="togLabel">Who won the face-off?</label>
+      <div class="tt">
+        <button type="button" id="tog0" class="a"></button>
+        <button type="button" id="tog1" class="b"></button>
+      </div>
     </div>
   </div>
 
@@ -1384,7 +1410,7 @@ function faceoff(){
   introNo++;
   phase = 'faceoff';
   qOnTV = false;                       // the question goes up once the host says who buzzed first
-  say(FACE_STEPS, 'note');
+  say('', 'note');                     // the face-off modal carries the instructions
   only('live');
   paintLive();
 }
@@ -1402,8 +1428,14 @@ function say(t, kind){
   } else v.textContent = t;
   v.className = 'verdict ' + (kind || 'note');
   said = { t, c: v.className };
+  paintFoNote();
 }
-const FACE_STEPS = ['Call players for the face-off', 'Read the question', 'Pick the team that buzzed first'];
+// a face-off that has to start over says why at the top of the face-off modal
+function paintFoNote(){
+  const t = typeof said.t === 'string' && / bad$/.test(said.c) ? said.t : '';
+  $('foNote').textContent = t;
+  $('foNote').hidden = !t;
+}
 
 function sendTurn(){ room.send('turn', { team: guessing }); }
 
@@ -1427,6 +1459,12 @@ function paintLive(){
   const who = phase === 'faceoff' && faceTurn === null;
   $('teamTog').classList.toggle('who', who);
   document.body.classList.toggle('needteam', who);
+  if(who && current){
+    const n = current.answers.length;
+    $('foTop').textContent = '\u201CTop ' + n + (n === 1 ? ' is' : ' are') + ' on the board\u201D';
+    $('foQ').textContent = '\u201C' + current.q + '\u201D';
+  }
+  paintFoNote();
   $('togLabel').textContent = phase === 'claim' ? 'Who gets the board?'
     : who ? 'Who buzzed first?' : 'Answering now: ' + teamLabel(faceTurn) + '. Tap to switch.';
   [0, 1].forEach(i => {
