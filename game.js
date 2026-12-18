@@ -82,21 +82,24 @@ function registerBank(id, rows){
 
 function bankOf(id){ return BANKS.find(b => b.id === id) || BANKS[0]; }
 
-/* A phone that has never picked opens on the pack for its part of the
-   world: its language first, since a phone set to Filipino wants Filipino
-   wherever it is, then its country or clock, then DEFAULT_BANK. */
+/* A phone that has never picked opens on the pack for where it is. Most
+   phones keep the language they shipped with, so where the phone is counts
+   first: its clock, which follows the phone around, then the country in its
+   settings. Its language comes after, for a phone set to Filipino abroad,
+   and DEFAULT_BANK after that. */
 function regionBank(){
   let tags = [], zone = '';
   try { tags = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])
           .filter(Boolean).map(t => t.split(/[-_]/)); } catch (err) {}
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (err) {}
   const has = b => b.where || {};
+  const byZone = BANKS.find(b => (has(b).zones || []).includes(zone));
+  if(byZone) return byZone.id;
+  const byCountry = BANKS.find(b =>
+    tags.some(t => t.slice(1).some(p => (has(b).regions || []).includes(p.toUpperCase()))));
+  if(byCountry) return byCountry.id;
   const byLang = BANKS.find(b => tags.some(t => (has(b).langs || []).includes(t[0].toLowerCase())));
-  if(byLang) return byLang.id;
-  const byPlace = BANKS.find(b =>
-    tags.some(t => t.slice(1).some(p => (has(b).regions || []).includes(p.toUpperCase()))) ||
-    (has(b).zones || []).includes(zone));
-  return byPlace ? byPlace.id : DEFAULT_BANK;
+  return byLang ? byLang.id : DEFAULT_BANK;
 }
 
 /* The pack the host last picked, so the game opens there next time. Only a
