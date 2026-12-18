@@ -571,6 +571,15 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmtype button.done{background:var(--ink);border-color:var(--ink);color:#fff}
 .fmtype button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .fmtypel label{margin:0 0 6px}
+.fmansl{margin-top:14px}
+.fmansl label{margin:0 0 6px}
+.fmans li:last-child{scroll-margin-bottom:120px}
+.fmtypel.lift label,.fmansl.lift label{color:#c9cee0}
+/* time to choose: the list and Wrong get the same gold glow as the box before it */
+.fmansl.lift{margin-left:-8px;margin-right:-8px;padding:8px;box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(255,201,60,.45);background:rgba(255,201,60,.08)}
+.fmansl.lift label{color:var(--gold)}
+.fmansl.lift .fmans button{border-color:var(--gold)}
+.fmansl.lift .fmans button.wrong{border-color:var(--gold);background:#fff0f1}
 .fmans{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .fmans button{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;background:var(--paper);border:2px solid var(--line);
   text-align:left;font-family:var(--font-body);font-weight:700;font-size:15px}
@@ -582,7 +591,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmans button .tag{background:#fff0f1;color:#c4111d;padding:2px 6px;font-size:11px;font-weight:800;letter-spacing:.08em}
 .fmans button.wrong{justify-content:center;border-color:#ffd2d6;color:#c4111d;font-family:var(--font-display);font-size:14px}
 .fmans button.wrong.on{background:var(--red);border-color:var(--red);color:#fff}
-.fmtop.lift,.fmsteps.lift,.fmq.lift,.fmtypel.lift,.fmclk.lift,.fmcall.lift,.fmstart.lift{position:relative;z-index:31}
+.fmtop.lift,.fmsteps.lift,.fmq.lift,.fmtypel.lift,.fmansl.lift,.fmclk.lift,.fmcall.lift,.fmstart.lift{position:relative;z-index:31}
 .fmdim{position:fixed;inset:0;z-index:30;background:rgba(10,14,28,.7)}
 /* after it */
 .fmres{color:#fff;padding:22px 20px;text-align:center}
@@ -3869,11 +3878,11 @@ function fmPaintJudge(v, d){
     '<div class="fmsteps' + (empty ? ' lift' : '') + '">' + steps + '</div>' +
     '<div class="fmq sm' + (empty ? ' lift' : '') + '"><small>READ IT OUT · QUESTION ' + (fm.jq + 1) + '</small>' +
       '<p>' + fmEsc(q.q) + '</p><em>"You said\u2026"</em>' + priorLine + '</div>' +
-    '<div class="fmtypel' + (empty ? ' lift' : '') + '"><label for="fmIn">Type what they said · required</label>' +
+    '<div class="fmtypel' + (empty ? ' lift' : '') + '"><label for="fmIn">Type what they said</label>' +
       '<div class="fmtype"><input id="fmIn" placeholder="Type a keyword" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done">' +
       '<button type="button" class="done" id="fmDoneT" aria-label="Done typing, hide the keyboard" hidden>Done</button>' +
       '<button type="button" id="fmNone">No answer</button></div></div>' +
-    '<ul class="fmans" id="fmAns"></ul>' +
+    '<div class="fmansl"><label>Tap the answer or tap wrong</label><ul class="fmans" id="fmAns"></ul></div>' +
     fmProgress();
   const inp = $('fmIn');
   inp.value = fm.jt;
@@ -3885,7 +3894,12 @@ function fmPaintJudge(v, d){
     fmTypeTimer = setTimeout(()=> fmTV('type'), 150);
   });
   inp.addEventListener('focus', ()=>{ $('fmDoneT').hidden = false; });
-  inp.addEventListener('blur', ()=> setTimeout(()=>{ if(document.activeElement !== inp && $('fmDoneT')) $('fmDoneT').hidden = true; }, 120));
+  inp.addEventListener('blur', ()=> setTimeout(()=>{
+    if(document.activeElement !== inp && $('fmDoneT')) $('fmDoneT').hidden = true;
+    // typed and waiting for a tap: bring the whole list, Wrong too, above the bar
+    const l = $('fmAns');
+    if(l && l.parentNode.classList.contains('lift')) l.lastChild.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }, 120));
   inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); } });
   $('fmDoneT').addEventListener('pointerdown', e => e.preventDefault());
   $('fmDoneT').addEventListener('click', ()=> inp.blur());
@@ -3944,9 +3958,13 @@ function fmJudgeBits(){
   const inp = $('fmIn');
   inp.classList.toggle('need', empty);
   $('fmNone').classList.toggle('on', fm.jt === '-');
-  // until something is typed, only the question, its number and the box are awake
-  $('fmDim').hidden = !empty;
-  document.querySelectorAll('#fmView .fmsteps, #fmView .fmq, #fmView .fmtypel').forEach(el => el.classList.toggle('lift', empty));
+  // until something is typed, only the question, its number and the box are awake;
+  // once it is (and it is not No answer), the box and the answers with Wrong, until one is tapped
+  const pickNow = !empty && fm.jt !== '-' && fm.jpick === null;
+  $('fmDim').hidden = !empty && !pickNow;
+  document.querySelectorAll('#fmView .fmsteps, #fmView .fmq').forEach(el => el.classList.toggle('lift', empty));
+  document.querySelector('#fmView .fmtypel').classList.toggle('lift', empty || pickNow);   // the keyword stays editable
+  document.querySelector('#fmView .fmansl').classList.toggle('lift', pickNow);
   const c = $('fmCommit');
   const ready = !empty && fm.jpick !== null && !locked;
   c.disabled = !ready;
