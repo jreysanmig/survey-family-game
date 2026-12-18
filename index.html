@@ -447,7 +447,6 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .fmbadge.clk{font-size:clamp(26px,3.2vw,58px);min-width:clamp(96px,9vw,168px);text-align:center}
 .fmbadge.hurry{background:var(--coral);color:#fff;animation:beat .5s ease-in-out infinite alternate}
 .fmbadge.out,.fmbadge.go{background:var(--coral);color:#fff}
-.fmbadge.says{background:var(--sun)}
 /* Player 2 said what Player 1 said */
 .fmtry{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(14px,2.4vh,30px);pointer-events:none;background:rgba(22,13,46,.62)}
@@ -1475,7 +1474,7 @@ function fmPaintBoard(s){
   if(judging){
     const short = s.target - s.total;
     if(short > 0 && short <= 50){ badge.textContent = short + ' TO GO'; badge.classList.add('go'); }
-    else { badge.textContent = 'SURVEY SAYS\u2026'; badge.classList.add('says'); }
+    else badge.textContent = '';                  // an empty badge keeps its place but is not drawn
   } else if(s.scr === 'play'){
     badge.classList.add('clk');
     fmPaintSecs(s.timeUp ? 0 : s.left, s.running);
