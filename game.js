@@ -59,7 +59,8 @@ const CATEGORIES = [
    is filled in place rather than reassigned: every page already holds a
    reference to it. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js' }
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js' },
+  { id: 'en',  label: 'English',  file: 'bank-en.js'  }
 ];
 const DEFAULT_BANK = 'fil';
 const QUESTIONS = [];

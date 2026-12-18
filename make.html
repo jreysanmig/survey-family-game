@@ -48,6 +48,10 @@ button.key{background:var(--blue);color:#fff}
 button.bad{background:var(--paper);border:2px solid var(--red);color:var(--red)}
 button.small{width:auto;padding:9px 14px;font-size:14px}
 button.ghost{background:var(--paper);border:2px solid var(--line)}
+.packpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.packpick button{width:auto;padding:8px 14px;font-size:14px;border-radius:999px;
+  background:var(--slot);color:var(--ink-soft);border:2px solid transparent}
+.packpick button[aria-pressed="true"]{background:var(--ink);color:#fff}
 
 input,select,textarea{font-family:var(--font-body);font-size:16px;font-weight:600;
   padding:12px 13px;border:2px solid var(--line);border-radius:0;background:var(--paper);
@@ -209,6 +213,7 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
   <h2>Copy an existing board</h2>
   <p class="lead">You get your own copy to change. The original is left alone, and your
     version is the one the game uses from then on.</p>
+  <div class="packpick" id="copyPacks" role="group" aria-label="Question pack" hidden></div>
   <input id="copySearch" placeholder="Search…" aria-label="Search boards" autocomplete="off"
     style="margin-top:14px">
   <ul class="cards" id="copyList"></ul>
@@ -553,10 +558,35 @@ function showCopy(){
   $('packs').hidden = true; $('pack').hidden = true;
   $('editor').hidden = true; $('copy').hidden = false;
   $('copySearch').value = '';
+  paintCopyPacks();
   paintCopyList();
   // the bank is its own file; repaint once it is here
-  loadBank(currentBank()).then(paintCopyList).catch(()=>{});
+  loadBank(currentBank()).then(()=>{ paintCopyPacks(); paintCopyList(); }).catch(()=>{});
   $('copySearch').focus();
+}
+
+/* With one pack installed there is nothing to choose, so the row stays out of
+   the way. With more, the host picks which pack they are copying from. */
+function paintCopyPacks(){
+  const row = $('copyPacks');
+  row.hidden = BANKS.length < 2;
+  if(row.hidden) return;
+  row.innerHTML = '';
+  BANKS.forEach(bank => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = bank.label;
+    b.setAttribute('aria-pressed', String(bank.id === loadedBank));
+    b.addEventListener('click', ()=>{
+      if(bank.id === loadedBank) return;
+      loadBank(bank.id).then(()=>{
+        rememberBank(bank.id);
+        paintCopyPacks();
+        paintCopyList();
+      }).catch(()=>{});
+    });
+    row.appendChild(b);
+  });
 }
 
 function paintCopyList(){

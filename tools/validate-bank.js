@@ -4,11 +4,25 @@
    resolves to a different tile than its own. Either one makes the board
    reject a right answer in front of a room. */
 const fs = require('fs');
-const game = fs.readFileSync(__dirname + '/../game.js', 'utf8');
+const dir = __dirname + '/../';
+const game = fs.readFileSync(dir + 'game.js', 'utf8');
 
-const api = new Function(game +
-  '\nreturn {QUESTIONS, norm, bestMatch, matchScore};')();
+/* Every pack is its own file, so load game.js once to learn which packs
+   exist, then run each bank file against the same engine. One pack passing
+   says nothing about the next. */
+const packs = new Function(game + '\nreturn BANKS;')();
+const only = process.argv[2];
 
+function load(file){
+  return new Function(game + '\n' + fs.readFileSync(dir + file, 'utf8') +
+    '\nreturn {QUESTIONS, norm, bestMatch, matchScore};')();
+}
+
+let checked = 0, answers = 0, failed = 0;
+
+packs.filter(p => !only || p.id === only).forEach(pack => {
+
+const api = load(pack.file);
 const all = api.QUESTIONS.map(b => ['board', b]);
 const problems = [];
 const say = (kind, board, detail) => problems.push({ kind, q: board.q, detail });
@@ -61,11 +75,20 @@ all.forEach(([set, b]) => {
 
 const by = {};
 problems.forEach(p => { (by[p.kind] = by[p.kind] || []).push(p); });
-console.log('checked', all.length, 'questions,',
-  all.reduce((n, [, b]) => n + b.answers.length, 0), 'answers');
+const n = all.reduce((t, [, b]) => t + b.answers.length, 0);
+checked += all.length; answers += n; failed += problems.length;
+console.log('\n--- ' + pack.label + ' (' + pack.file + '): ' +
+  all.length + ' questions, ' + n + ' answers');
 Object.entries(by).forEach(([kind, list]) => {
   console.log('\n== ' + kind + ' (' + list.length + ')');
   list.slice(0, 40).forEach(p => console.log('   ' + p.q.slice(0, 44) + ' | ' + p.detail));
   if (list.length > 40) console.log('   ... and ' + (list.length - 40) + ' more');
 });
-if (!problems.length) console.log('\nclean');
+if (!problems.length) console.log('    clean');
+
+});
+
+console.log('\n' + checked + ' questions and ' + answers + ' answers across ' +
+  packs.length + ' pack' + (packs.length === 1 ? '' : 's') + ': ' +
+  (failed ? failed + ' to fix' : 'all clean'));
+process.exit(failed ? 1 : 0);
