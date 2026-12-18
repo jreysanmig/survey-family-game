@@ -457,7 +457,7 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 /* the clock, in the middle under the board while the questions run (the total waits for the judging):
    the seconds in a disc, and a gold ring around it that runs down */
 .fmsum .fmtot[hidden]{display:none}
-.fmclock{grid-column:1 / -1;justify-self:center;position:relative;width:clamp(90px,17vh,170px);aspect-ratio:1;display:grid;place-items:center}
+.fmclock{grid-column:1 / -1;justify-self:center;position:relative;width:clamp(130px,26vh,260px);aspect-ratio:1;display:grid;place-items:center}
 .fmclock[hidden]{display:none}
 .fmclock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .fmclock circle{fill:none;stroke-width:7}
@@ -465,11 +465,11 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .fmclock .arc{stroke:var(--sun);stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:0;
   transition:stroke-dashoffset .1s linear,stroke .2s;filter:drop-shadow(0 0 7px rgba(255,201,60,.65))}
 .fmclock b{position:absolute;inset:12%;display:grid;place-items:center;border-radius:50%;background:var(--cream);
-  border:var(--line) solid var(--ink);font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5.6vh,64px);line-height:1;
+  border:var(--line) solid var(--ink);font-family:var(--font-display);font-weight:400;font-size:clamp(40px,9vh,96px);line-height:1;
   color:var(--ink);font-variant-numeric:tabular-nums}
 .fmclock.hurry b{background:var(--coral);color:#fff;animation:beat .5s ease-in-out infinite alternate}
 .fmclock.hurry .arc{stroke:var(--coral);filter:drop-shadow(0 0 8px rgba(255,107,107,.75))}
-.fmclock.out b{background:var(--coral);color:#fff;font-size:clamp(14px,2.6vh,28px)}
+.fmclock.out b{background:var(--coral);color:#fff;font-size:clamp(20px,4vh,44px)}
 .fmfoot .l{display:flex;align-items:center;gap:clamp(10px,1.2vw,20px);min-width:0}
 .fmfoot .goal{font-family:var(--font-display);font-size:clamp(13px,1.4vw,24px);color:rgba(255,246,230,.8);
   letter-spacing:.08em;white-space:nowrap}
@@ -1304,11 +1304,12 @@ function fmClear(){
 
 /* the confetti never stops while the win is on the screen: a fresh handful
    every couple of seconds, each piece thrown away once it has fallen */
-function fmConfetti(on){
+// how: 1 for the win, less for a lighter fall
+function fmConfetti(on, how){
   const layer = $('fmParty');
   fmPartyT = on ? 1 : null;
   if(!on){ Confetti.stop(layer); layer.hidden = true; return; }
-  Confetti.rain(layer);
+  Confetti.rain(layer, how || 1);
 }
 
 // which loop belongs under this picture
@@ -1359,7 +1360,7 @@ function fmHandle(msg){
       } else if(s.bed && Date.now() >= fmBedAt) Sound.loop('fmQuestions');
       else if(!s.bed) Sound.loop(null);
     } else {
-      if(s.total < s.target) fmConfetti(false); else if(!fmPartyT) fmConfetti(true);
+      if(s.total < s.target) fmConfetti(false); else fmConfetti(true, .3);   // the thank-you card: a lighter fall
       if(ev === 'thanks') Sound.applause(CHEER_ON_MUSIC);   // the audience sees the players off
       Sound.loop('ending');
     }

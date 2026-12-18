@@ -6,7 +6,7 @@
    nothing is left to draw.
 
      Confetti.shower(layer)   one fall from the top, about five seconds
-     Confetti.rain(layer)     keeps falling until stopped
+     Confetti.rain(layer, how) keeps falling until stopped (how: 1, or less for a lighter fall)
      Confetti.pop(layer)      thrown out from the middle, then falls
      Confetti.stop(layer)     clears the layer at once
 
@@ -70,11 +70,13 @@ const Confetti = (() => {
       p.vy = p.fall; sys.bits.push(p);
     }
   }
-  function rain(layer){
+  // how: 1 for the full fall, less for a lighter one
+  function rain(layer, how){
     const sys = start(layer); if(!sys) return;
     fit(sys);
-    if(!sys.rain) shower(layer, W < 760 ? 40 : 80);
-    sys.rain = W < 760 ? 14 : 30;                    // pieces a second
+    how = how || 1;
+    if(!sys.rain) shower(layer, Math.round((W < 760 ? 40 : 80) * how));
+    sys.rain = (W < 760 ? 14 : 30) * how;            // pieces a second
   }
   function pop(layer){
     const sys = start(layer); if(!sys) return;
