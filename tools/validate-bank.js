@@ -73,6 +73,11 @@ all.forEach(([set, b]) => {
   });
 });
 
+// the language picker shows BANKS' count, so it has to match the file
+if (pack.count !== all.length)
+  problems.push({ kind: 'count', q: 'BANKS in game.js',
+                  detail: pack.id + ' says ' + pack.count + ', the file holds ' + all.length });
+
 const by = {};
 problems.forEach(p => { (by[p.kind] = by[p.kind] || []).push(p); });
 const n = all.reduce((t, [, b]) => t + b.answers.length, 0);

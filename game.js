@@ -58,11 +58,19 @@ const CATEGORIES = [
    download one, and so a host only pulls the pack they are playing. The array
    is filled in place rather than reassigned: every page already holds a
    reference to it. */
+/* count is how many questions the file holds, shown in the language picker
+   without downloading every pack to find out. tools/validate-bank.js fails
+   if one drifts from its file, so add to it when a pack grows. */
+/* where says which phones get a pack without picking it: langs are the
+   language a phone is set to (its first part, so 'fil' covers 'fil-PH'),
+   regions are the country on any of its language settings ('en-PH'), and
+   zones its clock. A pack with no where is only ever picked by hand. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js' },
-  { id: 'en',  label: 'English',  file: 'bank-en.js'  }
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 137,
+    where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
+  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 159 }
 ];
-const DEFAULT_BANK = 'fil';
+const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];
 let loadedBank = null;
 
@@ -74,15 +82,49 @@ function registerBank(id, rows){
 
 function bankOf(id){ return BANKS.find(b => b.id === id) || BANKS[0]; }
 
-/* The pack this phone used last, so a host who only runs one never picks it
-   twice. A game of its own overrides this. */
-const BANK_SEEN = 'sfg-bank';
-function currentBank(){
-  try { return bankOf(localStorage.getItem(BANK_SEEN)).id; }
-  catch (err) { return DEFAULT_BANK; }
+/* A phone that has never picked opens on the pack for where it is. Most
+   phones keep the language they shipped with, so where the phone is counts
+   first: its clock, which follows the phone around, then the country in its
+   settings. Its language comes after, for a phone set to Filipino abroad,
+   and DEFAULT_BANK after that. */
+function regionBank(){
+  let tags = [], zone = '';
+  try { tags = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])
+          .filter(Boolean).map(t => t.split(/[-_]/)); } catch (err) {}
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (err) {}
+  const has = b => b.where || {};
+  const byZone = BANKS.find(b => (has(b).zones || []).includes(zone));
+  if(byZone) return byZone.id;
+  const byCountry = BANKS.find(b =>
+    tags.some(t => t.slice(1).some(p => (has(b).regions || []).includes(p.toUpperCase()))));
+  if(byCountry) return byCountry.id;
+  const byLang = BANKS.find(b => tags.some(t => (has(b).langs || []).includes(t[0].toLowerCase())));
+  return byLang ? byLang.id : DEFAULT_BANK;
 }
-function rememberBank(id){
-  try { localStorage.setItem(BANK_SEEN, bankOf(id).id); } catch (err) {}
+
+/* The pack the host last picked, so the game opens there next time. Only a
+   pick by hand is kept: playing or editing a game in another language does
+   not change it. The phone keeps a copy with the time it was picked, and a
+   signed-in host's account keeps it too (host.js), so the newest pick wins
+   on any phone they sign in on. */
+const BANK_SEEN = 'sfg-bank', BANK_SEEN_AT = 'sfg-bank-at';
+function seenBank(){
+  let id = null, at = 0;
+  try { id = localStorage.getItem(BANK_SEEN); at = +localStorage.getItem(BANK_SEEN_AT) || 0; } catch (err) {}
+  return BANKS.some(b => b.id === id) ? { id, at } : null;
+}
+function currentBank(){
+  const seen = seenBank();
+  return seen ? seen.id : regionBank();
+}
+// keep is for a pick that came down from the account, which is not sent back
+function rememberBank(id, at, keep){
+  at = at || Date.now();
+  try {
+    localStorage.setItem(BANK_SEEN, bankOf(id).id);
+    localStorage.setItem(BANK_SEEN_AT, String(at));
+  } catch (err) {}
+  if(!keep && typeof Host !== 'undefined' && Host.saveLang) Host.saveLang(bankOf(id).id, at);
 }
 
 /* Resolves once QUESTIONS holds that pack. Calling it for the pack already
