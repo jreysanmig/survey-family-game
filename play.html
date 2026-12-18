@@ -492,7 +492,13 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmscript small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a6500}
 .fmscript p{margin:6px 0 0;font-size:16px;font-weight:700;line-height:1.45}
 .fmscript p span{display:block;margin:8px 0}
-.rscript{margin:10px 0 4px}
+.rscript{margin:14px 0 4px}
+/* what to say, and what to do: actions in their own quieter type */
+.rscript p{margin:6px 0 0}
+.rscript p.say{font-size:17px;font-weight:700;line-height:1.4;color:var(--ink)}
+.rscript p.do{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;font-weight:600;
+  line-height:1.45;color:#7a6418;letter-spacing:-.01em}
+.rscript p.say + p.do{margin-top:10px}
 .fmpick label{margin:0 0 8px}
 .fmpick .tt{display:flex;gap:9px}
 .fmpick .tt button{flex:1;background:var(--paper);border:2px solid var(--line)}
@@ -894,7 +900,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   <div class="verdict note" id="verdict"></div>
 
   <!-- what the host says now, the same yellow strip as Fast Money's -->
-  <div class="fmscript rscript" id="hostLine" hidden><small>HOST</small><p id="hostLineP"></p></div>
+  <div class="fmscript rscript" id="hostLine" hidden><small>HOST</small><div id="hostLineB"></div></div>
 
   <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
@@ -1707,6 +1713,7 @@ function say(t, kind){
   } else v.textContent = t;
   v.className = 'verdict ' + (kind || 'note');
   said = { t, c: v.className };
+  if(typeof paintHost === 'function' && $('hostLine')) paintHost();
 }
 
 function sendTurn(){ room.send('turn', { team: guessing }); }
@@ -1731,39 +1738,99 @@ function sendStealSound(){
   room.send('stealsnd', { mode: m });
 }
 
-/* the host's line for the moment, or '' for none (the face-off card has its own) */
+/* The host's strip: what to say (in quotes) and what to do (in brackets),
+   for the moment. Nothing while the face-off card is up: it has its own. */
+let playFrom = 0;
 function hostLine(){
-  if(!current) return '';
-  const pot = score * mult, n = current.answers.length;
-  if(pending && (phase === 'faceoff' || phase === 'play' || phase === 'steal')) return 'Survey says\u2026';
-  if(!$('ppModal').hidden && faceWinner !== null) return teamLabel(faceWinner) + ', will you play or pass?';
-  if(phase === 'faceoff') return faceTurn === null ? '' : teamLabel(faceTurn) + ', what\u2019s your answer?';
-  if(phase === 'claim') return 'The board is cleared! Who gets it?';
-  if(phase === 'play'){
-    if(!strikes) return teamLabel(guessing) + ', give me an answer!';
-    return strikes + (strikes === 1 ? ' strike' : ' strikes') + '. ' + teamLabel(guessing) + ', keep going!';
+  if(!current) return [];
+  const pot = score * mult, n = current.answers.length, out = [];
+  const sayIt = t => out.push({ k: 'say', t }), doIt = t => out.push({ k: 'do', t });
+  const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
+  const clock = () => { if(tTimer === null) doIt('Tap the timer'); };
+  const typed = said && typeof said.t === 'string' && /^Typed "/.test(said.t) ? said.t : '';
+
+  if(pending && answering){
+    sayIt('Survey says\u2026');
+    if(typed) doIt(typed);
+    doIt('Tap ' + pending.label + ' to show it, or Cancel');
+    return out;
   }
-  if(phase === 'steal')
-    return teamLabel(guessing) + ', put your heads together. One answer to steal ' + pot + ' points!';
+  if(!$('ppModal').hidden && faceWinner !== null){
+    sayIt(teamLabel(faceWinner) + ', will you play or pass?');
+    doIt('Tap Play or Pass');
+    return out;
+  }
+  if(phase === 'faceoff'){
+    if(faceTurn === null) return out;
+    const me = faceTurn, other = 1 - me, theirs = faceTries[other];
+    if(theirs !== null && theirs !== undefined && faceTries[me] === null){
+      sayIt(theirs === Infinity
+        ? teamLabel(other) + ' missed. ' + teamLabel(me) + ', what\u2019s your answer?'
+        : teamLabel(other) + ' got #' + (theirs + 1) + '. ' + teamLabel(me) + ' can still beat that!');
+    } else if(said && /^Same question/.test(said.t || '')){
+      sayIt('Nobody\u2019s on the board. Same question! ' + teamLabel(me) + ', what\u2019s your answer?');
+      doIt('Read the question again');
+    } else sayIt(teamLabel(me) + ', what\u2019s your answer?');
+    clock();
+    doIt('Tap or Type the answer, or tap Wrong');
+    return out;
+  }
+  if(phase === 'claim'){
+    sayIt('You cleared the board in the face-off!');
+    doIt('Tap the team that gets the points');
+    return out;
+  }
+  if(phase === 'play'){
+    const left = strikeCap - strikes, t = teamLabel(guessing);
+    if(!strikes && revealed.length <= playFrom) sayIt(t + ', you\u2019re playing! Give me an answer.');
+    else if(!strikes) sayIt(t + ', give me another answer!');
+    else sayIt(t + ' \u2013 ' + left + (left === 1 ? ' strike' : ' strikes') + ' left.');
+    clock();
+    doIt('Tap or Type each answer, or tap Wrong');
+    return out;
+  }
+  if(phase === 'steal'){
+    sayIt(teamLabel(guessing) + ' \u2013 chance to steal! Put your heads together: one answer for ' + pot + ' points.');
+    clock();
+    doIt('Tap or Type their answer, or tap Wrong');
+    return out;
+  }
   if(phase === 'done' && lastAward){
+    const next = $('next').textContent;
     if(winnerUp){
       const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
-      return w === null ? 'It\u2019s a tie! What a game!' : 'Congratulations, ' + teamLabel(w) + '! You win the game!';
+      sayIt(w === null ? 'It\u2019s a tie! What a game!' : 'Congratulations, ' + teamLabel(w) + '! You win the game!');
+      doIt('Tap ' + next);
+      return out;
     }
     const t = teamLabel(lastAward.team), shut = n - revealed.length - lateShown.size;
     const pts = lastAward.points + ' points!';
-    return (lastAward.how === 'stole' ? t + ' steals it and takes ' + pts
+    sayIt(lastAward.how === 'stole' ? t + ' steals it and takes ' + pts
       : lastAward.how === 'kept' ? t + ' keeps the board and takes ' + pts
-      : 'You cleared the board! ' + t + ' takes ' + pts) + (shut > 0 ? ' Let\u2019s see the rest of the board.' : '');
+      : 'You cleared the board! ' + t + ' takes ' + pts);
+    if(shut > 0){ sayIt('Let\u2019s see the rest of the board.'); doIt('Tap the answers left to show them'); }
+    doIt('Tap ' + next);
+    return out;
   }
-  return '';
+  return out;
+}
+function paintHost(){
+  const items = hostLine();
+  $('hostLine').hidden = !items.length;
+  // the strip carries the instructions; the line above it is only for when it is not up
+  $('verdict').hidden = !!items.length;
+  const b = $('hostLineB');
+  b.replaceChildren(...items.map(it => {
+    const p = document.createElement('p');
+    p.className = it.k;
+    p.textContent = it.k === 'say' ? '\u201c' + it.t + '\u201d' : '(' + it.t + ')';
+    return p;
+  }));
 }
 
 function paintLive(){
   sendStealSound();
-  const line = hostLine();
-  $('hostLine').hidden = !line;
-  $('hostLineP').textContent = line ? '"' + line + '"' : '';
+  paintHost();
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   $('liveTag').textContent = game ? 'Round ' + (roundIx + 1) : 'In play';
   $('liveMult').hidden = !(game && mult > 1);
@@ -2004,6 +2071,7 @@ function beginPlay(team){
   guessing = team;
   phase = 'play';
   strikes = 0;                      // face-off misses never counted
+  playFrom = revealed.length;       // the host's strip: nothing new yet since the face-off
   sendTurn();
   say('Tap each answer they get right.', 'note');
   paintLive();
@@ -2431,6 +2499,7 @@ $('menu').addEventListener('click', e => { if(e.target === $('menu')) closeMenu(
 let tTimer = null, tLeft = 0;
 
 function paintTimer(){
+  paintHost();                       // (Tap the timer) comes and goes with the clock
   const btn = $('tgo'), live = tTimer !== null;
   btn.classList.toggle('on', live);
   btn.classList.toggle('hurry', live && tLeft <= 3);
