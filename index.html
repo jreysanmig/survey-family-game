@@ -279,6 +279,9 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   animation:fadeUp .5s ease-out .35s both}
 .steal span.b{background:var(--rose)}
 .steal.won{background:rgba(22,13,46,.42)}
+/* the winning team's pill is the round card's team pill, size for size */
+.steal.won span{padding:clamp(8px,1.2vh,16px) clamp(20px,2.4vw,44px);font-size:clamp(18px,2.6vw,46px);
+  white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
 .steal.won b{background:var(--mint);animation:stealIn .7s cubic-bezier(.2,1.7,.4,1) both,wobble .9s ease-in-out .7s infinite alternate}
 .team.won .who{animation:litA 1s ease-out infinite}
 .team.b.won .who{animation:litB 1s ease-out infinite}
