@@ -188,6 +188,17 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .bgc{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .bgc.still{animation:bgin .5s ease both}
 @keyframes bgin{from{opacity:0}to{opacity:1}}
+/* the still screens' few sparkles: a soft glow and a four-point glint */
+.glints{pointer-events:none;overflow:hidden;contain:strict}
+.glints i{position:absolute;display:block;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0,rgba(255,236,190,.3) 22%,rgba(255,236,190,0) 55%);
+  animation:glint 2s ease-in-out infinite both}
+.glints i::before{content:'';position:absolute;inset:0;background:rgba(255,250,235,.9);
+  clip-path:polygon(50% 0,53% 47%,100% 50%,53% 53%,50% 100%,47% 53%,0 50%,47% 47%)}
+@keyframes glint{
+  0%,100%{opacity:0;transform:scale(.4) rotate(0)}
+  50%{opacity:1;transform:scale(1) rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){.glints{display:none}}
 .intro>*:not(.bgc),.win>*:not(.bgc){position:relative;z-index:1}
 /* the card between rounds, in place of the QR screen */
 .intro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
@@ -300,7 +311,12 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .win{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(18px,3vh,40px);text-align:center}
 .win .w{font-family:var(--font-display);color:var(--cream);font-size:clamp(40px,8.5vw,150px);
-  line-height:1;animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both}
+  line-height:1;animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both;
+  /* the round card's ink outline and shadow */
+  --o:clamp(3px,.045em,9px);
+  text-shadow:var(--o) 0 0 var(--ink),calc(-1*var(--o)) 0 0 var(--ink),0 var(--o) 0 var(--ink),0 calc(-1*var(--o)) 0 var(--ink),
+    var(--o) var(--o) 0 var(--ink),calc(-1*var(--o)) var(--o) 0 var(--ink),var(--o) calc(-1*var(--o)) 0 var(--ink),calc(-1*var(--o)) calc(-1*var(--o)) 0 var(--ink),
+    0 calc(var(--o)*3) 0 var(--ink)}
 .win .w em{display:block;font-style:normal;font-size:.42em;letter-spacing:.14em;color:var(--sun);margin-top:.25em}
 .win .sc{display:flex;gap:clamp(20px,3vw,60px);animation:fadeUp .5s ease-out .5s both}
 .win .sc div{display:flex;flex-direction:column;align-items:center;gap:10px}
