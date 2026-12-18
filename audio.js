@@ -94,36 +94,73 @@ const Sound = (() => {
     return true;
   }
 
-  /* The buzz-in: a modern phone ringing, the electronic trill of a desk or
-     office phone rather than an old bell. One unbroken ring of about one and a
-     quarter seconds, low and warm. It flips between two notes sixteen times a second, which
-     is what makes it trill, with a soft square wave under the sine to give
-     it that small-speaker edge. Not any brand's ringtone, just the generic
-     sound. Takes any context, so the same voice can be rendered offline. */
-  const BUZZ_LEN = 1.3;
-  const RINGS = [[0, 1.25]];                   // start, length: one ring, no gap
+  /* The buzz-in: a space railgun. A quick charging whine (two detuned saws
+     rising through an opening band-pass, a fifth of a second), then the
+     shot: a square wave falling fast from 2.2 kHz with a ring-modulator
+     wobble, a crack of high noise and a sub thump. About 0.9 s in all.
+     Built from scratch. Takes any context, so the same voice can be rendered
+     offline. */
+  const BUZZ_LEN = 0.9;
+  function noiseBuf(c, len){
+    const b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0);
+    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
   function buzzVoice(c, dest, t){
-    const hi = 440, lo = 349, rate = 16;        // the two notes and the trill speed
-    RINGS.forEach(([start, len]) => {
-      const at = t + start, end = at + len;
-      const env = c.createGain();
-      env.gain.setValueAtTime(0, at);
-      env.gain.linearRampToValueAtTime(1, at + 0.02);
-      env.gain.setValueAtTime(1, end - 0.05);
-      env.gain.linearRampToValueAtTime(0, end);
-      env.connect(dest);
-      [['sine', 0.45], ['square', 0.11]].forEach(([type, gain]) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = type;
-        // the trill: hop between the two notes on a fixed grid
-        const step = 1 / rate;
-        for(let k = 0, x = at; x < end; k++, x += step)
-          o.frequency.setValueAtTime(k % 2 ? lo : hi, x);
-        g.gain.value = gain;
-        o.connect(g); g.connect(env);
-        o.start(at); o.stop(end + 0.02);
-      });
+    const out = c.createGain();
+    out.gain.value = .5;
+    out.connect(dest);
+    // the charge: two detuned saws rising, through a band-pass that opens
+    const ch = c.createGain();
+    ch.gain.setValueAtTime(0, t);
+    ch.gain.linearRampToValueAtTime(.18, t + .17);
+    ch.gain.linearRampToValueAtTime(0, t + .22);
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = 6;
+    bp.frequency.setValueAtTime(600, t);
+    bp.frequency.exponentialRampToValueAtTime(5000, t + .2);
+    bp.connect(ch); ch.connect(out);
+    [0, 7].forEach(dt => {
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(300 + dt, t);
+      o.frequency.exponentialRampToValueAtTime(2400 + dt * 8, t + .2);
+      o.connect(bp); o.start(t); o.stop(t + .23);
     });
+    const s = t + .2;                           // the shot
+    // a square falling fast, ring-modulated at 55 Hz for the wobble
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, s);
+    g.gain.linearRampToValueAtTime(.5, s + .005);
+    g.gain.exponentialRampToValueAtTime(.001, s + .55);
+    g.connect(out);
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(9000, s);
+    lp.frequency.exponentialRampToValueAtTime(500, s + .5);
+    lp.connect(g);
+    const o = c.createOscillator();
+    o.type = 'square';
+    o.frequency.setValueAtTime(2200, s);
+    o.frequency.exponentialRampToValueAtTime(90, s + .45);
+    const rm = c.createGain(), mod = c.createOscillator();
+    rm.gain.value = 0; mod.frequency.value = 55; mod.connect(rm.gain);
+    o.connect(rm); rm.connect(lp);
+    o.start(s); o.stop(s + .6); mod.start(s); mod.stop(s + .6);
+    // the crack: high noise, gone in a fifth of a second
+    const n = c.createBufferSource(), hp = c.createBiquadFilter(), ng = c.createGain();
+    n.buffer = noiseBuf(c, .3);
+    hp.type = 'highpass'; hp.frequency.value = 1500;
+    ng.gain.setValueAtTime(.6, s);
+    ng.gain.exponentialRampToValueAtTime(.001, s + .18);
+    n.connect(hp); hp.connect(ng); ng.connect(out); n.start(s);
+    // the thump under it
+    const k = c.createOscillator(), kg = c.createGain();
+    k.frequency.setValueAtTime(140, s);
+    k.frequency.exponentialRampToValueAtTime(40, s + .3);
+    kg.gain.setValueAtTime(.7, s);
+    kg.gain.exponentialRampToValueAtTime(.001, s + .35);
+    k.connect(kg); kg.connect(out); k.start(s); k.stop(s + .4);
   }
 
   /* The wrong answer: an electromagnetic buzzer, the kind that runs off mains
