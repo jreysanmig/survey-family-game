@@ -61,11 +61,16 @@ const CATEGORIES = [
 /* count is how many questions the file holds, shown in the language picker
    without downloading every pack to find out. tools/validate-bank.js fails
    if one drifts from its file, so add to it when a pack grows. */
+/* where says which phones get a pack without picking it: langs are the
+   language a phone is set to (its first part, so 'fil' covers 'fil-PH'),
+   regions are the country on any of its language settings ('en-PH'), and
+   zones its clock. A pack with no where is only ever picked by hand. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 137 },
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 137,
+    where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
   { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 159 }
 ];
-const DEFAULT_BANK = 'fil';
+const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];
 let loadedBank = null;
 
@@ -77,12 +82,31 @@ function registerBank(id, rows){
 
 function bankOf(id){ return BANKS.find(b => b.id === id) || BANKS[0]; }
 
-/* The pack this phone used last, so a host who only runs one never picks it
-   twice. A game of its own overrides this. */
+/* A phone that has never picked opens on the pack for its part of the
+   world: its language first, since a phone set to Filipino wants Filipino
+   wherever it is, then its country or clock, then DEFAULT_BANK. */
+function regionBank(){
+  let tags = [], zone = '';
+  try { tags = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])
+          .filter(Boolean).map(t => t.split(/[-_]/)); } catch (err) {}
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (err) {}
+  const has = b => b.where || {};
+  const byLang = BANKS.find(b => tags.some(t => (has(b).langs || []).includes(t[0].toLowerCase())));
+  if(byLang) return byLang.id;
+  const byPlace = BANKS.find(b =>
+    tags.some(t => t.slice(1).some(p => (has(b).regions || []).includes(p.toUpperCase()))) ||
+    (has(b).zones || []).includes(zone));
+  return byPlace ? byPlace.id : DEFAULT_BANK;
+}
+
+/* The pack the host last picked on this phone, so it opens there next
+   time. Only a pick by hand is kept: playing or editing a game in another
+   language does not change it. */
 const BANK_SEEN = 'sfg-bank';
 function currentBank(){
-  try { return bankOf(localStorage.getItem(BANK_SEEN)).id; }
-  catch (err) { return DEFAULT_BANK; }
+  let seen = null;
+  try { seen = localStorage.getItem(BANK_SEEN); } catch (err) {}
+  return BANKS.some(b => b.id === seen) ? seen : regionBank();
 }
 function rememberBank(id){
   try { localStorage.setItem(BANK_SEEN, bankOf(id).id); } catch (err) {}

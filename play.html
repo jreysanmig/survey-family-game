@@ -2296,7 +2296,6 @@ function loadPacks(){
    whenever the pack changes. */
 function useBank(id){
   return loadBank(id).then(got => {
-    rememberBank(got);
     loadPacks();
     loadAliases();
     return got;
@@ -2772,6 +2771,7 @@ function restoreTV(){
 
 let gameOver = false;
 function showGames(){
+  const left = game || draft;   // a game being left: the list opens on its language
   if((game || boardUp || titleUp) && !gameOver) room.send('lobby', {});     // the TV is not left holding a game that was walked away from
   forgetGame();
   if(fm) fmStop();
@@ -2780,7 +2780,7 @@ function showGames(){
   games = readGames().slice()
     .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
   only('games');
-  shownLang = currentBank();   // back from a game or an edit, the list follows it
+  shownLang = left && left.id ? bankOf(left.pack).id : currentBank();
   paintGameList();
 }
 
@@ -2865,8 +2865,8 @@ function closeLangMenu(){
   $('langMenu').hidden = true;
   $('langBtn').setAttribute('aria-expanded', 'false');
 }
-/* Remembered like the pack, so the phone opens on the language last used.
-   The pack itself loads now, so New game has its questions to hand. */
+/* The one place a language is remembered, so the phone opens on it next
+   time. The pack itself loads now, so New game has its questions to hand. */
 function pickLang(id){
   shownLang = bankOf(id).id;
   rememberBank(shownLang);
