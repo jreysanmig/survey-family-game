@@ -162,7 +162,10 @@ const Host = (() => {
     catch (err) { /* offline; the next sync sends it */ }
   }
 
-  // whichever side picked more recently wins, and the other side is told
+  /* An account that has never had a language gets the one this phone's region
+     points to (regionBank in game.js), whatever the phone was showing signed
+     out, and that becomes the account's. After that, whichever side picked
+     more recently wins and the other side is told. */
   async function syncLang(c){
     if(typeof seenBank !== 'function') return;
     let meta = {};
@@ -173,8 +176,13 @@ const Host = (() => {
     const mine = seenBank();
     const theirs = meta.sfg_lang && BANKS.some(b => b.id === meta.sfg_lang)
       ? { id: meta.sfg_lang, at: +meta.sfg_lang_at || 0 } : null;
-    if(theirs && (!mine || theirs.at > mine.at)) rememberBank(theirs.id, theirs.at, true);
-    else if(mine && (!theirs || mine.at > theirs.at || mine.id !== theirs.id)) await saveLang(mine.id, mine.at);
+    if(!theirs){
+      const at = Date.now();
+      rememberBank(regionBank(), at, true);
+      await saveLang(currentBank(), at);
+    }
+    else if(!mine || theirs.at > mine.at) rememberBank(theirs.id, theirs.at, true);
+    else if(mine.at > theirs.at || mine.id !== theirs.id) await saveLang(mine.id, mine.at);
   }
 
   /* Bring both sides together, then write the result to both. Called on sign-in
