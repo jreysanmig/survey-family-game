@@ -2742,6 +2742,7 @@ const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
 function resumeSaved(g){
   const s = liveOf(g);
   if(!s) return;
+  if(g.id && typeof Host !== 'undefined' && Host.markPlayed) Host.markPlayed(g.id);
   applySnapshot(Object.assign({}, s, { game: g }));
   saveSoon();
   if(tvSeen){ restoreTvOnConnect = false; restoreTV(); }
@@ -2934,6 +2935,7 @@ function quickPlay(){
 function playGame(g){
   if(bankOf(g.pack).id !== loadedBank){ useBank(g.pack).then(()=> playGame(g)); return; }
   game = g; roundIx = 0; boardUp = false;
+  if(g.id && typeof Host !== 'undefined' && Host.markPlayed) Host.markPlayed(g.id);
   teamNames = teamsOf(g);
   teamScore[0] = teamScore[1] = 0;
   sendTeams();

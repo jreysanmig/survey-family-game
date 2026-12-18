@@ -117,6 +117,7 @@ const Host = (() => {
     if(g.strikes) extra.strikes = g.strikes;
     if(g.title) extra.title = g.title;
     if(g.pack) extra.pack = g.pack;                 // its language, or it lands under the first one
+    if(g.played) extra.played = g.played;           // when it was last started
     if(g.live) extra.live = g.live;                 // a game in progress, to resume on any device
     if(g.fastMoney) extra.fastMoney = g.fastMoney;  // the bonus round: on or off, its settings and five questions
     if(rounds.length && Object.keys(extra).length) rounds[0]._game = extra;
@@ -129,6 +130,7 @@ const Host = (() => {
       if(first._game.strikes) g.strikes = first._game.strikes;
       if(first._game.title) g.title = first._game.title;
       if(first._game.pack) g.pack = first._game.pack;
+      if(first._game.played) g.played = first._game.played;
       if(first._game.live) g.live = first._game.live;
       if(first._game.fastMoney) g.fastMoney = first._game.fastMoney;
       g.rounds = g.rounds.map(r => { const c = Object.assign({}, r); delete c._game; return c; });
@@ -162,10 +164,20 @@ const Host = (() => {
     catch (err) { /* offline; the next sync sends it */ }
   }
 
-  /* An account that has never had a language gets the one this phone's region
-     points to (regionBank in game.js), whatever the phone was showing signed
-     out, and that becomes the account's. After that, whichever side picked
-     more recently wins and the other side is told. */
+  /* An account that has never had a language takes it from its games: the
+     one played most recently, or, if none has a record of being played, the
+     one made most recently. An account with no games is new, and gets the
+     language this phone's region points to (regionBank in game.js). Either
+     way that becomes the account's language, whatever the phone was showing
+     signed out. After that, whichever side picked more recently wins and the
+     other side is told. */
+  function firstLang(games){
+    const playedAt = g => g.played || (g.live && g.live.at) || 0;
+    const latest = (list, by) => list.reduce((a, g) => !a || by(g) > by(a) ? g : a, null);
+    const ever = games.filter(playedAt);
+    const g = ever.length ? latest(ever, playedAt) : latest(games, g => g.created || g.updated || 0);
+    return g ? bankOf(g.pack).id : regionBank();
+  }
   async function syncLang(c){
     if(typeof seenBank !== 'function') return;
     let meta = {};
@@ -178,7 +190,7 @@ const Host = (() => {
       ? { id: meta.sfg_lang, at: +meta.sfg_lang_at || 0 } : null;
     if(!theirs){
       const at = Date.now();
-      rememberBank(regionBank(), at, true);
+      rememberBank(firstLang(readGames().games), at, true);
       await saveLang(currentBank(), at);
     }
     else if(!mine || theirs.at > mine.at) rememberBank(theirs.id, theirs.at, true);
@@ -244,6 +256,16 @@ const Host = (() => {
     if(!user) return;
     if(!live){ saveGame(g); return; }
     livePush = setTimeout(()=> saveGame(g), 6000);
+  }
+
+  // a game being started, so the account knows which language it last played in
+  function markPlayed(id){
+    const data = readGames();
+    const g = data.games.find(x => x.id === id);
+    if(!g) return;
+    g.played = g.updated = Date.now();
+    writeGames(data);
+    saveGame(g);
   }
 
   async function removeGame(id){
@@ -337,7 +359,7 @@ const Host = (() => {
       user = null; tell();
     },
 
-    sync, saveLang, savePack, removePack, saveGame, removeGame, saveAliases, setLive,
+    sync, saveLang, savePack, removePack, saveGame, removeGame, saveAliases, setLive, markPlayed,
     readPacks, writePacks, readGames, writeGames, readAliases, writeAliases
   };
 })();
