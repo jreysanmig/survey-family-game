@@ -50,7 +50,7 @@ Confetti on the TV (`confetti.js`) is drawn on a canvas to match the backdrop:
 metallic foil in gold, champagne and rose gold, with a few pink and sky
 pieces, that turns over as it falls, darkening edge-on and flashing white as
 it faces the light, plus fine glitter, curls of ribbon and the odd four-point
-glint. It showers over the winner screen and a cleared board, bursts out of
+glint. It showers over a cleared board and, lighter, the winner screen, bursts out of
 the ROUND WON banner, and keeps falling on the Fast Money win and thank-you
 screens, as a light fall (lighter still on the thank-you card).
 menu has **Undo**, which goes back one confirmed action at a time and restores

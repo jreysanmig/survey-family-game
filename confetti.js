@@ -5,7 +5,7 @@
    four-point glint. One animation loop serves every layer and stops when
    nothing is left to draw.
 
-     Confetti.shower(layer)   one fall from the top, about five seconds
+     Confetti.shower(layer, n, how) one fall from the top, about five seconds (how: 1, or less)
      Confetti.rain(layer, how) keeps falling until stopped (how: 1, or less for a lighter fall)
      Confetti.pop(layer)      thrown out from the middle, then falls
      Confetti.stop(layer)     clears the layer at once
@@ -61,10 +61,11 @@ const Confetti = (() => {
     return sys;
   }
 
-  function shower(layer, n){
+  // n: how many pieces; how: 1 for the full shower, less for a lighter one
+  function shower(layer, n, how){
     const sys = start(layer); if(!sys) return;
     fit(sys);
-    n = n || (W < 760 ? 70 : 150);
+    n = n || Math.round((W < 760 ? 70 : 150) * (how || 1));
     for(let i = 0; i < n; i++){
       const p = piece(Math.random() * W, -20 - Math.random() * H * .9, 0, 0);
       p.vy = p.fall; sys.bits.push(p);
