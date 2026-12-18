@@ -1402,7 +1402,7 @@ function fmHandle(msg){
       fmLater(()=> fmResult(s, true), 250);
       Sound.loop(null);
       Sound.gameIntro();
-      fmConfetti(true);
+      fmConfetti(true, .4);   // the win: a lighter fall than the full one
       fmLater(()=>{ if(fmS && (fmS.scr === 'won' || fmS.scr === 'thanks')) Sound.loop('ending'); }, 9000);
       break;
     case 'lost':
@@ -1413,7 +1413,7 @@ function fmHandle(msg){
       break;
     case 'restore':
       if(s.scr === 'won' || s.scr === 'lost') fmResult(s, s.scr === 'won');
-      if(s.scr === 'won') fmConfetti(true);
+      if(s.scr === 'won') fmConfetti(true, .4);
       Sound.loop(fmLoopFor(s));
       break;
     case 'type':
