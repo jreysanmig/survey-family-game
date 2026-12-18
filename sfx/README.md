@@ -31,6 +31,11 @@ loops while the steal answer waits to be committed.
 Fast Money's loops and its miss sound live here too: `fm-questions.mp3` under
 the clock, `fm-judging.mp3` under the judging, `fm-drumroll.mp3` once the
 total is within 50 of the target, and `fm-soclose.mp3` when the target is
-missed. `fm-cheer.mp3` (optional) is the applause and cheers when a turn
-ends, before the judging; without it, the synthesised crowd plays. Its ending
-loop is `win.mp3`.
+missed. Its ending loop is `win.mp3`.
+
+`cheer.mp3` is the studio audience applauding and cheering (4 s, made with
+ElevenLabs sound effects and raised to peak at -2 dB). It plays on its own when
+a Fast Money turn ends, before the judging, and under `intro.mp3` from its brass
+hit (at 0.6 of the music's level) wherever the title music plays: the title
+card, the winner screen and a Fast Money win. Without it, the synthesised crowd
+plays at the end of a turn and the title music plays alone.

@@ -17,7 +17,7 @@ const Sound = (() => {
                   won: 'sfx/won.mp3', steal: 'sfx/steal.mp3', stealBed: 'sfx/steal-bed.mp3',
     // Fast Money: the beds under the questions and the judging, the drum roll near the target, the miss
     fmQuestions: 'sfx/fm-questions.mp3', fmJudging: 'sfx/fm-judging.mp3',
-    fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3', fmCheer: 'sfx/fm-cheer.mp3' };
+    fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3', cheer: 'sfx/cheer.mp3' };
   const buffers = {};
   let clipsDone = false;
 
@@ -605,7 +605,18 @@ const Sound = (() => {
     src.connect(g); g.connect(master);
     introOut = g;
     src.start(0, Math.max(0, late));
+    /* the studio audience (sfx/cheer.mp3) bursts in on the brass hit, under the
+       music; through the same gain, so the music's fade takes it too */
+    if(buffers.intro && buffers.cheer){
+      const HIT = (typeof ANIM !== 'undefined' && ANIM.GAMEHIT ? ANIM.GAMEHIT : 3580) / 1000;
+      const c = ctx.createBufferSource(), cg = ctx.createGain(), at = HIT - late;
+      c.buffer = buffers.cheer; cg.gain.value = CHEER_UNDER;
+      c.connect(cg); cg.connect(g);
+      if(at >= 0) c.start(ctx.currentTime + at);
+      else if(-at < c.buffer.duration) c.start(0, -at);
+    }
   }
+  const CHEER_UNDER = .6;          // the applause under the title music, against .9 on its own
 
   const api = {
     get enabled(){ return on; },
@@ -659,11 +670,11 @@ const Sound = (() => {
       if(!name && ctx && started && on && bedWanted) startMusic();
     },
 
-    /* a Fast Money turn is over: the room applauds and cheers. sfx/fm-cheer.mp3
-       when it is there, otherwise the synthesised crowd, about 3.5 s */
+    /* a Fast Money turn is over: the studio audience applauds and cheers,
+       sfx/cheer.mp3 (4 s), or the synthesised crowd without it */
     cheer(){
       if(!ctx || !on) return;
-      if(playClip('fmCheer', 4)) return;
+      if(playClip('cheer', 4)) return;
       const room = crowd();
       if(!room) return;
       const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(),
@@ -841,7 +852,14 @@ const Sound = (() => {
       [1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) =>
         blip(f, land + 0.3 + i * 0.1, 1.4, 'sine', 0.16, bus));
 
-      // and the room
+      // and the room: the recorded audience when it is there
+      if(buffers.cheer){
+        const src = ctx.createBufferSource(), g = ctx.createGain();
+        src.buffer = buffers.cheer; g.gain.value = .8;
+        src.connect(g); g.connect(bus);
+        src.start(t + 0.12);
+        return;
+      }
       const room = crowd();
       if(room){
         // a wide band rather than a narrow one, so it keeps its body
