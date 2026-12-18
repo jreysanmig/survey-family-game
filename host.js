@@ -116,6 +116,7 @@ const Host = (() => {
     if(Array.isArray(g.teams)) extra.teams = g.teams.slice(0, 2);
     if(g.strikes) extra.strikes = g.strikes;
     if(g.title) extra.title = g.title;
+    if(g.pack) extra.pack = g.pack;                 // its language, or it lands under the first one
     if(g.live) extra.live = g.live;                 // a game in progress, to resume on any device
     if(g.fastMoney) extra.fastMoney = g.fastMoney;  // the bonus round: on or off, its settings and five questions
     if(rounds.length && Object.keys(extra).length) rounds[0]._game = extra;
@@ -127,6 +128,7 @@ const Host = (() => {
       if(Array.isArray(first._game.teams)) g.teams = first._game.teams;
       if(first._game.strikes) g.strikes = first._game.strikes;
       if(first._game.title) g.title = first._game.title;
+      if(first._game.pack) g.pack = first._game.pack;
       if(first._game.live) g.live = first._game.live;
       if(first._game.fastMoney) g.fastMoney = first._game.fastMoney;
       g.rounds = g.rounds.map(r => { const c = Object.assign({}, r); delete c._game; return c; });
@@ -151,6 +153,30 @@ const Host = (() => {
               { onConflict: 'owner' });
   }
 
+  /* The language picked last lives on the account's own profile, with the
+     time it was picked, so it needs no table. */
+  async function saveLang(id, at){
+    const c = db();
+    if(!c || !user) return;
+    try { await c.auth.updateUser({ data: { sfg_lang: id, sfg_lang_at: at } }); }
+    catch (err) { /* offline; the next sync sends it */ }
+  }
+
+  // whichever side picked more recently wins, and the other side is told
+  async function syncLang(c){
+    if(typeof seenBank !== 'function') return;
+    let meta = {};
+    try {
+      const { data } = await c.auth.getUser();
+      meta = (data && data.user && data.user.user_metadata) || {};
+    } catch (err) { return; }
+    const mine = seenBank();
+    const theirs = meta.sfg_lang && BANKS.some(b => b.id === meta.sfg_lang)
+      ? { id: meta.sfg_lang, at: +meta.sfg_lang_at || 0 } : null;
+    if(theirs && (!mine || theirs.at > mine.at)) rememberBank(theirs.id, theirs.at, true);
+    else if(mine && (!theirs || mine.at > theirs.at || mine.id !== theirs.id)) await saveLang(mine.id, mine.at);
+  }
+
   /* Bring both sides together, then write the result to both. Called on sign-in
      and whenever a page wants to be sure it is current. */
   async function sync(){
@@ -171,6 +197,7 @@ const Host = (() => {
       await pushPacks(packs);
       await pushGames(games);
       await pushAliases(aliases);
+      await syncLang(db());
     } catch (err) { return { ok: false, err, packs: packs.length, games: games.length }; }
     return { ok: true, packs: packs.length, games: games.length };
   }
@@ -302,7 +329,7 @@ const Host = (() => {
       user = null; tell();
     },
 
-    sync, savePack, removePack, saveGame, removeGame, saveAliases, setLive,
+    sync, saveLang, savePack, removePack, saveGame, removeGame, saveAliases, setLive,
     readPacks, writePacks, readGames, writeGames, readAliases, writeAliases
   };
 })();

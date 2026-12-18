@@ -99,17 +99,29 @@ function regionBank(){
   return byPlace ? byPlace.id : DEFAULT_BANK;
 }
 
-/* The pack the host last picked on this phone, so it opens there next
-   time. Only a pick by hand is kept: playing or editing a game in another
-   language does not change it. */
-const BANK_SEEN = 'sfg-bank';
-function currentBank(){
-  let seen = null;
-  try { seen = localStorage.getItem(BANK_SEEN); } catch (err) {}
-  return BANKS.some(b => b.id === seen) ? seen : regionBank();
+/* The pack the host last picked, so the game opens there next time. Only a
+   pick by hand is kept: playing or editing a game in another language does
+   not change it. The phone keeps a copy with the time it was picked, and a
+   signed-in host's account keeps it too (host.js), so the newest pick wins
+   on any phone they sign in on. */
+const BANK_SEEN = 'sfg-bank', BANK_SEEN_AT = 'sfg-bank-at';
+function seenBank(){
+  let id = null, at = 0;
+  try { id = localStorage.getItem(BANK_SEEN); at = +localStorage.getItem(BANK_SEEN_AT) || 0; } catch (err) {}
+  return BANKS.some(b => b.id === id) ? { id, at } : null;
 }
-function rememberBank(id){
-  try { localStorage.setItem(BANK_SEEN, bankOf(id).id); } catch (err) {}
+function currentBank(){
+  const seen = seenBank();
+  return seen ? seen.id : regionBank();
+}
+// keep is for a pick that came down from the account, which is not sent back
+function rememberBank(id, at, keep){
+  at = at || Date.now();
+  try {
+    localStorage.setItem(BANK_SEEN, bankOf(id).id);
+    localStorage.setItem(BANK_SEEN_AT, String(at));
+  } catch (err) {}
+  if(!keep && typeof Host !== 'undefined' && Host.saveLang) Host.saveLang(bankOf(id).id, at);
 }
 
 /* Resolves once QUESTIONS holds that pack. Calling it for the pack already
