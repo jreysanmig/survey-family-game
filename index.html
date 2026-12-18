@@ -606,7 +606,6 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       <span class="fmpill" id="fmtTeam"></span>
       <p class="fmbig">FAST<br>MONEY</p>
       <p class="who2" id="fmtNames"></p>
-      <p class="facts" id="fmtFacts"></p>
     </div>
     <div id="fmtThanks" hidden>
       <p class="g" id="fmtG"></p>
@@ -1430,9 +1429,7 @@ function fmPaintTitle(s){
   t.textContent = s.team || '';
   t.className = 'fmpill' + (s.side === 1 ? ' b' : '');
   $('fmtNames').textContent = fmName(s, 0) + ' & ' + fmName(s, 1);
-  const c = s.clocks || [20, 25];
-  $('fmtFacts').textContent = '5 questions \u00b7 ' + c[0] + ' and ' + c[1] + ' seconds \u00b7 ' + s.target + ' points to win';
-  restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'), $('fmtFacts'));
+  restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'));
 }
 
 function fmPaintThanks(s){
