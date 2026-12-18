@@ -554,6 +554,8 @@ function showCopy(){
   $('editor').hidden = true; $('copy').hidden = false;
   $('copySearch').value = '';
   paintCopyList();
+  // the bank is its own file; repaint once it is here
+  loadBank(currentBank()).then(paintCopyList).catch(()=>{});
   $('copySearch').focus();
 }
 
@@ -563,7 +565,9 @@ function paintCopyList(){
   ul.innerHTML = '';
   const shown = QUESTIONS.filter(q => !term || norm(q.q).includes(term)).slice(0, 60);
   if(!shown.length){
-    ul.innerHTML = '<li class="empty">Nothing matches that.</li>';
+    ul.innerHTML = '<li class="empty">' +
+      (QUESTIONS.length ? 'Nothing matches that.' : 'Loading the question pack…') +
+      '</li>';
     return;
   }
   shown.forEach(q => {

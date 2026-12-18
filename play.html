@@ -839,6 +839,10 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     </div>
     <label for="wizStrikes">Strikes before a round ends</label>
     <div class="pills" id="wizStrikes"></div>
+    <div id="wizPackRow" hidden>
+      <label>Question pack</label>
+      <div class="pills" id="wizPack"></div>
+    </div>
     <div class="wizbtns">
       <button type="button" id="wizQuit">Cancel</button>
       <button type="button" class="go" id="wizGo">Save</button>
@@ -2262,8 +2266,21 @@ function loadPacks(){
   });
 }
 
-loadPacks();
-loadAliases();
+/* The bank arrives as its own file, and loading one clears QUESTIONS, so the
+   host's packs and learned wording go on top of it afterwards and again
+   whenever the pack changes. */
+function useBank(id){
+  return loadBank(id).then(got => {
+    rememberBank(got);
+    loadPacks();
+    loadAliases();
+    return got;
+  }).catch(err => {
+    say && say('Could not load the question pack. Check the connection.', 'bad');
+    return null;
+  });
+}
+const bankReady = useBank(currentBank());
 
 /* If this phone is signed in, the account's packs and learned wording come down
    and the lists are rebuilt. Signed out, none of this runs and nothing changes. */
@@ -2824,6 +2841,7 @@ function quickPlay(){
 }
 
 function playGame(g){
+  if(bankOf(g.pack).id !== loadedBank){ useBank(g.pack).then(()=> playGame(g)); return; }
   game = g; roundIx = 0; boardUp = false;
   teamNames = teamsOf(g);
   teamScore[0] = teamScore[1] = 0;
@@ -2949,22 +2967,29 @@ function seedRound(used, i){
   if(!pool.length) pool = QUESTIONS;
   const q = pool[Math.floor(Math.random() * pool.length)];
   used.add(q.q);
-  return copyRound(q, i);
+  const r = copyRound(q, i);
+  r.seeded = true;          // drawn from the bank, so a pack change can redraw it
+  return r;
 }
 
 /* step 0 is the game itself, steps 1..n are its rounds, and the last is the
    review. */
 function openWizard(existing){
+  if(existing && bankOf(existing.pack).id !== loadedBank){
+    useBank(existing.pack).then(()=> openWizard(existing)); return;
+  }
   if(existing){
     draft = { id: existing.id, name: existing.name || defaultName(), title: existing.title || '', live: existing.live,
               strikes: existing.strikes || STRIKE_LIMIT,
               teams: teamsOf(existing),
               created: existing.created || Date.now(),
+              pack: bankOf(existing.pack).id,
               rounds: JSON.parse(JSON.stringify(existing.rounds || [])) };
   } else {
     const used = new Set();
     draft = { id: uid(), name: defaultName(), title: '', strikes: STRIKE_LIMIT,
-              teams: DEFAULT_TEAMS.slice(), created: Date.now(), rounds: [] };
+              teams: DEFAULT_TEAMS.slice(), created: Date.now(),
+              pack: currentBank(), rounds: [] };
     for(let i = 0; i < WIZ_ROUNDS; i++) draft.rounds.push(seedRound(used, i));
   }
   if(!draft.rounds.length) draft.rounds.push(blankRound(0));
@@ -3072,6 +3097,28 @@ function paintSetup(){
   $('wizTeamB').value = t[1] === DEFAULT_TEAMS[1] ? '' : t[1];
   pills($('wizStrikes'), [2, 3, 4, 5], draft.strikes || STRIKE_LIMIT,
         v => String(v), v => { draft.strikes = v; paintSetup(); });
+
+  // one pack installed means nothing to choose, so the row stays out of the way
+  const row = $('wizPackRow');
+  row.hidden = BANKS.length < 2;
+  if(!row.hidden)
+    pills($('wizPack'), BANKS.map(b => b.id), bankOf(draft.pack).id,
+          v => bankOf(v).label,
+          v => { draft.pack = v; useBank(v).then(()=>{ reseedDraft(); paintSetup(); }); });
+}
+
+/* Switching pack mid-draft leaves rounds from the old one on screen, which
+   would be nonsense. Any round the host has not written themselves is drawn
+   again from the new pack. */
+function reseedDraft(){
+  const used = new Set();
+  draft.rounds.forEach((r, i) => {
+    if(!r.seeded){ used.add(r.q); return; }   // the host wrote this one; leave it
+    const fresh = seedRound(used, i);
+    fresh.mult = r.mult;
+    draft.rounds[i] = fresh;
+  });
+  renumber(draft.rounds);
 }
 
 // keep the draft current as they type, so tapping a pill cannot wipe the name
