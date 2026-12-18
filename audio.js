@@ -94,37 +94,61 @@ const Sound = (() => {
     return true;
   }
 
-  /* The buzz-in: a laser ring. The blaster's "pew" (a bright saw sweeping
-     down, doubled an octave below by a sine, with a short echo) fired as a
-     trill, the way the old phone ring was: a pew sixteen times a second,
-     flipping between two pitches, for about one and a quarter seconds, and
-     the last one falls all the way down. Built from scratch. Takes any
-     context, so the same voice can be rendered offline. */
-  const BUZZ_LEN = 1.6, BUZZ_RATE = 16;
+  /* The buzz-in: a blaster trill. A tone swoops down from 1.6 kHz to 320 Hz
+     in 70 ms, then starts again at the top, about fourteen times a second, for
+     one and a quarter seconds: pew-pew-pew with no gaps. A sine with a little
+     square, driven into a soft clipper for grit, plus a hiss of high noise
+     that fades through each swoop. Each swoop is loudest at its top. Built
+     from scratch. Takes any context, so the same voice can be rendered
+     offline. */
+  const BUZZ_LEN = 1.3;
+  function noiseBuf(c, len){
+    const b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0);
+    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
   function buzzVoice(c, dest, t){
+    const len = 1.25, period = .07, hi = 1600, lo = 320, hiss = .9;
     const out = c.createGain();
-    out.gain.value = .8;
+    out.gain.value = .3;
     out.connect(dest);
-    // the echo
-    const dl = c.createDelay(), fb = c.createGain(), wet = c.createGain();
-    dl.delayTime.value = .09; fb.gain.value = .25; wet.gain.value = .35;
-    dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(out);
-    const len = 1.25, step = 1 / BUZZ_RATE, pew = Math.min(step * 1.6, .16);
-    for(let k = 0, at = t; at < t + len - .02; k++, at += step){
-      const top = k % 2 ? 2400 : 3000, last = at + step >= t + len - .02;
-      const d = last ? .35 : pew;
-      [[1, 'sawtooth', .2], [.5, 'sine', .45]].forEach(([m, type, a]) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(top * m, at);
-        o.frequency.exponentialRampToValueAtTime((last ? 160 : 700) * m, at + d * .9);
-        g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(a, at + .003);
-        g.gain.exponentialRampToValueAtTime(.001, at + d);
-        o.connect(g); g.connect(out); g.connect(dl);
-        o.start(at); o.stop(at + d + .02);
+    const env = c.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(1, t + .01);
+    env.gain.setValueAtTime(1, t + len - .04);
+    env.gain.linearRampToValueAtTime(0, t + len);
+    env.connect(out);
+    // the grit: a tanh soft clipper
+    const sh = c.createWaveShaper(), curve = new Float32Array(1024);
+    for(let i = 0; i < 1024; i++) curve[i] = Math.tanh(3 * (i / 511.5 - 1)) / Math.tanh(3);
+    sh.curve = curve; sh.connect(env);
+    const mix = c.createGain();
+    mix.connect(sh);
+    const oscs = [['sine', 1], ['square', .25]].map(([type, a]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; g.gain.value = a;
+      o.connect(g); g.connect(mix);
+      return o;
+    });
+    const n = c.createBufferSource(), hp = c.createBiquadFilter(), ng = c.createGain();
+    n.buffer = noiseBuf(c, len + .1);
+    hp.type = 'highpass'; hp.frequency.value = 2500;
+    ng.gain.value = 0;
+    n.connect(hp); hp.connect(ng); ng.connect(env);
+    // the swoops, back to back
+    for(let at = t; at < t + len; at += period){
+      const e = at + period - .001;
+      oscs.forEach(o => {
+        o.frequency.setValueAtTime(hi, at);
+        o.frequency.exponentialRampToValueAtTime(lo, e);
       });
+      mix.gain.setValueAtTime(1, at);
+      mix.gain.linearRampToValueAtTime(.25, e);
+      ng.gain.setValueAtTime(hiss, at);
+      ng.gain.exponentialRampToValueAtTime(hiss * .3, e);
     }
+    oscs.forEach(o => { o.start(t); o.stop(t + len + .05); });
+    n.start(t); n.stop(t + len + .05);
   }
 
   /* The wrong answer: an electromagnetic buzzer, the kind that runs off mains

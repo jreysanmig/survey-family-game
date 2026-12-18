@@ -176,7 +176,7 @@ The looping background bed plays only on the board. The QR page, the title card 
 
 Everything is generated with Web Audio, so there are no audio files and nothing
 to license. `audio.js` holds a looping D-minor vamp at 104bpm for the bed, three
-rising bells for a right answer, a harsh low buzzer for a wrong one, a laser ring (a trill of blaster pews)
+rising bells for a right answer, a harsh low buzzer for a wrong one, a blaster trill (fast back-to-back pews)
 for a buzz-in, and a chime
 at the end of a round. The bed ducks while an effect plays.
 
