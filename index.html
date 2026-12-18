@@ -188,6 +188,17 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .bgc{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .bgc.still{animation:bgin .5s ease both}
 @keyframes bgin{from{opacity:0}to{opacity:1}}
+/* the still screens' few sparkles: a soft glow and a four-point glint */
+.glints{pointer-events:none;overflow:hidden;contain:strict}
+.glints i{position:absolute;display:block;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0,rgba(255,236,190,.3) 22%,rgba(255,236,190,0) 55%);
+  animation:glint 2s ease-in-out infinite both}
+.glints i::before{content:'';position:absolute;inset:0;background:rgba(255,250,235,.9);
+  clip-path:polygon(50% 0,53% 47%,100% 50%,53% 53%,50% 100%,47% 53%,0 50%,47% 47%)}
+@keyframes glint{
+  0%,100%{opacity:0;transform:scale(.4) rotate(0)}
+  50%{opacity:1;transform:scale(1) rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){.glints{display:none}}
 .intro>*:not(.bgc),.win>*:not(.bgc){position:relative;z-index:1}
 /* the card between rounds, in place of the QR screen */
 .intro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;

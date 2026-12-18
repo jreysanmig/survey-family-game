@@ -302,6 +302,7 @@ const GameIntro = (() => {
       still = t0 + CALM * 1000 + 600;
       draw(still);
       cv.classList.remove('still'); void cv.offsetWidth; cv.classList.add('still');   // a soft fade in instead
+      if(!reduced) glints(cv);
       return;
     }
     const step = now => {
@@ -311,6 +312,40 @@ const GameIntro = (() => {
     };
     requestAnimationFrame(step);
   }
+  /* The still screens keep a few sparkles, fewer than the title card's: a
+     handful of glints in their own layer over the canvas, each twinkling with
+     CSS and hopping to a new spot in the light every time, so the wall itself
+     is never redrawn. */
+  const GLINTS = 6;
+  function glints(canvas){
+    let layer = canvas.nextElementSibling;
+    if(!layer || !layer.classList.contains('glints')){
+      layer = document.createElement('div');
+      layer.className = 'bgc glints';
+      layer.setAttribute('aria-hidden', 'true');
+      canvas.after(layer);
+      for(let i = 0; i < GLINTS; i++){
+        const e = document.createElement('i');
+        e.addEventListener('animationiteration', () => place(e));
+        layer.appendChild(e);
+      }
+    }
+    [...layer.children].forEach((e, i) => {
+      place(e);
+      e.style.animationDuration = (1.6 + Math.random() * 1.2) + 's';
+      e.style.animationDelay = (i * .55 + Math.random() * .5) + 's';
+    });
+  }
+  // somewhere in the big pool of light in the middle, mostly near its heart
+  function place(e){
+    const a = Math.random() * 6.2832, d = Math.sqrt(Math.random());
+    const x = innerWidth / 2 + Math.cos(a) * d * innerWidth * .27;
+    const y = innerHeight * .48 + Math.sin(a) * d * innerHeight * .3;
+    const size = 24 + Math.random() * 26;
+    e.style.left = (x - size / 2) + 'px'; e.style.top = (y - size / 2) + 'px';
+    e.style.width = e.style.height = size + 'px';
+  }
+
   function leave(){
     if(!g) return;
     leaveAt = Math.min(leaveAt, (performance.now() - t0) / 1000);
