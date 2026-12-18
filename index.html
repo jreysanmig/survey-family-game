@@ -801,13 +801,14 @@ function reveal(i, text, points, late){
    layer is thrown away when it finishes. */
 let partyTimer = null;
 
-function celebrate(text){
+// how: 1 for the full shower, less for a lighter one
+function celebrate(text, how){
   const layer = $('party');
   clearTimeout(partyTimer);
   layer.innerHTML = '';
   layer.hidden = false;
 
-  Confetti.shower(layer);
+  Confetti.shower(layer, 0, how);
 
   const shout = document.createElement('div');
   if(text === '') shout.hidden = true;
@@ -1208,7 +1209,7 @@ function showWinner(msg){
   showScreen('win');
   restart(w, $('win').querySelector('.sc'));
   GameIntro.play('bgWin', true);
-  celebrate('');
+  celebrate('', .4);                 // a lighter shower than a cleared board
   /* the game's own title music once, then the winner loop until the screen
      changes. The host phone keeps Finish the game locked for the same time. */
   clearTimeout(winTimer);
