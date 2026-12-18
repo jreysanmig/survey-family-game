@@ -495,7 +495,10 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .rscript{margin:14px 0 4px}
 /* what to say, and what to do: actions in their own quieter type */
 .rscript p{margin:6px 0 0}
-.rscript p.say{font-size:17px;font-weight:700;line-height:1.4;color:var(--ink)}
+.rscript p.say{font-size:17px;font-weight:500;line-height:1.4;color:var(--ink)}
+.rscript p.say b{font-weight:800}
+.rscript p.do .yes{color:var(--green);font-weight:800}
+.rscript p.do .no{color:var(--red);font-weight:800}
 .rscript p.do{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;font-weight:600;
   line-height:1.45;color:#7a6418;letter-spacing:-.01em}
 .rscript p.say + p.do{margin-top:10px}
@@ -1742,58 +1745,60 @@ function sendStealSound(){
 /* The host's strip: what to say (in quotes) and what to do (in brackets),
    for the moment. Nothing while the face-off card is up: it has its own. */
 let playFrom = 0;
-/* (Read the question) is said, so it sits inside the quotes, marked as a cue;
-   typing an answer stays possible, the strip just does not ask for it */
-const READ = '(Read the question)', TAP = 'Tap the answer or tap Wrong';
+/* The host's strip, for the moment: what to say, one line per team so the
+   host knows who it is for (the team in bold), with (Read the question) as a
+   cue inside the line, since the host reads it to every contestant; and what
+   to do, in brackets. Typing an answer stays possible; the strip does not ask
+   for it. Nothing while the face-off card is up: it has its own. */
+const READ = '(Read the question)', TAP = '\u2713 Tap answer or \u2715 Tap wrong';
 function hostLine(){
   if(!current) return [];
   const pot = score * mult, n = current.answers.length, out = [];
-  const sayIt = t => out.push({ k: 'say', t }), doIt = t => out.push({ k: 'do', t });
+  const sayIt = (team, t) => out.push({ k: 'say', team: team === null ? '' : teamLabel(team), t });
+  const doIt = t => out.push({ k: 'do', t });
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
-  const clock = () => { if(tTimer === null) doIt('Tap the timer'); };
+  const clock = () => { if(tTimer === null) doIt('Tap timer'); };
   const typed = said && typeof said.t === 'string' && /^Typed "/.test(said.t) ? said.t : '';
 
   if(pending && answering){
-    sayIt('Survey says\u2026');
+    sayIt(null, 'Survey says\u2026');
     if(typed) doIt(typed);
     doIt('Tap ' + pending.label + ' to show it, or Cancel');
     return out;
   }
   if(!$('ppModal').hidden && faceWinner !== null){
-    sayIt(teamLabel(faceWinner) + ', will you play or pass?');
+    sayIt(faceWinner, 'Will you play or pass?');
     doIt('Tap Play or Pass');
     return out;
   }
   if(phase === 'faceoff'){
     if(faceTurn === null) return out;
     const me = faceTurn, other = 1 - me, theirs = faceTries[other];
-    // the host reads the question to every contestant before taking the answer
     if(theirs !== null && theirs !== undefined && faceTries[me] === null){
-      sayIt(theirs === Infinity
-        ? teamLabel(other) + ' missed. ' + teamLabel(me) + ' \u2013 ' + READ
-        : teamLabel(other) + ' got #' + (theirs + 1) + '. ' + teamLabel(me) + ' can still beat that! ' + READ);
-    } else if(said && /^Same question/.test(said.t || '')) sayIt('Nobody\u2019s on the board. ' + READ);
-    else sayIt(teamLabel(me) + ' \u2013 ' + READ);
+      if(theirs === Infinity){ sayIt(other, 'Not on the board.'); sayIt(me, READ); }
+      else { sayIt(other, 'You got #' + (theirs + 1) + '.'); sayIt(me, 'You can still beat that. ' + READ); }
+    } else if(said && /^Same question/.test(said.t || '')){ sayIt(null, 'Nobody\u2019s on the board.'); sayIt(me, READ); }
+    else sayIt(me, READ);
     clock();
     doIt(TAP);
     return out;
   }
   if(phase === 'claim'){
-    sayIt('You cleared the board in the face-off!');
+    sayIt(null, 'The board is cleared in the face-off!');
     doIt('Tap the team that gets the points');
     return out;
   }
   if(phase === 'play'){
-    const left = strikeCap - strikes, t = teamLabel(guessing);
-    if(!strikes && revealed.length <= playFrom) sayIt(t + ', you\u2019re playing! ' + READ);
-    else if(!strikes) sayIt(t + ' \u2013 ' + READ);
-    else sayIt(t + ' \u2013 ' + left + (left === 1 ? ' strike' : ' strikes') + ' left. ' + READ);
+    const left = strikeCap - strikes;
+    if(!strikes && revealed.length <= playFrom) sayIt(guessing, 'You\u2019re playing! ' + READ);
+    else if(!strikes) sayIt(guessing, READ);
+    else sayIt(guessing, left + (left === 1 ? ' strike' : ' strikes') + ' left. ' + READ);
     clock();
     doIt(TAP);
     return out;
   }
   if(phase === 'steal'){
-    sayIt(teamLabel(guessing) + ' \u2013 chance to steal! Put your heads together: one answer for ' + pot + ' points. ' + READ);
+    sayIt(guessing, 'Chance to steal! Put your heads together: one answer for ' + pot + ' points. ' + READ);
     clock();
     doIt(TAP);
     return out;
@@ -1802,16 +1807,16 @@ function hostLine(){
     const next = $('next').textContent;
     if(winnerUp){
       const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
-      sayIt(w === null ? 'It\u2019s a tie! What a game!' : 'Congratulations, ' + teamLabel(w) + '! You win the game!');
+      if(w === null) sayIt(null, 'It\u2019s a tie! What a game!');
+      else sayIt(w, 'Congratulations! You win the game!');
       doIt('Tap ' + next);
       return out;
     }
-    const t = teamLabel(lastAward.team), shut = n - revealed.length - lateShown.size;
-    const pts = lastAward.points + ' points!';
-    sayIt(lastAward.how === 'stole' ? t + ' steals it and takes ' + pts
-      : lastAward.how === 'kept' ? t + ' keeps the board and takes ' + pts
-      : 'You cleared the board! ' + t + ' takes ' + pts);
-    if(shut > 0){ sayIt('Let\u2019s see the rest of the board.'); doIt('Tap the answers left to show them'); }
+    const shut = n - revealed.length - lateShown.size, pts = lastAward.points + ' points!';
+    sayIt(lastAward.team, lastAward.how === 'stole' ? 'You steal it and take ' + pts
+      : lastAward.how === 'kept' ? 'You keep the board and take ' + pts
+      : 'You cleared the board! You take ' + pts);
+    if(shut > 0){ sayIt(null, 'Let\u2019s see the rest of the board.'); doIt('Tap the answers left to show them'); }
     doIt('Tap ' + next);
     return out;
   }
@@ -1826,13 +1831,24 @@ function paintHost(){
   b.replaceChildren(...items.map(it => {
     const p = document.createElement('p');
     p.className = it.k;
-    if(it.k !== 'say'){ p.textContent = '(' + it.t + ')'; return p; }
+    if(it.k !== 'say'){
+      // the tick and the cross in the colours of the right and wrong buttons
+      ('(' + it.t + ')').split(/([\u2713\u2715])/).filter(Boolean).forEach(x => {
+        if(x !== '\u2713' && x !== '\u2715'){ p.append(x); return; }
+        const m = document.createElement('span'); m.className = x === '\u2713' ? 'yes' : 'no'; m.textContent = x; p.append(m);
+      });
+      return p;
+    }
+    if(it.team){
+      const who = document.createElement('b');
+      who.textContent = it.team;
+      p.append(who, ' \u2013 ');
+    }
     // a cue in brackets inside a spoken line gets the action type
-    const parts = ('\u201c' + it.t + '\u201d').split(/(\([^)]*\))/);
-    p.replaceChildren(...parts.filter(Boolean).map(x => {
-      if(x[0] !== '(') return document.createTextNode(x);
-      const c = document.createElement('span'); c.className = 'cue'; c.textContent = x; return c;
-    }));
+    it.t.split(/(\([^)]*\))/).filter(Boolean).forEach(x => {
+      if(x[0] !== '('){ p.append(x); return; }
+      const c = document.createElement('span'); c.className = 'cue'; c.textContent = x; p.append(c);
+    });
     return p;
   }));
 }
