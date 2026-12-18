@@ -186,6 +186,12 @@ within 50 of the target), and `fm-soclose.mp3` when the target is missed. The
 ending music after it is the winner screen's loop, `win.mp3` (without it, the
 title groove rendered offline as a seamless loop).
 
+The steal guess has its own music: `steal-bed.mp3` (a suspense bed with no
+ticking clock) plays in place of the round's bed once the CHANCE TO STEAL card
+is done, and `fm-drumroll.mp3` takes over while the host holds the steal answer
+(or Wrong) waiting to be committed. Cancel goes back to the bed; the outcome
+ends both.
+
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
 instead of the synthesised buzzer. The right-answer chime and the bed stay synthesised —
 the bed because it has to loop seamlessly for as long as a session runs.
@@ -220,9 +226,10 @@ Messages, from the host's phone unless noted:
 | `turn` | which team is answering |
 | `reveal` / `strike` | an opened tile with the board total; the X's to flash |
 | `steal` | the other team's chance, shown once the X's fade |
+| `stealsnd` | the steal guess's music (`mode`: `bed` while they think, `drum` while their answer waits to be committed, `off`) |
 | `award` | the board total times the round's value, to one team (`cleared` for the big cheer) |
 | `resume` | scores and turn put back after a reload |
-| `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores |
+| `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores, steal music |
 | `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
 | `winner` | the end of the game |
 | `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |

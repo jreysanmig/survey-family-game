@@ -24,7 +24,9 @@ screen plays the old one-off fanfare.
 4.4 s, to cover the card and the points counting into the score.
 
 `steal.mp3` plays on CHANCE TO STEAL: the first 3 s of a band riff with the
-crowd, the same length as the card.
+crowd, the same length as the card. After it, `steal-bed.mp3` loops under the
+steal guess (a suspense bed with the ticking taken out), and `fm-drumroll.mp3`
+loops while the steal answer waits to be committed.
 
 Fast Money's loops and its miss sound live here too: `fm-questions.mp3` under
 the clock, `fm-judging.mp3` under the judging, `fm-drumroll.mp3` once the

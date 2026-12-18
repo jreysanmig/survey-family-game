@@ -932,6 +932,7 @@ const room = joinRoom(code, function handle(msg){
     stopParty();
     stopClock();
     clearBuzz();
+    stealSound('off');
     buildBoard(msg.count);
     return;
   }
@@ -944,10 +945,18 @@ const room = joinRoom(code, function handle(msg){
     enqueue(ANIM.STEAL, ()=>{ setTurn(msg.team); showSteal(msg.team, msg.name); });
     return;
   }
+  /* the steal guess's music: 'bed' while they think (it waits its turn, after
+     the CHANCE TO STEAL card), 'drum' while the host holds their answer,
+     'off' when it is judged */
+  if(msg.type === 'stealsnd'){
+    enqueue(0, ()=> stealSound(msg.mode));
+    return;
+  }
   /* ROUND WON first, then the pot moves into the team's score. Each waits for
      the last animation to finish. */
   if(msg.type === 'award'){
     enqueue(ANIM.WON, ()=>{
+      stealSound('off');
       setTurn(null);
       showWon(msg.team, msg.points);
       if(msg.cleared) celebrate();
@@ -962,6 +971,7 @@ const room = joinRoom(code, function handle(msg){
   if(msg.type === 'timerstop'){ stopClock(); return; }
   if(msg.type === 'reveal'){
     enqueue(ANIM.REVEAL, ()=>{
+      stealSound('off');
       reveal(msg.i, msg.t, msg.p);
       if(typeof msg.score === 'number') $('score').textContent = msg.score;
       Sound.correct();
@@ -994,7 +1004,7 @@ const room = joinRoom(code, function handle(msg){
     return;
   }
   if(msg.type === 'strike'){
-    enqueue(ANIM.FLASH, ()=>{ strikeTo(msg.strikes); Sound.wrong(); });
+    enqueue(ANIM.FLASH, ()=>{ stealSound('off'); strikeTo(msg.strikes); Sound.wrong(); });
     return;
   }
   if(msg.type === 'roundover'){
@@ -1009,6 +1019,7 @@ const room = joinRoom(code, function handle(msg){
     awardRun++;
     flushQueue();
     stopParty(); hideSteal(); stopClock();
+    stealSound(msg.steal || 'off');
     strikeTo(0);
     const open = new Map((msg.tiles || []).map(t => [t.i, t]));
     document.querySelectorAll('.slot').forEach((slot, i) => {
@@ -1037,6 +1048,14 @@ const room = joinRoom(code, function handle(msg){
     setStatus('Game master connected', true);
   }
 });
+
+/* the steal guess's own loops; 'off' hands back to the bed under the round */
+function stealSound(mode){
+  const want = mode === 'bed' ? 'stealBed' : mode === 'drum' ? 'fmDrumroll' : null;
+  const now = Sound.loop();
+  if(want){ if(now !== want) Sound.loop(want); return; }
+  if(now === 'stealBed' || (now === 'fmDrumroll' && !fmS)) Sound.loop(null);
+}
 
 // put the buzzer light out and stop the team pill glowing
 const BUZZ_HOLD = 3000;
@@ -1220,6 +1239,7 @@ function showScreen(which){
   if(which !== 'win' && !$('win').hidden){ clearTimeout(winTimer); winTimer = null; Sound.gameIntroOut(.8); }   // the winner screen cut short
   ['lobby','gintro','intro','stage','win','fmt','fm'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
+  if(which !== 'stage') stealSound('off');
   Sound.bed(which === 'stage');
   if(which !== 'win') Sound.win(false);
 }

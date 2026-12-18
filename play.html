@@ -1714,7 +1714,21 @@ function paintScores(){
 
 /* Everything on the live screen follows from the stage, so it is all painted
    here rather than toggled piecemeal. */
+/* the steal guess has its own music on the TV: the steal bed while they
+   think, the drum roll once their answer (or Wrong) waits to be committed */
+let stealSent = null;
+function stealMode(){
+  return phase !== 'steal' || roundOver ? 'off' : pending ? 'drum' : 'bed';
+}
+function sendStealSound(){
+  const m = stealMode();
+  if(m === stealSent) return;
+  stealSent = m;
+  room.send('stealsnd', { mode: m });
+}
+
 function paintLive(){
+  sendStealSound();
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   $('liveTag').textContent = game ? 'Round ' + (roundIx + 1) : 'In play';
   $('liveMult').hidden = !(game && mult > 1);
@@ -2295,7 +2309,9 @@ function checkpoint(label){
 function syncTV(){
   const tiles = revealed.map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p }))
     .concat([...lateShown].map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p, late: true })));
+  stealSent = stealMode();
   room.send('sync', {
+    steal: stealSent,
     tiles, pot: phase === 'done' ? 0 : score,
     turn: (phase === 'play' || phase === 'steal') ? guessing : phase === 'faceoff' ? faceTurn : null,
     scores: teamScore.slice()

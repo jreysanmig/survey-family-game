@@ -14,7 +14,7 @@ const Sound = (() => {
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
   const CLIPS = { wrong: 'sfx/wrong.mp3', correct: 'sfx/correct.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
-                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3',
+                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3', stealBed: 'sfx/steal-bed.mp3',
     // Fast Money: the beds under the questions and the judging, the drum roll near the target, the miss
     fmQuestions: 'sfx/fm-questions.mp3', fmJudging: 'sfx/fm-judging.mp3',
     fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3' };
@@ -543,7 +543,7 @@ const Sound = (() => {
      Starting one fades out the one before. The bed under the rounds is off
      while a loop plays. */
   let loopName = null, loopSrc = null, loopGain = null;
-  const LOOP_LEVEL = { fmQuestions: .7, fmJudging: .7, fmDrumroll: .8, ending: .8 };
+  const LOOP_LEVEL = { fmQuestions: .7, fmJudging: .7, fmDrumroll: .8, stealBed: .7, ending: .8 };
   function fadeLoop(seconds){
     if(!loopSrc) return;
     const src = loopSrc, g = loopGain, t = ctx.currentTime;
@@ -651,8 +651,8 @@ const Sound = (() => {
       if(!startWin() && clipsDone) winFallback();
     },
 
-    /* Fast Money: one loop at a time ('fmQuestions', 'fmJudging', 'fmDrumroll',
-       'ending'), or null for none */
+    /* one loop at a time ('fmQuestions', 'fmJudging', 'fmDrumroll', 'ending',
+       and 'stealBed' under the steal guess), or null for none */
     loop(name){
       if(name === undefined) return loopName;
       startLoop(name || null);
