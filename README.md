@@ -123,8 +123,8 @@ questions, edited with the same round editor (no Worth). The settings ride on
 - Reaching the target ends it straight away: the title music plays (the host's
   buttons are locked meanwhile), then the ending loop, with confetti that does
   not stop. **Reveal next** shows the unjudged questions' top answers on the
-  phone only; **Next** goes to the thank-you screen. Missing the target plays
-  the "so close" trombone, then the ending loop.
+  phone only; **Next** goes to the thank-you screen. Missing the target stamps
+  FAST MONEY / RESULTS over the board to the "so close" trombone, then the ending loop.
 - The thank-you card (scores and the Fast Money result) takes six seconds to
   come in, then **Finish the game** stops the music and returns to the games
   list. Buzzer phones show "Fast Money: no buzzing" for the whole round.
