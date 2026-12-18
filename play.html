@@ -492,6 +492,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmscript small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a6500}
 .fmscript p{margin:6px 0 0;font-size:16px;font-weight:700;line-height:1.45}
 .fmscript p span{display:block;margin:8px 0}
+.rscript{margin:10px 0 4px}
 .fmpick label{margin:0 0 8px}
 .fmpick .tt{display:flex;gap:9px}
 .fmpick .tt button{flex:1;background:var(--paper);border:2px solid var(--line)}
@@ -891,6 +892,9 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   </div>
 
   <div class="verdict note" id="verdict"></div>
+
+  <!-- what the host says now, the same yellow strip as Fast Money's -->
+  <div class="fmscript rscript" id="hostLine" hidden><small>HOST</small><p id="hostLineP"></p></div>
 
   <!-- who won the face-off, or who gets a board cleared in it -->
   <div class="teamtog" id="teamTog" hidden>
@@ -1727,8 +1731,39 @@ function sendStealSound(){
   room.send('stealsnd', { mode: m });
 }
 
+/* the host's line for the moment, or '' for none (the face-off card has its own) */
+function hostLine(){
+  if(!current) return '';
+  const pot = score * mult, n = current.answers.length;
+  if(pending && (phase === 'faceoff' || phase === 'play' || phase === 'steal')) return 'Survey says\u2026';
+  if(!$('ppModal').hidden && faceWinner !== null) return teamLabel(faceWinner) + ', will you play or pass?';
+  if(phase === 'faceoff') return faceTurn === null ? '' : teamLabel(faceTurn) + ', what\u2019s your answer?';
+  if(phase === 'claim') return 'The board is cleared! Who gets it?';
+  if(phase === 'play'){
+    if(!strikes) return teamLabel(guessing) + ', give me an answer!';
+    return strikes + (strikes === 1 ? ' strike' : ' strikes') + '. ' + teamLabel(guessing) + ', keep going!';
+  }
+  if(phase === 'steal')
+    return teamLabel(guessing) + ', put your heads together. One answer to steal ' + pot + ' points!';
+  if(phase === 'done' && lastAward){
+    if(winnerUp){
+      const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
+      return w === null ? 'It\u2019s a tie! What a game!' : 'Congratulations, ' + teamLabel(w) + '! You win the game!';
+    }
+    const t = teamLabel(lastAward.team), shut = n - revealed.length - lateShown.size;
+    const pts = lastAward.points + ' points!';
+    return (lastAward.how === 'stole' ? t + ' steals it and takes ' + pts
+      : lastAward.how === 'kept' ? t + ' keeps the board and takes ' + pts
+      : 'You cleared the board! ' + t + ' takes ' + pts) + (shut > 0 ? ' Let\u2019s see the rest of the board.' : '');
+  }
+  return '';
+}
+
 function paintLive(){
   sendStealSound();
+  const line = hostLine();
+  $('hostLine').hidden = !line;
+  $('hostLineP').textContent = line ? '"' + line + '"' : '';
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   $('liveTag').textContent = game ? 'Round ' + (roundIx + 1) : 'In play';
   $('liveMult').hidden = !(game && mult > 1);
@@ -1975,7 +2010,7 @@ function beginPlay(team){
 }
 $('ppPlay').addEventListener('click', ()=> beginPlay(faceWinner));
 $('ppPass').addEventListener('click', ()=> beginPlay(1 - faceWinner));
-$('ppBack').addEventListener('click', ()=>{ $('ppModal').hidden = true; faceWinner = null; });
+$('ppBack').addEventListener('click', ()=>{ $('ppModal').hidden = true; faceWinner = null; paintLive(); });
 
 /* ---- right and wrong ---- */
 function correct(i, phrase){
@@ -3422,7 +3457,9 @@ function fmBegin(winner, f){
   only('fm');
   paintFm();
   saveSoon();
+  if(fm.team !== null) fmTV('title');       // the Fast Money card plays on the TV straight away
 }
+let fmNameTimer = null;
 
 /* ---- the lock while the TV plays something out ---- */
 const fmLocked = () => fm && Date.now() < fm.lockAt + fm.lockMs;
@@ -3462,7 +3499,7 @@ function fmRunProgress(){
 /* ---- what the TV is told ---- */
 function fmScreen(){
   switch(fm.stage){
-    case 'win': return 'winner';
+    case 'win': return fm.team === null ? 'winner' : 'title';
     case 'send': return fm.p === 0 ? 'title' : 'play';
     case 'turn': return 'play';
     case 'judge': return 'judge';
@@ -3511,27 +3548,32 @@ function fmPaintWin(v, d){
   const w = fm.winner, tie = w === null;
   const team = fm.team === null ? 'the winning team' : fmEsc(fmTeam());
   v.innerHTML =
-    '<div class="fmover"><small>GAME OVER</small><b>' + (tie ? 'It\u2019s a tie' : fmEsc(teamLabel(w)) + ' wins!') + '</b>' +
-      '<div class="sc"><span>' + fmEsc(teamLabel(0)) + ' ' + teamScore[0] + '</span><span>' + fmEsc(teamLabel(1)) + ' ' + teamScore[1] + '</span></div></div>' +
-    (tie ? '<div class="fmpick"><label>Which team plays Fast Money?</label><div class="tt">' +
+    (tie ? '<div class="fmpick"><label>It\u2019s a tie. Which team plays Fast Money?</label><div class="tt">' +
       [0, 1].map(i => '<button type="button" data-team="' + i + '" class="' + (fm.team === i ? 'on' : '') + '">' + fmEsc(teamLabel(i)) + '</button>').join('') +
       '</div></div>' : '') +
     '<div class="fmcard"><div class="h"><span class="bonus">BONUS</span><b>Fast Money</b></div>' +
-      '<p>Two ' + team + ' players answer the same ' + FM_Q + ' questions. ' + fm.target + ' points together wins the bonus. The game result above stays as it is.</p>' +
       '<div class="fmfacts"><span>' + FM_Q + ' questions</span><span>' + fm.clocks[0] + ' s and ' + fm.clocks[1] + ' s</span><span>' + fm.target + ' to win</span></div></div>' +
+    '<button type="button" class="fmlink" id="fmHelpOpen">How the Fast Money controls work</button>' +
+    '<div class="fmscript"><small>HOST</small><p>"Congratulations, ' + (fm.team === null ? 'everyone' : fmEsc(fmTeam())) + '! Now pick two players for Fast Money."</p></div>' +
     '<div class="fmnames">' + [0, 1].map(i =>
       '<div><label for="fmName' + i + '">Player ' + (i + 1) + ' · ' + fm.clocks[i] + ' s</label>' +
       '<input id="fmName' + i + '" maxlength="20" placeholder="Player ' + (i + 1) + '" autocomplete="off"></div>').join('') + '</div>' +
-    '<p class="fmnote">Names are optional. They show on the TV board.</p>' +
-    '<button type="button" class="fmlink" id="fmHelpOpen">How the Fast Money controls work</button>' +
-    '<div class="fmscript"><small>HOST</small><p>"Congratulations, ' + (fm.team === null ? 'everyone' : fmEsc(fmTeam())) + '! Now pick two players for Fast Money."</p></div>';
+    '<p class="fmnote">Names are optional. They show on the TV board.</p>';
   [0, 1].forEach(i => {
     const inp = $('fmName' + i);
     inp.value = fm.names[i];
-    inp.addEventListener('input', ()=>{ fm.names[i] = inp.value; saveSoon(); });
+    inp.addEventListener('input', ()=>{
+      fm.names[i] = inp.value; saveSoon();
+      // the Fast Money card on the TV shows the names as they are typed
+      clearTimeout(fmNameTimer);
+      if(fm.team !== null) fmNameTimer = setTimeout(()=> fmTV('names'), 300);
+    });
   });
   v.querySelectorAll('[data-team]').forEach(b => b.addEventListener('click', ()=>{
-    fm.team = Number(b.dataset.team); paintFm(); saveSoon();
+    const first = fm.team === null;
+    fm.team = Number(b.dataset.team);
+    fmTV(first ? 'title' : 'names');        // the tie is settled: the Fast Money card comes up
+    paintFm(); saveSoon();
   }));
   $('fmHelpOpen').addEventListener('click', ()=> fmHelp(1));
   d.innerHTML = '<button type="button" class="fmsec" id="fmFinish">Finish</button>' +
@@ -3542,7 +3584,8 @@ function fmPaintWin(v, d){
     if(fm.team === null) return;
     fm.names = fm.names.map(n => n.trim());
     fm.stage = 'send'; fm.p = 0;
-    fmTV('title');
+    clearTimeout(fmNameTimer);
+    fmTV('names');                          // the card is already up: only the names
     paintFm();
   });
 }
@@ -3946,7 +3989,7 @@ $('fmDim').addEventListener('pointerdown', ()=>{ const i = $('fmIn'); if(i && do
 // a reloaded TV gets the whole picture again, without the sounds
 function fmRestoreTV(){
   if(!fm) return;
-  if(fm.stage === 'win'){ room.send('winner', fmWinnerMsg()); return; }
+  if(fm.stage === 'win' && fm.team === null){ room.send('winner', fmWinnerMsg()); return; }
   fmTV('restore');
 }
 // a saved game comes back paused, exactly where it was

@@ -43,7 +43,7 @@ To prevent slips, tapping an answer, typing one, or Wrong only selects
 it: a bar at the bottom shows what will happen and the host confirms it with OK
 (or cancels). Row taps are ignored while the Type box or the menu is open. Reveal next and Reveal rest (which only show what nobody got) act at once with no review, and Undo still takes them back. The Answers heading shows how many are up, e.g. (3/7) with a tick; unrevealed answers carry an eye icon and revealed ones a tick. The Answers heading is also the show/hide toggle (an eye icon in front of it; crossed out while the answers are hidden). The round multiplier (×2, ×3) sits under the round score at the top.
 
-Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card (intro.js and Sound.gameIntro: four spotlights switch on and search a wall of pixels that is lit only where the beams land, a drum roll into the hit as the title stamps in, then a synthesised game-show theme with applause and cheering, played once; at the hit all four beams swing onto the middle, their pools overlapping into one big spotlit area behind the title). The card then holds, the title breathing and the beams swaying a little with a few sparkles, until the host taps **Start Round 1**: the title lifts away, Round 1's card plays and the host's phone goes straight to the face-off, locked until the board is up. The face-off opens with a modal in the middle of the host's screen: FACE-OFF, call 1 player from each team, the host's lines ("Top 6 are on the board", then the question) and the Who buzzed first? team buttons. The title also shows on every round card and on the winner screen. Only the title card moves its spotlights: the round cards, the Fast Money card and the winner screen use the same lit wall, the four beams meeting in one big spot in the middle, as one still frame with a few sparkles twinkling over it (six CSS glints, two or three lit at a time), so the TV keeps its power for the confetti. The
+Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card (intro.js and Sound.gameIntro: four spotlights switch on and search a wall of pixels that is lit only where the beams land, a drum roll into the hit as the title stamps in, then a synthesised game-show theme with applause and cheering, played once; at the hit all four beams swing onto the middle, their pools overlapping into one big spotlit area behind the title). The card then holds, the title breathing and the beams swaying a little with a few sparkles, until the host taps **Start Round 1**: the title lifts away, Round 1's card plays and the host's phone goes straight to the face-off, locked until the board is up. The face-off opens with a modal in the middle of the host's screen: FACE-OFF, call 1 player from each team, the host's lines ("Top 6 are on the board", then the question) and the Who buzzed first? team buttons. Through the round the same yellow HOST strip as Fast Money's shows the host's line for the moment: whose answer it is, "Survey says…" while an answer waits to be committed, the strikes, the steal, and who takes the points. The title also shows on every round card and on the winner screen. Only the title card moves its spotlights: the round cards, the Fast Money card and the winner screen use the same lit wall, the four beams meeting in one big spot in the middle, as one still frame with a few sparkles twinkling over it (six CSS glints, two or three lit at a time), so the TV keeps its power for the confetti. The
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
 board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an
@@ -105,6 +105,12 @@ game / Edit game has a **Fast Money** switch, the target (150 to 300, default
 200), each player's clock (default 20 s and 25 s, tap to cycle) and five
 questions, edited with the same round editor (no Worth). The settings ride on
 `_game.fastMoney` with the team names. A tie asks which team plays.
+
+Tapping **Fast Money** puts the Fast Money card on the TV straight away (after a
+tie, once the host picks the team). The host's setup screen holds the BONUS
+card with its facts, the help link, the host's line and the two optional name
+boxes; names typed there show on the TV card as they are typed, without
+replaying its entrance, and **Play Fast Money** moves on to Player 1.
 
 - Two players from the team answer the same five questions. Their combined
   total wins at the target.
@@ -235,7 +241,7 @@ Messages, from the host's phone unless noted:
 | `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores, steal music |
 | `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
 | `winner` | the end of the game |
-| `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, cheer, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
+| `fm` | Fast Money: the move (`ev`: title, names, ready, clock, next, repeat, timeup, cheer, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
 | `lobby` | back to the QR screen |
 
 ## Answer matching
