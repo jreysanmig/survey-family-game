@@ -587,7 +587,6 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmleft div.seen span:last-child{color:var(--blue)}
 .fmtop3{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 .fmtop3 li{display:flex;justify-content:space-between;gap:10px;background:var(--paper);padding:9px 12px;font-weight:700;font-size:15px}
-.fmtop3 li.hit{background:#fff4c2;box-shadow:inset 3px 0 0 var(--gold)}
 .fmthx{background:var(--ink);color:#fff;padding:26px 20px;text-align:center}
 .fmthx small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#c9cee0}
 .fmthx b{display:block;margin-top:8px;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;color:var(--gold)}
@@ -2413,7 +2412,7 @@ function startTimer(){
     tLeft = 0;
     paintTimer();
     if(['faceoff', 'play', 'steal'].includes(phase)) $('timeup').hidden = false;
-  }, 1000);
+  }, CLOCK_SECOND);
   paintTimer();
   room.send('timer', { secs });
 }
@@ -3451,12 +3450,11 @@ function fmScreen(){
     case 'send': return fm.p === 0 ? 'title' : 'play';
     case 'turn': return 'play';
     case 'judge': return 'judge';
-    case 'last': return 'done';           // the board, all judged, before the results
     default: return fm.stage;            // won, lost, thanks
   }
 }
 function fmState(){
-  const st = fm.stage, judging = st === 'judge', atJ = judging || st === 'last';
+  const st = fm.stage, judging = st === 'judge', atJ = judging;
   const q = fm.questions[atJ ? fm.jq : fm.qi];
   return {
     scr: fmScreen(), team: fmTeam(), side: fm.team, title: gameTitle(game),
@@ -3486,7 +3484,7 @@ function paintFm(){
   const v = $('fmView'), d = $('fmDockIn');
   const paint = {
     win: fmPaintWin, send: fmPaintSend, turn: fmPaintTurn, judge: fmPaintJudge,
-    won: fmPaintWon, lost: fmPaintLost, last: fmPaintLast, thanks: fmPaintThanks
+    won: fmPaintWon, lost: fmPaintLost, thanks: fmPaintThanks
   }[fm.stage];
   paint(v, d);
   fmRunProgress();
@@ -3615,11 +3613,11 @@ function fmClock(run){
   if(!fm || fm.stage !== 'turn' || fm.timeUp) return;
   clearInterval(fmClockTimer);
   if(run){
-    fm.endsAt = performance.now() + fm.left * 1000;
+    fm.endsAt = performance.now() + fm.left * CLOCK_SECOND;
     fm.running = true;
     fmClockTimer = setInterval(fmTick, 200);
   } else {
-    if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+    if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
     fm.running = false;
   }
   fmTV('clock');
@@ -3627,7 +3625,7 @@ function fmClock(run){
 }
 function fmTick(){
   if(!fm || !fm.running){ clearInterval(fmClockTimer); return; }
-  fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+  fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
   fmPaintClock();
   if(fm.left > 0) return;
   clearInterval(fmClockTimer);
@@ -3652,7 +3650,7 @@ function fmMove(answered){
     }
   }
   // all five answered: the clock stops and the judging starts
-  if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+  if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
   clearInterval(fmClockTimer);
   fm.running = false;
   fmToJudge();
@@ -3778,33 +3776,7 @@ function fmAfterCommit(){
   const next = fmFirstOpen(fm.p);
   if(next >= 0){ fm.jq = next; fm.jt = ''; fm.jpick = null; fmTV('judge'); paintFm(); return; }
   if(fm.p === 0){ fm.p = 1; fm.stage = 'send'; fm.qi = 0; fmTV('cover'); paintFm(); return; }
-  // every answer is in and the target was missed: the host can still read out the top answers first
-  fm.stage = 'last';
-  fmTV('last');
-  paintFm();
-}
-function fmPaintLast(v, d){
-  const p = fm.p, q = fm.questions[fm.jq];
-  const said = (who, j) => !j ? '' : '<span class="p1">' + fmEsc(fmName(who)) +
-    (j.t === '-' ? ' gave no answer' : ' said ' + fmEsc(j.t) + ' \u00b7 ' + j.pts) + '</span>';
-  const hits = new Set([0, 1].map(c => fm.judged[c][fm.jq]).filter(j => j && j.pick >= 0).map(j => j.pick));
-  v.innerHTML =
-    '<div class="fmtop"><div class="who"><span class="fmk">JUDGING</span><b>' + fmEsc(fmName(p)) + '</b></div>' +
-      '<div class="fmtot"><small>TOTAL</small><b>' + fmTotal() + '</b></div></div>' +
-    '<div class="fmsteps">' + fm.questions.map((_, i) =>
-      '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : 'done') + '" aria-label="Question ' + (i + 1) + '">' +
-      (i + 1) + '</button>').join('') + '</div>' +
-    '<div class="fmq sm"><small>QUESTION ' + (fm.jq + 1) + ' \u00b7 TOP ANSWERS</small><p>' + fmEsc(q.q) + '</p>' +
-      said(0, fm.judged[0][fm.jq]) + said(1, fm.judged[1][fm.jq]) +
-      '<ul class="fmtop3">' + q.answers.map((a, i) => '<li class="' + (hits.has(i) ? 'hit' : '') + '"><span>' + fmEsc(a.t) + '</span><b>' + a.p + '</b></li>').join('') + '</ul></div>';
-  v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=>{
-    fm.jq = Number(b.dataset.q);
-    fmTV('last');                 // the TV's question bar follows
-    paintFm();
-    saveSoon();
-  }));
-  d.innerHTML = '<button type="button" class="go" id="fmToRes">Fast Money results</button>';
-  $('fmToRes').addEventListener('click', ()=>{ if(fm && fm.stage === 'last') fmEnd(false); });
+  fmEnd(false);
 }
 
 /* ---- the end of it ---- */
@@ -3955,7 +3927,7 @@ function saveGame(){
   if(!inGame() || !current) return;
   const snap = {
     v: 1, at: Date.now(), screen: fm ? 'fm' : $('live').hidden ? 'pick' : 'live',
-    fm: fm ? Object.assign({}, fm, { running: false, left: fm.running ? Math.max(0, (fm.endsAt - performance.now()) / 1000) : fm.left }) : null,
+    fm: fm ? Object.assign({}, fm, { running: false, left: fm.running ? Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND) : fm.left }) : null,
     game: game ? Object.assign({}, game, { live: undefined }) : game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
     phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries, faceFirst,
