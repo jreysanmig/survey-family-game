@@ -3553,9 +3553,7 @@ function fmPaintSend(v, d){
     v.innerHTML =
       '<span class="fmk">FAST MONEY</span>' +
       '<h2 class="fmh">' + me + '\u2019s turn</h2>' +
-      '<div class="fmout">' + FM_OUT + '<div><b>Bring ' + me + ' back</b>' +
-        '<span>' + other + '\u2019s answers stay covered on the TV until the judging. ' + other + ' scored ' + fmTotal() + '.</span></div></div>' +
-      '<div class="fmscript"><small>HOST</small><p>"' + me + ', the same five questions.<span>' + secs +
+      '<div class="fmscript"><small>HOST</small><p>"' + other + ' scored ' + fmTotal() + ' points!<span>' + me + ', the same five questions.</span><span>' + secs +
         ' seconds on the clock.</span>If you say what ' + other + ' said, you\u2019ll hear the buzzer. Try again. Ready?"</p></div>';
     d.innerHTML = '<button type="button" class="go" id="fmGo">Start Player 2</button>';
   }
