@@ -3450,11 +3450,12 @@ function fmScreen(){
     case 'send': return fm.p === 0 ? 'title' : 'play';
     case 'turn': return 'play';
     case 'judge': return 'judge';
+    case 'last': return 'done';           // the judged board, before the results
     default: return fm.stage;            // won, lost, thanks
   }
 }
 function fmState(){
-  const st = fm.stage, judging = st === 'judge', atJ = judging;
+  const st = fm.stage, judging = st === 'judge', atJ = judging || st === 'last';
   const q = fm.questions[atJ ? fm.jq : fm.qi];
   return {
     scr: fmScreen(), team: fmTeam(), side: fm.team, title: gameTitle(game),
@@ -3484,7 +3485,7 @@ function paintFm(){
   const v = $('fmView'), d = $('fmDockIn');
   const paint = {
     win: fmPaintWin, send: fmPaintSend, turn: fmPaintTurn, judge: fmPaintJudge,
-    won: fmPaintWon, lost: fmPaintLost, thanks: fmPaintThanks
+    won: fmPaintWon, lost: fmPaintLost, last: fmPaintJudge, thanks: fmPaintThanks
   }[fm.stage];
   paint(v, d);
   fmRunProgress();
@@ -3674,10 +3675,12 @@ function fmJump(i){
   paintFm();
 }
 function fmPaintJudge(v, d){
-  const p = fm.p, q = fm.questions[fm.jq];
+  const p = fm.p, q = fm.questions[fm.jq], frozen = fm.stage === 'last';
   const empty = !fm.jt.trim();
   const steps = fm.questions.map((_, i) => {
     const done = !!fm.judged[p][i];
+    if(frozen) return '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : 'done') + '" aria-label="Question ' + (i + 1) + '">' +
+      (i + 1) + ' \u2713</button>';
     return '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : done ? 'done' : '') + '"' +
       (done ? ' disabled aria-label="Question ' + (i + 1) + ', judged"' : ' aria-label="Judge question ' + (i + 1) + '"') + '>' +
       (i + 1) + (done ? ' \u2713' : '') + '</button>';
@@ -3717,6 +3720,16 @@ function fmPaintJudge(v, d){
     fmTV('type');
     fmJudgeBits();
   });
+  if(frozen){
+    inp.disabled = true; $('fmNone').disabled = true;
+    v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=>{
+      fm.jq = Number(b.dataset.q); fmLastLoad(); fmTV('last'); paintFm(); saveSoon();
+    }));
+    d.innerHTML = '<button type="button" class="go" id="fmToRes">Fast Money Results</button>';
+    $('fmToRes').addEventListener('click', ()=>{ if(fm && fm.stage === 'last') fmEnd(false); });
+    fmJudgeBits();
+    return;
+  }
   v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=> fmJump(Number(b.dataset.q))));
   d.innerHTML = '<button type="button" class="go fmcommit" id="fmCommit">Commit</button>';
   $('fmCommit').addEventListener('click', fmCommit);
@@ -3724,7 +3737,7 @@ function fmPaintJudge(v, d){
 }
 // the parts that change while judging, painted without touching the text box
 function fmJudgeBits(){
-  const p = fm.p, q = fm.questions[fm.jq], empty = !fm.jt.trim(), locked = fmLocked();
+  const p = fm.p, q = fm.questions[fm.jq], empty = !fm.jt.trim(), locked = fmLocked(), frozen = fm.stage === 'last';
   const prior = p === 1 ? fm.judged[0][fm.jq] : null;
   const taken = prior && prior.pick >= 0 ? prior.pick : -2;
   const ul = $('fmAns');
@@ -3746,6 +3759,12 @@ function fmJudgeBits(){
   w.textContent = '\u2715 WRONG \u00b7 0';
   w.addEventListener('click', ()=>{ if(!fmLocked()){ fm.jpick = -1; fmJudgeBits(); } });
   li.appendChild(w); ul.appendChild(li);
+  if(frozen){                          // all judged: it can be looked at, not changed
+    ul.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    $('fmNone').classList.toggle('on', fm.jt === '-');
+    $('fmDim').hidden = true;
+    return;
+  }
 
   const inp = $('fmIn');
   inp.classList.toggle('need', empty);
@@ -3776,7 +3795,16 @@ function fmAfterCommit(){
   const next = fmFirstOpen(fm.p);
   if(next >= 0){ fm.jq = next; fm.jt = ''; fm.jpick = null; fmTV('judge'); paintFm(); return; }
   if(fm.p === 0){ fm.p = 1; fm.stage = 'send'; fm.qi = 0; fmTV('cover'); paintFm(); return; }
-  fmEnd(false);
+  // all judged and the target missed: the judging screen stays, frozen, until the host shows the results
+  fm.stage = 'last';
+  fmLastLoad();
+  fmTV('last');
+  paintFm();
+}
+// the judging screen after the last answer shows what was committed for the question in view
+function fmLastLoad(){
+  const j = fm.judged[fm.p][fm.jq];
+  fm.jt = j ? j.t : ''; fm.jpick = j ? j.pick : null;
 }
 
 /* ---- the end of it ---- */
