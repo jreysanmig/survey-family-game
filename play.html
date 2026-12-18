@@ -608,7 +608,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmhk{margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--ink-soft)}
 .fmrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .fmrow:last-child{border-bottom:0}
-.fmchip{flex:none;box-sizing:border-box;width:92px;min-height:40px;display:grid;place-items:center;padding:4px 6px;text-align:center;
+.fmchip{flex:none;align-self:flex-start;box-sizing:border-box;width:92px;min-height:40px;line-height:1.15;display:grid;place-items:center;padding:4px 6px;text-align:center;
   font-family:var(--font-display);font-size:13px;background:var(--slot);color:var(--ink)}
 .fmchip.blue{background:var(--blue);color:#fff}
 .fmchip.dark{background:var(--ink);color:var(--gold)}
@@ -616,7 +616,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmchip.red{background:var(--paper);border:2px solid var(--red);color:#c4111d}
 .fmchip.green{background:#0e8a4a;color:#fff}
 .fmrow b{display:block;font-size:15px}
-.fmrow span{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
+.fmrow div>span{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
 .fmhb{display:flex;gap:9px;margin-top:14px}
 .fmhb button{flex:1}
 </style>
@@ -2266,6 +2266,7 @@ function ask(label, tone, run, row){
     return;
   }
   pending = { label, tone, run, row: row === undefined ? null : row };
+  stopTimer();                        // they have answered: the clock stops while the host confirms
   paintLive();
 }
 $('pdOk').addEventListener('click', ()=>{
@@ -3449,16 +3450,17 @@ function fmScreen(){
     case 'send': return fm.p === 0 ? 'title' : 'play';
     case 'turn': return 'play';
     case 'judge': return 'judge';
+    case 'last': return 'done';           // the board, all judged, before the results
     default: return fm.stage;            // won, lost, thanks
   }
 }
 function fmState(){
-  const st = fm.stage, judging = st === 'judge';
-  const q = fm.questions[judging ? fm.jq : fm.qi];
+  const st = fm.stage, judging = st === 'judge', atJ = judging || st === 'last';
+  const q = fm.questions[atJ ? fm.jq : fm.qi];
   return {
     scr: fmScreen(), team: fmTeam(), side: fm.team, title: gameTitle(game),
     names: [fmName(0), fmName(1)], target: fm.target, clocks: fm.clocks.slice(),
-    p: fm.p, qi: judging ? fm.jq : fm.qi,
+    p: fm.p, qi: atJ ? fm.jq : fm.qi,
     q: (st === 'send') ? '' : (q ? q.q : ''),
     rows: fm.judged.map(col => col.map(j => j ? { t: j.t, p: j.pts } : null)),
     cover: fm.p === 1 && (st === 'send' || st === 'turn'),
@@ -3483,7 +3485,7 @@ function paintFm(){
   const v = $('fmView'), d = $('fmDockIn');
   const paint = {
     win: fmPaintWin, send: fmPaintSend, turn: fmPaintTurn, judge: fmPaintJudge,
-    won: fmPaintWon, lost: fmPaintLost, thanks: fmPaintThanks
+    won: fmPaintWon, lost: fmPaintLost, last: fmPaintLast, thanks: fmPaintThanks
   }[fm.stage];
   paint(v, d);
   fmRunProgress();
@@ -3775,7 +3777,21 @@ function fmAfterCommit(){
   const next = fmFirstOpen(fm.p);
   if(next >= 0){ fm.jq = next; fm.jt = ''; fm.jpick = null; fmTV('judge'); paintFm(); return; }
   if(fm.p === 0){ fm.p = 1; fm.stage = 'send'; fm.qi = 0; fmTV('cover'); paintFm(); return; }
-  fmEnd(false);
+  // every answer is in and the target was missed: the host can still read out the top answers first
+  fm.stage = 'last';
+  fmTV('last');
+  paintFm();
+}
+function fmPaintLast(v, d){
+  const q = fm.questions[fm.jq];
+  v.innerHTML =
+    '<div class="fmtop"><div class="who"><span class="fmk">ALL ANSWERS JUDGED</span><b>' + fmEsc(fmName(fm.p)) + '</b></div>' +
+      '<div class="fmtot"><small>TOTAL</small><b>' + fmTotal() + '</b></div></div>' +
+    '<div class="fmq sm"><small>QUESTION ' + (fm.jq + 1) + ' · TOP ANSWERS · ON THIS PHONE ONLY</small><p>' + fmEsc(q.q) + '</p>' +
+      '<ul class="fmtop3">' + q.answers.map(a => '<li><span>' + fmEsc(a.t) + '</span><b>' + a.p + '</b></li>').join('') + '</ul></div>' +
+    '<p class="fmnote">Read out the top answer if you like. <b>Fast Money results</b> shows the result on the TV.</p>';
+  d.innerHTML = '<button type="button" class="go" id="fmToRes">Fast Money results</button>';
+  $('fmToRes').addEventListener('click', ()=>{ if(fm && fm.stage === 'last') fmEnd(false); });
 }
 
 /* ---- the end of it ---- */
@@ -3820,7 +3836,7 @@ function fmPaintWon(v, d){
 function fmPaintLost(v, d){
   const short = fm.target - fmTotal();
   v.innerHTML =
-    '<div class="fmres lost"><small>TARGET ' + fm.target + '</small><b>So close!</b><strong>' + fmTotal() + '</strong><p>' +
+    '<div class="fmres lost"><small>TARGET ' + fm.target + '</small><b>Fast Money Results</b><strong>' + fmTotal() + '</strong><p>' +
       short + ' short of the target</p></div>' +
     '<p class="fmnote">The ending music plays on the TV. <b>Next</b> goes to the thank-you screen.</p>' +
     fmProgress();

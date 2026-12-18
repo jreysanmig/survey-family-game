@@ -1444,7 +1444,7 @@ function fmPaintThanks(s){
   });
   $('fmtG').hidden = !s.title;
   $('fmtG').textContent = s.title || '';
-  $('fmtFm').textContent = 'Fast Money \u00b7 ' + s.total + (s.total >= s.target ? ' \u00b7 won!' : ' \u00b7 so close');
+  $('fmtFm').textContent = 'Fast Money \u00b7 ' + s.total + (s.total >= s.target ? ' \u00b7 won!' : '');
 }
 
 // the cell being judged: what the host has typed, the points still a question

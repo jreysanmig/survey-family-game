@@ -124,7 +124,8 @@ questions, edited with the same round editor (no Worth). The settings ride on
 - Reaching the target ends it straight away: the title music plays (the host's
   buttons are locked meanwhile), then the ending loop, with confetti that does
   not stop. **Reveal next** shows the unjudged questions' top answers on the
-  phone only; **Next** goes to the thank-you screen. Missing the target stamps
+  phone only; **Next** goes to the thank-you screen. Missing the target first holds on the last question, with its top answers on
+  the phone so the host can read them out; **Fast Money results** then stamps
   FAST MONEY / RESULTS, each player's score and the total over the board to the "so close" trombone, then the ending loop.
 - The thank-you card (scores and the Fast Money result) takes six seconds to
   come in, then **Finish the game** stops the music, sends the TV back to its QR
