@@ -194,7 +194,8 @@ When a player's turn ends (all five answered, or TIME! after the klaxon), the
 room applauds and cheers for about 3.5 seconds before the judging starts:
 `cheer.mp3`, the studio audience, if it is there, otherwise the synthesised crowd. The same
 cheer bursts in under the title music on its brass hit (the game's title card, the
-winner screen and a Fast Money win). The
+winner screen and a Fast Money win), and under the ROUND WON music and the
+thank-you card's. The
 ending music after it is the winner screen's loop, `win.mp3` (without it, the
 title groove rendered offline as a seamless loop).
 

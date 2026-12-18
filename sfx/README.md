@@ -37,5 +37,6 @@ missed. Its ending loop is `win.mp3`.
 ElevenLabs sound effects and raised to peak at -2 dB). It plays on its own when
 a Fast Money turn ends, before the judging, and under `intro.mp3` from its brass
 hit (at 0.6 of the music's level) wherever the title music plays: the title
-card, the winner screen and a Fast Money win. Without it, the synthesised crowd
+card, the winner screen and a Fast Money win. It also plays at that level under
+`won.mp3` on every ROUND WON card and under the music of the thank-you card. Without it, the synthesised crowd
 plays at the end of a turn and the title music plays alone.

@@ -670,6 +670,15 @@ const Sound = (() => {
       if(!name && ctx && started && on && bedWanted) startMusic();
     },
 
+    // the studio audience (sfx/cheer.mp3) at a level, under whatever else plays; nothing without the file
+    applause(level){
+      if(!ctx || !on || !buffers.cheer) return;
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buffers.cheer; g.gain.value = level || .9;
+      src.connect(g); g.connect(master);
+      src.start();
+    },
+
     /* a Fast Money turn is over: the studio audience applauds and cheers,
        sfx/cheer.mp3 (4 s), or the synthesised crowd without it */
     cheer(){
@@ -975,6 +984,7 @@ const Sound = (() => {
        was cleared or the soft chime when it was not. */
     roundWon(cleared){
       if(!ctx || !on) return;
+      api.applause(CHEER_UNDER);              // the studio audience under the ROUND WON music
       if(playClip('won', 4.6)) return;
       if(cleared) api.fanfare(); else api.roundEnd();
     },
