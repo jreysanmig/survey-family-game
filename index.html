@@ -1269,7 +1269,7 @@ function runClock(secs){
     clockTimer = null;
     Sound.timeUp();
     clockHide = setTimeout(stopClock, 1600);      // the klaxon is done: take TIME! away
-  }, 1000);
+  }, CLOCK_SECOND);
 }
 
 
@@ -1444,7 +1444,7 @@ function fmPaintThanks(s){
   });
   $('fmtG').hidden = !s.title;
   $('fmtG').textContent = s.title || '';
-  $('fmtFm').textContent = 'Fast Money \u00b7 ' + s.total + (s.total >= s.target ? ' \u00b7 won!' : ' \u00b7 so close');
+  $('fmtFm').textContent = 'Fast Money \u00b7 ' + s.total + (s.total >= s.target ? ' \u00b7 won!' : '');
 }
 
 // the cell being judged: what the host has typed, the points still a question
@@ -1530,10 +1530,10 @@ function fmPaintSecs(secs, running){
 function fmRunClock(s, ev){
   clearInterval(fmClockT); fmClockT = null;
   if(s.scr !== 'play' || !s.running) return;
-  fmEndsAt = performance.now() + s.left * 1000;
+  fmEndsAt = performance.now() + s.left * CLOCK_SECOND;
   if(ev === 'clock') fmLastSec = s.left;
   fmClockT = setInterval(()=>{
-    const left = Math.max(0, Math.ceil((fmEndsAt - performance.now()) / 1000));
+    const left = Math.max(0, Math.ceil((fmEndsAt - performance.now()) / CLOCK_SECOND));
     if(left === 0){ clearInterval(fmClockT); fmClockT = null; return; }   // the phone says when time is up
     fmPaintSecs(left, true);
     if(left !== fmLastSec){

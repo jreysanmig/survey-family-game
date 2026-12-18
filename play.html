@@ -608,7 +608,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmhk{margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--ink-soft)}
 .fmrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .fmrow:last-child{border-bottom:0}
-.fmchip{flex:none;box-sizing:border-box;width:92px;min-height:40px;display:grid;place-items:center;padding:4px 6px;text-align:center;
+.fmchip{flex:none;align-self:flex-start;box-sizing:border-box;width:92px;min-height:40px;line-height:1.15;display:grid;place-items:center;padding:4px 6px;text-align:center;
   font-family:var(--font-display);font-size:13px;background:var(--slot);color:var(--ink)}
 .fmchip.blue{background:var(--blue);color:#fff}
 .fmchip.dark{background:var(--ink);color:var(--gold)}
@@ -616,7 +616,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmchip.red{background:var(--paper);border:2px solid var(--red);color:#c4111d}
 .fmchip.green{background:#0e8a4a;color:#fff}
 .fmrow b{display:block;font-size:15px}
-.fmrow span{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
+.fmrow div>span{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
 .fmhb{display:flex;gap:9px;margin-top:14px}
 .fmhb button{flex:1}
 </style>
@@ -1028,7 +1028,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <div class="fmhk">2 OF 2 · JUDGING, AFTER THE CLOCK</div>
       <div class="fmrow"><span class="fmchip line">1 2 3 4 5</span><div><b>Pick a question</b><span>In order by default. Tap any number to jump to it.</span></div></div>
       <div class="fmrow"><span class="fmchip">You said…</span><div><b>Read it, then "You said…"</b><span>Read the question again, then build up to their answer.</span></div></div>
-      <div class="fmrow"><span class="fmchip line">towel</span><div><b>Type a keyword</b><span>A short word is enough. Leave "-" if they gave no answer. It shows on the TV.</span></div></div>
+      <div class="fmrow"><span class="fmchip line">towel</span><div><b>Type a keyword</b><span>Type a short keyword of the answer or tap No answer.</span></div></div>
       <div class="fmrow"><span class="fmchip red">Wrong</span><div><b>Tap the match or Wrong</b><span>The points blink on the TV and the suspense plays. Near the target it becomes a drum roll.</span></div></div>
       <div class="fmrow"><span class="fmchip green">Commit</span><div><b>Commit when ready</b><span>The ding or the buzzer plays and the score counts up.</span></div></div>
       <div class="fmhb"><button type="button" class="ghost" id="fmHelpBack">&#x2190; Back</button><button type="button" class="go" id="fmHelpOk">Got it</button></div>
@@ -2266,6 +2266,7 @@ function ask(label, tone, run, row){
     return;
   }
   pending = { label, tone, run, row: row === undefined ? null : row };
+  stopTimer();                        // they have answered: the clock stops while the host confirms
   paintLive();
 }
 $('pdOk').addEventListener('click', ()=>{
@@ -2411,7 +2412,7 @@ function startTimer(){
     tLeft = 0;
     paintTimer();
     if(['faceoff', 'play', 'steal'].includes(phase)) $('timeup').hidden = false;
-  }, 1000);
+  }, CLOCK_SECOND);
   paintTimer();
   room.send('timer', { secs });
 }
@@ -3449,16 +3450,17 @@ function fmScreen(){
     case 'send': return fm.p === 0 ? 'title' : 'play';
     case 'turn': return 'play';
     case 'judge': return 'judge';
+    case 'last': return 'done';           // the judged board, before the results
     default: return fm.stage;            // won, lost, thanks
   }
 }
 function fmState(){
-  const st = fm.stage, judging = st === 'judge';
-  const q = fm.questions[judging ? fm.jq : fm.qi];
+  const st = fm.stage, judging = st === 'judge', atJ = judging || st === 'last';
+  const q = fm.questions[atJ ? fm.jq : fm.qi];
   return {
     scr: fmScreen(), team: fmTeam(), side: fm.team, title: gameTitle(game),
     names: [fmName(0), fmName(1)], target: fm.target, clocks: fm.clocks.slice(),
-    p: fm.p, qi: judging ? fm.jq : fm.qi,
+    p: fm.p, qi: atJ ? fm.jq : fm.qi,
     q: (st === 'send') ? '' : (q ? q.q : ''),
     rows: fm.judged.map(col => col.map(j => j ? { t: j.t, p: j.pts } : null)),
     cover: fm.p === 1 && (st === 'send' || st === 'turn'),
@@ -3483,7 +3485,7 @@ function paintFm(){
   const v = $('fmView'), d = $('fmDockIn');
   const paint = {
     win: fmPaintWin, send: fmPaintSend, turn: fmPaintTurn, judge: fmPaintJudge,
-    won: fmPaintWon, lost: fmPaintLost, thanks: fmPaintThanks
+    won: fmPaintWon, lost: fmPaintLost, last: fmPaintJudge, thanks: fmPaintThanks
   }[fm.stage];
   paint(v, d);
   fmRunProgress();
@@ -3612,11 +3614,11 @@ function fmClock(run){
   if(!fm || fm.stage !== 'turn' || fm.timeUp) return;
   clearInterval(fmClockTimer);
   if(run){
-    fm.endsAt = performance.now() + fm.left * 1000;
+    fm.endsAt = performance.now() + fm.left * CLOCK_SECOND;
     fm.running = true;
     fmClockTimer = setInterval(fmTick, 200);
   } else {
-    if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+    if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
     fm.running = false;
   }
   fmTV('clock');
@@ -3624,7 +3626,7 @@ function fmClock(run){
 }
 function fmTick(){
   if(!fm || !fm.running){ clearInterval(fmClockTimer); return; }
-  fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+  fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
   fmPaintClock();
   if(fm.left > 0) return;
   clearInterval(fmClockTimer);
@@ -3649,7 +3651,7 @@ function fmMove(answered){
     }
   }
   // all five answered: the clock stops and the judging starts
-  if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+  if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
   clearInterval(fmClockTimer);
   fm.running = false;
   fmToJudge();
@@ -3673,10 +3675,12 @@ function fmJump(i){
   paintFm();
 }
 function fmPaintJudge(v, d){
-  const p = fm.p, q = fm.questions[fm.jq];
+  const p = fm.p, q = fm.questions[fm.jq], frozen = fm.stage === 'last';
   const empty = !fm.jt.trim();
   const steps = fm.questions.map((_, i) => {
     const done = !!fm.judged[p][i];
+    if(frozen) return '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : 'done') + '" aria-label="Question ' + (i + 1) + '">' +
+      (i + 1) + ' \u2713</button>';
     return '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : done ? 'done' : '') + '"' +
       (done ? ' disabled aria-label="Question ' + (i + 1) + ', judged"' : ' aria-label="Judge question ' + (i + 1) + '"') + '>' +
       (i + 1) + (done ? ' \u2713' : '') + '</button>';
@@ -3716,6 +3720,16 @@ function fmPaintJudge(v, d){
     fmTV('type');
     fmJudgeBits();
   });
+  if(frozen){
+    inp.disabled = true; $('fmNone').disabled = true;
+    v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=>{
+      fm.jq = Number(b.dataset.q); fmLastLoad(); fmTV('last'); paintFm(); saveSoon();
+    }));
+    d.innerHTML = '<button type="button" class="go" id="fmToRes">Fast Money Results</button>';
+    $('fmToRes').addEventListener('click', ()=>{ if(fm && fm.stage === 'last') fmEnd(false); });
+    fmJudgeBits();
+    return;
+  }
   v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=> fmJump(Number(b.dataset.q))));
   d.innerHTML = '<button type="button" class="go fmcommit" id="fmCommit">Commit</button>';
   $('fmCommit').addEventListener('click', fmCommit);
@@ -3723,7 +3737,7 @@ function fmPaintJudge(v, d){
 }
 // the parts that change while judging, painted without touching the text box
 function fmJudgeBits(){
-  const p = fm.p, q = fm.questions[fm.jq], empty = !fm.jt.trim(), locked = fmLocked();
+  const p = fm.p, q = fm.questions[fm.jq], empty = !fm.jt.trim(), locked = fmLocked(), frozen = fm.stage === 'last';
   const prior = p === 1 ? fm.judged[0][fm.jq] : null;
   const taken = prior && prior.pick >= 0 ? prior.pick : -2;
   const ul = $('fmAns');
@@ -3745,6 +3759,12 @@ function fmJudgeBits(){
   w.textContent = '\u2715 WRONG \u00b7 0';
   w.addEventListener('click', ()=>{ if(!fmLocked()){ fm.jpick = -1; fmJudgeBits(); } });
   li.appendChild(w); ul.appendChild(li);
+  if(frozen){                          // all judged: it can be looked at, not changed
+    ul.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    $('fmNone').classList.toggle('on', fm.jt === '-');
+    $('fmDim').hidden = true;
+    return;
+  }
 
   const inp = $('fmIn');
   inp.classList.toggle('need', empty);
@@ -3775,7 +3795,16 @@ function fmAfterCommit(){
   const next = fmFirstOpen(fm.p);
   if(next >= 0){ fm.jq = next; fm.jt = ''; fm.jpick = null; fmTV('judge'); paintFm(); return; }
   if(fm.p === 0){ fm.p = 1; fm.stage = 'send'; fm.qi = 0; fmTV('cover'); paintFm(); return; }
-  fmEnd(false);
+  // all judged and the target missed: the judging screen stays, frozen, until the host shows the results
+  fm.stage = 'last';
+  fmLastLoad();
+  fmTV('last');
+  paintFm();
+}
+// the judging screen after the last answer shows what was committed for the question in view
+function fmLastLoad(){
+  const j = fm.judged[fm.p][fm.jq];
+  fm.jt = j ? j.t : ''; fm.jpick = j ? j.pick : null;
 }
 
 /* ---- the end of it ---- */
@@ -3820,7 +3849,7 @@ function fmPaintWon(v, d){
 function fmPaintLost(v, d){
   const short = fm.target - fmTotal();
   v.innerHTML =
-    '<div class="fmres lost"><small>TARGET ' + fm.target + '</small><b>So close!</b><strong>' + fmTotal() + '</strong><p>' +
+    '<div class="fmres lost"><small>TARGET ' + fm.target + '</small><b>Fast Money Results</b><strong>' + fmTotal() + '</strong><p>' +
       short + ' short of the target</p></div>' +
     '<p class="fmnote">The ending music plays on the TV. <b>Next</b> goes to the thank-you screen.</p>' +
     fmProgress();
@@ -3926,7 +3955,7 @@ function saveGame(){
   if(!inGame() || !current) return;
   const snap = {
     v: 1, at: Date.now(), screen: fm ? 'fm' : $('live').hidden ? 'pick' : 'live',
-    fm: fm ? Object.assign({}, fm, { running: false, left: fm.running ? Math.max(0, (fm.endsAt - performance.now()) / 1000) : fm.left }) : null,
+    fm: fm ? Object.assign({}, fm, { running: false, left: fm.running ? Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND) : fm.left }) : null,
     game: game ? Object.assign({}, game, { live: undefined }) : game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
     phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries, faceFirst,
