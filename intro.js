@@ -23,6 +23,7 @@ const GameIntro = (() => {
   const CREAM = [255, 246, 230], SUN = [255, 201, 60], SKY = [56, 168, 255], ROSE = [255, 87, 180];
   const BASES = [[46, 28, 99], [66, 42, 140], [84, 56, 176], [52, 70, 168], [38, 30, 92]];
 
+  let still = 0;                   // the time of the frame a still backdrop holds, or 0 while animating
   let run = 0, cv = null, g = null, W = 0, H = 0, dpr = 1, t0 = 0, leaveAt = Infinity, fadeBase = 0, ambient = false;
   let cell = 20, cols = 0, rows = 0, tiles = [], sparks = [], bits = [], glitter = [];
 
@@ -276,8 +277,10 @@ const GameIntro = (() => {
 
   /* It runs until it is hidden, replaced or has finished leaving. Given a
      canvas of its own and ambient = true it is only the backdrop: the settled
-     wall and drifting beams, with no title burst, for the round cards and the
-     winner screen. */
+     wall and the beams, with no title burst, for the round cards, the Fast
+     Money card and the winner screen. Those hold one still frame: the lights
+     steady, nothing redrawn every frame, so the TV has all its power for the
+     confetti and the cards. Only the opening title card moves. */
   function play(canvasId, isAmbient){
     cv = document.getElementById(canvasId || 'gintroC');
     g = cv.getContext('2d');
@@ -290,7 +293,13 @@ const GameIntro = (() => {
     size();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     t0 = performance.now() - (reduced || ambient ? CALM * 1000 : 0);
-    if(reduced){ draw(t0 + CALM * 1000 + 600); return; }
+    still = 0;
+    if(reduced || ambient){
+      still = t0 + CALM * 1000 + 600;
+      draw(still);
+      cv.classList.remove('still'); void cv.offsetWidth; cv.classList.add('still');   // a soft fade in instead
+      return;
+    }
     const step = now => {
       if(r !== run || cv.parentElement.hidden) return;
       draw(now);
@@ -304,7 +313,11 @@ const GameIntro = (() => {
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) draw(t0 + (leaveAt + OUT) * 1000);
   }
   function stop(){ run++; }
-  addEventListener('resize', () => { if(cv && !cv.parentElement.hidden) size(); });
+  addEventListener('resize', () => {
+    if(!cv || cv.parentElement.hidden) return;
+    size();
+    if(still) draw(still);
+  });
 
   return { play, leave, stop, HIT };
 })();
