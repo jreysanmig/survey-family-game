@@ -99,7 +99,8 @@ is in [`docs/turn-flow-plan.md`](docs/turn-flow-plan.md).
 
 ## Fast Money
 
-A bonus round after the winner card, on by default. The overview screen of New
+A bonus round after the winner card, on by default: the last round's button reads
+**Fast Money** instead of Finish the game. The overview screen of New
 game / Edit game has a **Fast Money** switch, the target (150 to 300, default
 200), each player's clock (default 20 s and 25 s, tap to cycle) and five
 questions, edited with the same round editor (no Worth). The settings ride on
@@ -126,8 +127,8 @@ questions, edited with the same round editor (no Worth). The settings ride on
   phone only; **Next** goes to the thank-you screen. Missing the target stamps
   FAST MONEY / RESULTS, each player's score and the total over the board to the "so close" trombone, then the ending loop.
 - The thank-you card (scores and the Fast Money result) takes six seconds to
-  come in, then **Finish the game** stops the music and returns to the games
-  list. Buzzer phones show "Fast Money: no buzzing" for the whole round.
+  come in, then **Finish the game** stops the music, sends the TV back to its QR
+  screen and returns to the games list. Buzzer phones show "Fast Money: no buzzing" for the whole round.
 - The phone sends the whole picture in every `fm` message, so a reloaded TV
   redraws it, and a reloaded phone resumes where it was, paused.
 
@@ -181,8 +182,8 @@ else dismisses, that one press of OK on the TV remote turns the sound on.
 Fast Money uses four files in `sfx/`: `fm-questions.mp3` under the clock,
 `fm-judging.mp3` under the judging (`fm-drumroll.mp3` instead once the total is
 within 50 of the target), and `fm-soclose.mp3` when the target is missed. The
-ending music after it is the title card's groove, rendered offline once and
-looped seamlessly.
+ending music after it is the winner screen's loop, `win.mp3` (without it, the
+title groove rendered offline as a seamless loop).
 
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
 instead of the synthesised buzzer. The right-answer chime and the bed stay synthesised —

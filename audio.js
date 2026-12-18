@@ -1,4 +1,8 @@
-/* All sound is synthesised with Web Audio — no files, nothing to license.
+/* Most sound is synthesised with Web Audio. The opening title music is a
+   recording (sfx/intro.mp3), as are the round sting (sfx/round.mp3) and the
+   winner loop (sfx/win.mp3), the ROUND WON music (sfx/won.mp3), the
+   CHANCE TO STEAL riff (sfx/steal.mp3) and the correct answer chime
+   (sfx/correct.mp3); wrong.mp3 / fanfare.mp3 are used when present.
    A looping quiz-bee bed, a boxing-bell "ding ding" for every reveal, a buzzer for wrong.
    Browsers block audio until someone interacts, so start() must run from a tap. */
 
@@ -9,11 +13,13 @@ const Sound = (() => {
   /* Recorded effects, when they exist. Drop an mp3 at one of these paths and it
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
-  const CLIPS = { wrong: 'sfx/wrong.mp3', fanfare: 'sfx/fanfare.mp3',
+  const CLIPS = { wrong: 'sfx/wrong.mp3', correct: 'sfx/correct.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
+                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3',
     // Fast Money: the beds under the questions and the judging, the drum roll near the target, the miss
     fmQuestions: 'sfx/fm-questions.mp3', fmJudging: 'sfx/fm-judging.mp3',
     fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3' };
   const buffers = {};
+  let clipsDone = false;
 
   async function loadClips(){
     await Promise.all(Object.entries(CLIPS).map(async ([name, path]) => {
@@ -24,6 +30,55 @@ const Sound = (() => {
         buffers[name] = await ctx.decodeAudioData(bytes);
       } catch (err) { /* fall through to the synth */ }
     }));
+    clipsDone = true;
+    // the title card asked for its music while the file was still loading
+    if(introWait && buffers.intro){ introWait = false; playIntro(); }
+    else if(!buffers.intro) prepIntro();          // no recording: build the synthesised one
+    if(winWanted && on){ if(!startWin()) winFallback(); }
+  }
+
+  /* The winner screen's music: sfx/win.mp3, eight bars at 100 bpm that loop
+     with no gap until the screen changes. The decoder can leave a few
+     milliseconds of silence at the front of an mp3, so the loop starts at
+     the first sound and runs for exactly the loop's own length. */
+  const WIN_LEN = 19.185;
+  let winSrc = null, winGain = null, winWanted = false, winFell = false;
+  function winLead(buf){
+    const d = buf.getChannelData(0), max = Math.min(d.length, Math.floor(buf.sampleRate * .08));
+    let lead = 0;
+    while(lead < max && Math.abs(d[lead]) < .002) lead++;
+    return lead / buf.sampleRate;
+  }
+  function startWin(){
+    const buf = buffers.win;
+    if(winSrc) return true;
+    if(!ctx || !buf) return false;
+    const from = winLead(buf);
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; src.loop = true;
+    src.loopStart = from;
+    src.loopEnd = Math.min(buf.duration, from + WIN_LEN);
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(.75, ctx.currentTime + .15);
+    src.connect(g); g.connect(master);
+    src.start(0, from);
+    winSrc = src; winGain = g;
+    return true;
+  }
+  function stopWin(seconds){
+    if(!winSrc) return;
+    const t = ctx.currentTime, g = winGain.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + seconds);
+    winSrc.stop(t + seconds + .05);
+    winSrc = null; winGain = null;
+  }
+  // no recording: the old one-off fanfare, once per winner screen
+  function winFallback(){
+    if(winFell) return;
+    winFell = true;
+    api.fanfare();
   }
 
   function playClip(name, duckFor){
@@ -505,16 +560,20 @@ const Sound = (() => {
     fadeLoop(.35);
     loopName = name;
     if(!name || !on) return;
-    const buf = name === 'ending' ? endBuf : buffers[name];
+    // the ending is the winner screen's band loop; without win.mp3, the title groove rendered as a loop
+    const win = name === 'ending' && buffers.win;
+    const buf = win ? buffers.win : name === 'ending' ? endBuf : buffers[name];
     if(!buf){ if(name === 'ending') prepEnding(); return; }
     stopMusic();
     const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
     src.buffer = buf; src.loop = true;
-    if(name === 'ending'){ src.loopStart = buf.duration / 2; src.loopEnd = buf.duration; }
+    let from = 0;
+    if(win){ from = winLead(buf); src.loopStart = from; src.loopEnd = Math.min(buf.duration, from + WIN_LEN); }
+    else if(name === 'ending'){ from = buf.duration / 2; src.loopStart = from; src.loopEnd = buf.duration; }
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(LOOP_LEVEL[name] || .7, t + .25);
     src.connect(g); g.connect(master);
-    src.start(t, name === 'ending' ? buf.duration / 2 : 0);
+    src.start(t, from);
     loopSrc = src; loopGain = g;
   }
 
@@ -537,17 +596,18 @@ const Sound = (() => {
     catch (err) { introJob = false; }
   }
   function playIntro(){
-    if(!ctx || !introBuf) return;
-    const late = ctx.currentTime - introAsk;                 // rendered after the card began: join it in progress
-    if(late > introBuf.duration - .5) return;
+    const buf = buffers.intro || introBuf;                   // the recording when there is one
+    if(!ctx || !buf) return;
+    const late = ctx.currentTime - introAsk;                 // loaded after the card began: join it in progress
+    if(late > buf.duration - .5) return;
     const src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = introBuf; g.gain.value = 1;
+    src.buffer = buf; g.gain.value = buffers.intro ? .9 : 1;
     src.connect(g); g.connect(master);
     introOut = g;
     src.start(0, Math.max(0, late));
   }
 
-  return {
+  const api = {
     get enabled(){ return on; },
     get started(){ return started; },
 
@@ -556,10 +616,10 @@ const Sound = (() => {
       if(!ensure()) return false;
       if(ctx.state === 'suspended') ctx.resume();
       started = true;
+      // builds the synthesised intro if sfx/intro.mp3 is missing; a loop asked for while loading starts once it is in
       loadClips().then(()=>{ if(loopName && !loopSrc) { const n = loopName; loopName = null; startLoop(n); } });
       if(on && bedWanted && !loopName) startMusic();
-      prepIntro();
-      setTimeout(prepEnding, 4000);            // after the title's render, so the two don't fight
+      setTimeout(()=>{ if(clipsDone && !buffers.win) prepEnding(); }, 4000);   // Fast Money's ending, only without win.mp3
       return true;
     },
 
@@ -577,8 +637,18 @@ const Sound = (() => {
         if(ctx.state === 'suspended') ctx.resume();
         if(loopName){ const n = loopName; loopName = null; startLoop(n); }
         else if(bedWanted) startMusic();
-      } else { stopMusic(); fadeLoop(.2); }
+        if(winWanted) startWin();
+      } else { stopMusic(); fadeLoop(.2); stopWin(.2); }
       return on;
+    },
+
+    /* the winner screen: true starts the loop (or the fanfare if there is
+       no recording), false fades it out */
+    win(wanted){
+      winWanted = !!wanted;
+      if(!winWanted){ winFell = false; if(ctx) stopWin(.8); return; }
+      if(!ctx || !started || !on) return;
+      if(!startWin() && clipsDone) winFallback();
     },
 
     /* Fast Money: one loop at a time ('fmQuestions', 'fmJudging', 'fmDrumroll',
@@ -618,14 +688,13 @@ const Sound = (() => {
     },
     buzzVoice,
 
-    /* A reveal: "ding ding!", the bell that starts a round in the boxing ring,
-       with a little magic on top. Each strike is a struck metal bell (partials
-       that are not whole multiples of each other, which is what makes it ring
-       like metal) plus a sparkle of high bells that glides upward. A recorded
-       clip, if installed, takes its place. */
+    /* A reveal: sfx/correct.mp3, two notes on a struck metal bar going up
+       (C, then the G above it 0.16 s later) that ring with a shimmer in a
+       soft reverb. It is made by tools/make-chime.py. Without the file, the
+       synthesised "ding ding!" below plays instead. */
     correct(){
       if(!ctx || !on) return;
-      if(playClip('correct', 2.2)) return;
+      if(playClip('correct', 2.8)) return;
       duck(2);
       const t = ctx.currentTime;
       // twice as loud as before; a soft clipper keeps the peaks under full scale
@@ -795,19 +864,18 @@ const Sound = (() => {
       blip(urgent ? 920 : 620, t, 0.05, 'triangle', urgent ? 0.2 : 0.11);
     },
 
-    /* The opening title, about six and a half seconds, cut to the picture
-       in intro.js: four lamps switching on, a drum roll and a rising sweep
-       while the beams search, the hit as the name lands, then an upbeat
-       game-show groove (four-on-the-floor, claps, bass, brass, a trumpet
-       line over warm strings) with the room clapping and cheering, closing on
-       one big chord. Everything runs through a hall reverb so it sounds
-       like a studio and not a speaker. All synthesised. */
+    /* The opening title, about nine seconds: sfx/intro.mp3, a big band and
+       marching band fanfare with the studio audience cheering. A snare roll
+       and brass build while the beams search, the brass hit at ANIM.GAMEHIT
+       as the name lands, then the groove and one big closing chord. If the
+       file is missing, the synthesised version (buildIntro) plays instead,
+       cut to the same hit. */
     gameIntro(){
       if(!ctx || !on) return;
-      duck(6.8);
+      duck(9.2);
       introAsk = ctx.currentTime;
-      if(introBuf) playIntro();
-      else { introWait = true; prepIntro(); }
+      if(buffers.intro || introBuf) playIntro();
+      else { introWait = true; if(clipsDone) prepIntro(); }
     },
 
     // the title card clearing for Round 1: whatever is still playing fades away
@@ -820,9 +888,12 @@ const Sound = (() => {
       introOut = null;
     },
 
-    // the card between rounds: a short rising sting, no crowd
+    /* the card between rounds: sfx/round.mp3, four seconds of the title
+       music's band (three brass hits on the beat, the crowd cheering) when
+       it is there, or a short synthesised rising sting */
     roundIntro(){
       if(!ctx || !on) return;
+      if(playClip('round', 4.2)) return;
       duck(1.6);
       const t = ctx.currentTime;
       [392.00, 523.25, 659.25, 783.99].forEach((f, i) => {
@@ -860,6 +931,23 @@ const Sound = (() => {
       });
     },
 
+    /* ROUND WON: sfx/won.mp3, the title music from its brass hit, with the
+       groove, the cheering and the closing chord, for as long as the card
+       and the points counting over. Without it, the fanfare when the board
+       was cleared or the soft chime when it was not. */
+    roundWon(cleared){
+      if(!ctx || !on) return;
+      if(playClip('won', 4.6)) return;
+      if(cleared) api.fanfare(); else api.roundEnd();
+    },
+
+    // CHANCE TO STEAL: sfx/steal.mp3, three seconds of a brass riff and the crowd, or the round sting
+    steal(){
+      if(!ctx || !on) return;
+      if(playClip('steal', 3.2)) return;
+      api.roundIntro();
+    },
+
     // soft chime when a round ends without the board being cleared
     roundEnd(){
       if(!ctx || !on) return;
@@ -869,4 +957,5 @@ const Sound = (() => {
         blip(f, t + i * 0.09, 0.8, 'sine', 0.34));
     }
   };
+  return api;
 })();

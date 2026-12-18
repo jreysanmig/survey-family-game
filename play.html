@@ -111,7 +111,8 @@ label .opt{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
 .buzzed button{width:auto;flex:none;margin-left:auto;padding:8px 12px;font-size:13px;
   background:rgba(255,255,255,.18);color:#fff}
 .cam{margin-top:12px;position:relative;background:#000;aspect-ratio:1;display:grid;place-items:center}
-.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam{overflow:hidden;touch-action:none}
+.cam video{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
 .cam .frame{position:absolute;inset:16%;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
 .cam .stop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:auto;
   padding:9px 18px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
@@ -1190,6 +1191,38 @@ function loadQrLib(){
 
 if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('scanBtn').hidden = false;
 
+/* Pinch on the camera zooms the camera, not the page. Phones that let the
+   browser set the lens zoom use that; the rest get a digital zoom of the
+   middle of the picture, which is also what the scanner reads. */
+let camDigital = 1;
+function camZoomInit(video){
+  camDigital = 1;
+  video.style.transform = '';
+  const track = camStream && camStream.getVideoTracks()[0];
+  const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+  const hw = caps && caps.zoom ? caps.zoom : null;
+  let z = hw ? (track.getSettings().zoom || hw.min) : 1;
+  const lo = hw ? hw.min : 1, hi = hw ? Math.min(hw.max, hw.min * 8) : 4;
+  const apply = ()=>{
+    z = Math.max(lo, Math.min(hi, z));
+    if(hw) track.applyConstraints({ advanced: [{ zoom: z }] }).catch(()=>{});
+    else { camDigital = z; video.style.transform = 'scale(' + z + ')'; }
+  };
+  const box = $('cam'), pts = new Map();
+  let d0 = 0, z0 = z;
+  const dist = ()=>{ const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  box.onpointerdown = e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if(pts.size === 2){ d0 = dist(); z0 = z; } };
+  box.onpointermove = e => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if(pts.size === 2 && d0){ z = z0 * dist() / d0; apply(); }
+  };
+  box.onpointerup = box.onpointercancel = e => { pts.delete(e.pointerId); d0 = 0; };
+  box.onwheel = e => { e.preventDefault(); z *= e.deltaY < 0 ? 1.1 : 1 / 1.1; apply(); };
+  // Safari's own pinch gesture on iPhone
+  box.addEventListener('gesturestart', e => e.preventDefault());
+}
+
 $('scanBtn').addEventListener('click', async ()=>{
   try { await loadQrLib(); }
   catch (err) {
@@ -1211,6 +1244,7 @@ $('scanBtn').addEventListener('click', async ()=>{
   video.srcObject = camStream;
   await video.play().catch(()=>{});
   $('cam').hidden = false;
+  camZoomInit(video);
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -1220,7 +1254,10 @@ $('scanBtn').addEventListener('click', async ()=>{
       // a quarter-size frame is plenty for a QR and keeps an old phone smooth
       const w = canvas.width = Math.min(480, video.videoWidth);
       const h = canvas.height = Math.round(video.videoHeight * (w / video.videoWidth));
-      ctx.drawImage(video, 0, 0, w, h);
+      // digital zoom crops the same middle part the host is looking at
+      const z = camDigital > 1 ? camDigital : 1;
+      const sw = video.videoWidth / z, sh = video.videoHeight / z;
+      ctx.drawImage(video, (video.videoWidth - sw) / 2, (video.videoHeight - sh) / 2, sw, sh, 0, 0, w, h);
       const found = qrLib(ctx.getImageData(0, 0, w, h).data, w, h,
         { inversionAttempts: 'dontInvert' });
       if(found && found.data && connectTo(found.data)) return;
@@ -1589,6 +1626,7 @@ function resetRound(){
   strikeCap = (game && game.strikes) || STRIKE_LIMIT;
   mult = game ? roundMult(roundIx) : 1;
   showAnswers = true;
+  unwinner();
   $('mScore').textContent = 0;
   $('next').hidden = true;
   $('revealAll').hidden = true;
@@ -1596,9 +1634,9 @@ function resetRound(){
   stopTimer(true);
 }
 
-/* After the round card has had its moment the board goes up on its own, with
-   the question hidden and the buzzers live. Start Face-off waits for that, then
-   puts the question up. */
+/* The round card stays on the TV until the host taps Start Face-off. Only then
+   does the board go up, with the question hidden and the buzzers live. The
+   button wakes once the card has had its moment. */
 const INTRO_MS = ANIM.INTRO;
 let boardUp = false, boardTimer = null;
 let titleUp = false;        // the opening title card is on the TV, waiting for Start Round 1
@@ -1623,36 +1661,23 @@ function armBoard(){
   boardUp = false;
   clearTimeout(boardTimer);
   startReady(false);
-  boardTimer = setTimeout(()=>{
-    if(!current) return;
-    if(!$('pick').hidden){
-      resetRound();
-      pushBoard();
-      sendTeams();
-      startReady(true);
-    } else if(!$('live').hidden && phase === 'faceoff' && !boardUp){   // Round 1, started from the title card
-      pushBoard();
-      sendTeams();
-    }
-  }, INTRO_MS + introLead);
+  boardTimer = setTimeout(()=>{ if(current) startReady(true); }, INTRO_MS + introLead);
   introLead = 0;
 }
 
-/* The title card waits on the TV for Start Round 1. That clears it, Round 1's
-   card plays, and the phone goes straight to the face-off with everything
-   locked until the board is up (the busy lock follows the TV's clock). */
+/* The title card waits on the TV for Start Round 1. That clears it and Round
+   1's card plays, and then this same button becomes Start Face-off. */
 $('start').addEventListener('click', ()=>{
   if($('start').disabled) return;
   if(titleUp){
     titleUp = false;
     introLead = ANIM.GAMEOUT;
     sendIntro(true);
-    resetRound();
-    faceoff();
+    saveSoon();
     return;
   }
   clearTimeout(boardTimer);
-  if(!boardUp){ resetRound(); pushBoard(); sendTeams(); }   // e.g. after a reload
+  resetRound(); pushBoard(); sendTeams();
   faceoff();
 });
 function faceoff(){
@@ -1752,6 +1777,7 @@ function paintDock(){
     const left = unrevealed().length;
     $('revealNext').hidden = $('revealAll').hidden = left === 0;
     $('next').hidden = left > 0;
+    if(!left && lastRound()) armWinner();
   }
 }
 ['pick', 'live', 'list'].forEach(id =>
@@ -2022,7 +2048,7 @@ function award(team, how){
        how === 'kept' ? teamLabel(team) + ' keeps the board. ' :
        'Board cleared! ') + teamLabel(team) + ' +' + points + sum, 'good');
   const last = game && roundIx + 1 >= game.rounds.length;
-  $('next').textContent = last ? 'Finish the game' : 'Next round';
+  $('next').textContent = last ? (fmIsNext() ? 'Fast Money' : 'Finish the game') : 'Next round';
   $('next').hidden = false;
   $('guess').blur();
   paintLive();
@@ -2142,9 +2168,11 @@ $('guessForm').addEventListener('submit', e=>{
   if(pending) say('Typed "' + raw + '": matches "' + a.t + '".', 'note');
 });
 
-/* Between rounds the TV shows what is coming next. After the last round it
-   shows who won. */
+/* Between rounds the TV shows what is coming next. After the last round the
+   TV is already showing who won (see showWinner), and this ends the game. */
 $('next').addEventListener('click', ()=>{
+  if($('next').disabled) return;
+  if(winnerUp){ finishGame(); return; }
   stopTimer(true);
   phase = 'idle';
   boardUp = false;
@@ -2163,20 +2191,55 @@ $('next').addEventListener('click', ()=>{
   finishGame();
 });
 
+/* The last round, once every answer is on the board: the TV goes to the
+   winner screen by itself, after whatever it is still showing. The title
+   music plays there once, and Finish the game stays locked until it ends. */
+let winnerUp = false, winnerTimer = null;
+const winnerOf = () => teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
+function lastRound(){ return !!game && roundIx + 1 >= game.rounds.length; }
+function armWinner(){
+  if(winnerUp || winnerTimer) return;
+  winnerTimer = setTimeout(sendWinner, Math.max(0, busyUntil - Date.now()) + 400);
+}
+function sendWinner(){
+  winnerTimer = null;
+  if(winnerUp || phase !== 'done' || !lastRound() || unrevealed().length) return;
+  winnerUp = true;
+  const w = winnerOf();
+  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: gameTitle(game) });
+  say(w === null ? 'It\u2019s a tie! The winner screen is on the TV.'
+                 : teamLabel(w) + ' win! The winner screen is on the TV.', 'good');
+  const b = $('next');
+  b.disabled = true;
+  setTimeout(()=>{ b.disabled = false; }, ANIM.WINNER);
+}
+function unwinner(){
+  clearTimeout(winnerTimer); winnerTimer = null;
+  winnerUp = false;
+  $('next').disabled = false;
+}
+
+// the last round leads to Fast Money when the game has it on
+function fmIsNext(){ const f = game ? fmOf(game) : null; return !!(f && f.on); }
+
+// Finish the game: it is over, and the TV goes back to its QR screen
 function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
-  const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
-  room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
+  const w = winnerOf();
+  const shown = winnerUp;
+  unwinner();
+  phase = 'idle';
   // a game with the bonus round goes on to it from the winner card
   const f = game ? fmOf(game) : null;
   if(f && f.on){
+    if(!shown) room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
     game.fastMoney = f;
-    phase = 'idle';
     fmBegin(w, f);
     return;
   }
   endGame();
-  gameOver = true;                    // the winner screen stays up on the TV
+  room.send('lobby', {});
+  gameOver = true;                    // lobby already sent
   showGames();
   gameOver = false;
   $('gamesNote').textContent = w === null
@@ -2239,7 +2302,7 @@ function syncTV(){
 }
 
 function undo(){
-  if(isBusy()) return;
+  if(isBusy() || winnerUp) return;      // the winner screen is up: the game is decided
   const s = undoStack.pop();
   if(!s) return;
   if(tTimer !== null) stopTimer();
@@ -3791,7 +3854,8 @@ function fmQuit(played){
   if(played) fmTV('finish');
   fmStop();
   endGame();
-  gameOver = true;
+  room.send('lobby', {});             // the TV goes back to its QR screen, as after any game
+  gameOver = true;                    // lobby already sent
   showGames();
   gameOver = false;
   const result = w === null
@@ -3957,7 +4021,7 @@ function applySnapshot(s){
     }
     if(phase === 'done'){
       const last = game && roundIx + 1 >= game.rounds.length;
-      $('next').textContent = last ? 'Finish the game' : 'Next round';
+      $('next').textContent = last ? (fmIsNext() ? 'Fast Money' : 'Finish the game') : 'Next round';
       $('next').hidden = false;
     }
     paintLive();

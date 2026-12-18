@@ -5,8 +5,8 @@
 
    The timeline matches Sound.gameIntro():
      0.0 s   the room is dark, the four lamps switch on one by one
-     0.6 s   the beams search the stage
-     1.6 s   the hit: the beams lock onto the title, a flash, a ring of light
+     0.6 s   the beams search the stage while the band builds
+     3.58 s  the hit (ANIM.GAMEHIT, the brass hit in sfx/intro.mp3): the beams lock onto the title, a flash, a ring of light
              rolls across the wall, the name lands and the pixels burst out
      after   the card holds until the host starts Round 1: the name breathes,
              the beams drift slowly around it and a few sparkles keep catching
@@ -78,6 +78,21 @@ const GameIntro = (() => {
   }
 
   const gone = t => t <= leaveAt ? 1 : 1 - smooth(leaveAt, leaveAt + OUT * .85, t);
+
+  /* Trace a cone from the lamp at (sx, sy) to an oval centred on (tx, ty)
+     with radii rx, ry. The two sides meet the oval where they are tangent to
+     it, and the path follows the oval's far side between them. */
+  function cone(sx, sy, tx, ty, rx, ry){
+    const u = (sx - tx) / rx, v = (sy - ty) / ry, d = Math.hypot(u, v);
+    g.beginPath();
+    if(d <= 1){ g.ellipse(tx, ty, rx, ry, 0, 0, 6.2832); return; }   // the lamp inside its own pool
+    const mid = Math.atan2(v, u), half = Math.acos(1 / d);
+    const a1 = mid - half, a2 = mid + half;
+    g.moveTo(sx, sy);
+    g.lineTo(tx + rx * Math.cos(a2), ty + ry * Math.sin(a2));
+    g.ellipse(tx, ty, rx, ry, 0, a2, a1 + 6.2832, false);
+    g.closePath();
+  }
 
   function draw(now){
     const t = (now - t0) / 1000;
@@ -152,22 +167,31 @@ const GameIntro = (() => {
     for(const b of beams){
       if(!b.p) continue;
       const vx = b.tx - b.sx, vy = b.ty - b.sy, vl = Math.hypot(vx, vy);
-      const nx = -vy / vl, ny = vx / vl;
-      [1, .84, .68, .52, .38, .25, .14].map(w => [w, .034]).forEach(([wide, alpha]) => {
-        const half = b.r * 1.15 * wide;
+      const c = b.l.col.join(',');
+      /* The beam is a cone from the lamp to an oval pool on the wall: the
+         sides run from the lamp to the two points where they touch the oval,
+         and the far side follows the oval round, so the base is curved and
+         never a flat cut. */
+      [1, .84, .68, .52, .38, .25, .14].forEach(wide => {
+        const rx = b.r * 1.15 * wide, ry = rx * .72;
         const grad = g.createLinearGradient(b.sx, b.sy, b.tx, b.ty);
-        const c = b.l.col.join(',');
-        grad.addColorStop(0, 'rgba(' + c + ',' + (alpha * 2.2 * b.p) + ')');
-        grad.addColorStop(.7, 'rgba(' + c + ',' + (alpha * b.p) + ')');
-        grad.addColorStop(1, 'rgba(' + c + ',' + (alpha * .6 * b.p) + ')');
+        grad.addColorStop(0, 'rgba(' + c + ',' + (.075 * b.p) + ')');
+        grad.addColorStop(.7, 'rgba(' + c + ',' + (.034 * b.p) + ')');
+        grad.addColorStop(1, 'rgba(' + c + ',' + (.02 * b.p) + ')');
         g.fillStyle = grad;
-        g.beginPath();
-        g.moveTo(b.sx - nx * 4, b.sy - ny * 4);
-        g.lineTo(b.sx + nx * 4, b.sy + ny * 4);
-        g.lineTo(b.tx + nx * half, b.ty + ny * half);
-        g.lineTo(b.tx - nx * half, b.ty - ny * half);
-        g.closePath(); g.fill();
+        cone(b.sx, b.sy, b.tx, b.ty, rx, ry);
+        g.fill();
       });
+      // the pool where it lands: a soft oval of light on the wall
+      const pr = b.r * 1.25;
+      g.save(); g.translate(b.tx, b.ty); g.scale(1, .72);
+      const pool = g.createRadialGradient(0, 0, 0, 0, 0, pr);
+      pool.addColorStop(0, 'rgba(' + c + ',' + (.16 * b.p) + ')');
+      pool.addColorStop(.55, 'rgba(' + c + ',' + (.08 * b.p) + ')');
+      pool.addColorStop(1, 'rgba(' + c + ',0)');
+      g.fillStyle = pool;
+      g.beginPath(); g.arc(0, 0, pr, 0, 6.2832); g.fill();
+      g.restore();
       // the lamp itself, a hot point at the top
       const lamp = g.createRadialGradient(b.sx, 0, 0, b.sx, 0, H * .12);
       lamp.addColorStop(0, 'rgba(255,255,255,' + (.75 * b.p) + ')');
