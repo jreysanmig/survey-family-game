@@ -300,7 +300,12 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .win{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(18px,3vh,40px);text-align:center}
 .win .w{font-family:var(--font-display);color:var(--cream);font-size:clamp(40px,8.5vw,150px);
-  line-height:1;animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both}
+  line-height:1;animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) both;
+  /* the round card's ink outline and shadow */
+  --o:clamp(3px,.045em,9px);
+  text-shadow:var(--o) 0 0 var(--ink),calc(-1*var(--o)) 0 0 var(--ink),0 var(--o) 0 var(--ink),0 calc(-1*var(--o)) 0 var(--ink),
+    var(--o) var(--o) 0 var(--ink),calc(-1*var(--o)) var(--o) 0 var(--ink),var(--o) calc(-1*var(--o)) 0 var(--ink),calc(-1*var(--o)) calc(-1*var(--o)) 0 var(--ink),
+    0 calc(var(--o)*3) 0 var(--ink)}
 .win .w em{display:block;font-style:normal;font-size:.42em;letter-spacing:.14em;color:var(--sun);margin-top:.25em}
 .win .sc{display:flex;gap:clamp(20px,3vw,60px);animation:fadeUp .5s ease-out .5s both}
 .win .sc div{display:flex;flex-direction:column;align-items:center;gap:10px}
