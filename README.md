@@ -127,7 +127,7 @@ replaying its entrance, and **Play Fast Money** moves on to Player 1.
   keyword (required) or tap **No answer** (records "-" and picks Wrong), tap the
   matching answer or Wrong (under "Tap the answer or tap wrong"), then **Commit**.
   Until a keyword is typed only the question and the box are lit; once it is,
-  only the answer list and Wrong are, in a gold glow, until one is tapped. The TV shows the typed text as it is
+  the box stays editable and the answer list and Wrong light up in a gold glow, until one is tapped. The TV shows the typed text as it is
   typed and the points blinking "?", then counts them up. Player 1's answer is
   greyed out and cannot be picked on Player 2's turn. Player 1's column stays
   covered on the TV while Player 2 plays.
