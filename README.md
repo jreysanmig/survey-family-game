@@ -52,7 +52,7 @@ pieces, that turns over as it falls, darkening edge-on and flashing white as
 it faces the light, plus fine glitter, curls of ribbon and the odd four-point
 glint. It showers over the winner screen and a cleared board, bursts out of
 the ROUND WON banner, and keeps falling on the Fast Money win and thank-you
-screens (lighter on the thank-you card).
+screens, as a light fall (lighter still on the thank-you card).
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
 board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an
