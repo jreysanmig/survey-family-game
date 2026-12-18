@@ -6,8 +6,9 @@ const SUPABASE_URL = 'https://yzlvhbeqylcthrxyeakl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GSZvIQy0S7SVlBxuW49gxg_EHOwKyr8';
 
 /* One second on every game clock, in real milliseconds. The clocks show the
-   usual numbers but run half as slow again, so players have a little longer. */
-const CLOCK_SECOND = 1500;
+   usual numbers but each second lasts 1.3 real ones, so players have a little
+   longer. */
+const CLOCK_SECOND = 1300;
 
 /* How long each TV animation holds the stage. The TV plays them one after
    another and the phone locks its buttons for the same time, so both read from
