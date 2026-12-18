@@ -97,6 +97,40 @@ off again when they load (`host.js`).
 The plan for automated turns (face-off, play or pass, strikes, steal, award)
 is in [`docs/turn-flow-plan.md`](docs/turn-flow-plan.md).
 
+## Fast Money
+
+A bonus round after the winner card, on by default. The overview screen of New
+game / Edit game has a **Fast Money** switch, the target (150 to 300, default
+200), each player's clock (default 20 s and 25 s, tap to cycle) and five
+questions, edited with the same round editor (no Worth). The settings ride on
+`_game.fastMoney` with the team names. A tie asks which team plays.
+
+- Two players from the team answer the same five questions. Their combined
+  total wins at the target.
+- **Read first.** Each turn opens with the clock stopped and everything dimmed
+  except the question and **Start the timer**, so the host reads question 1
+  before any time is lost.
+- **No typing while the clock runs.** The host taps **Next** (they said
+  something), **Pass** (it comes back after question 5) and pause. For Player 2,
+  **Repeat** sounds the double buzzer and shows TRY AGAIN on the TV when they say
+  what Player 1 said.
+- **Judging after the clock**, one question at a time: pick its number, type a
+  keyword (required) or tap **No answer** (records "-" and picks Wrong), tap the
+  matching answer or Wrong, then **Commit**. The TV shows the typed text as it is
+  typed and the points blinking "?", then counts them up. Player 1's answer is
+  greyed out and cannot be picked on Player 2's turn. Player 1's column stays
+  covered on the TV while Player 2 plays.
+- Reaching the target ends it straight away: the title music plays (the host's
+  buttons are locked meanwhile), then the ending loop, with confetti that does
+  not stop. **Reveal next** shows the unjudged questions' top answers on the
+  phone only; **Next** goes to the thank-you screen. Missing the target plays
+  the "so close" trombone, then the ending loop.
+- The thank-you card (scores and the Fast Money result) takes six seconds to
+  come in, then **Finish the game** stops the music and returns to the games
+  list. Buzzer phones show "Fast Money: no buzzing" for the whole round.
+- The phone sends the whole picture in every `fm` message, so a reloaded TV
+  redraws it, and a reloaded phone resumes where it was, paused.
+
 ## Rooms, reloads and resuming
 
 - The board shows its room code small in the top corner.
@@ -144,6 +178,12 @@ button that mutes and unmutes the TV, greyed out until the TV reports it is
 unlocked. Until then a (?) beside it explains, in a popup that a tap anywhere
 else dismisses, that one press of OK on the TV remote turns the sound on.
 
+Fast Money uses four files in `sfx/`: `fm-questions.mp3` under the clock,
+`fm-judging.mp3` under the judging (`fm-drumroll.mp3` instead once the total is
+within 50 of the target), and `fm-soclose.mp3` when the target is missed. The
+ending music after it is the title card's groove, rendered offline once and
+looped seamlessly.
+
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
 instead of the synthesised buzzer. The right-answer chime and the bed stay synthesised —
 the bed because it has to loop seamlessly for as long as a session runs.
@@ -183,6 +223,7 @@ Messages, from the host's phone unless noted:
 | `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores |
 | `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
 | `winner` | the end of the game |
+| `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
 | `lobby` | back to the QR screen |
 
 ## Answer matching

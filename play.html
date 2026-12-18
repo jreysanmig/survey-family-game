@@ -283,6 +283,25 @@ button:disabled{opacity:.4;cursor:default}
 .review li.rrow .arw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;
   stroke-linecap:round;stroke-linejoin:round}
 .review li.rrow.flash{animation:moved .5s ease-out}
+/* the bonus round on the game overview */
+.fmhead{margin-top:22px;border-top:2px solid var(--ink);padding-top:14px;display:flex;align-items:center;gap:12px}
+.fmhead .fmt{flex:1;min-width:0}
+.fmhead .fmt div{display:flex;align-items:center;gap:8px}
+.bonus{background:var(--ink);color:var(--gold);padding:3px 8px;font-family:var(--font-display);font-size:11px;letter-spacing:.08em}
+.fmhead b{font-family:var(--font-display);font-weight:400;font-size:20px}
+.fmhead p{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.tgl{position:relative;width:56px;height:32px;flex:none;cursor:pointer}
+.tgl input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.tgl span{position:absolute;inset:0;background:var(--line);border-radius:999px;pointer-events:none;transition:background .15s}
+.tgl span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;background:#fff;border-radius:50%;transition:left .15s}
+.tgl input:checked+span{background:var(--green)}
+.tgl input:checked+span::after{left:28px}
+.tgl input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.fmset{display:flex;gap:8px;margin-top:12px}
+.fmset button{flex:1;background:var(--paper);border:2px solid var(--line);padding:8px 6px;text-align:center;font-family:var(--font-body)}
+.fmset small{display:block;font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.fmset b{display:block;margin-top:2px;font-weight:800;font-size:17px;color:var(--ink)}
+#fmReview li.rrow .no{color:#8a6500}
 @keyframes moved{from{background:#fff3cf}to{background:var(--slot)}}
 @media (prefers-reduced-motion:reduce){.review li.rrow.flash{animation:none}}
 /* what a round is worth: set by its place, never picked */
@@ -449,6 +468,156 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .found li.tap .glyph svg{stroke:var(--ink-soft)}
 .minor{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .minor button{flex:1 1 auto;width:auto;padding:11px 12px;font-size:13px}
+/* ---- Fast Money on the host's phone ---- */
+#fm{padding-bottom:110px}
+#fm .fmv{display:flex;flex-direction:column;gap:14px;margin-top:16px;min-height:calc(100dvh - 190px)}
+.fmk{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.fmover{background:var(--ink);color:#fff;padding:18px 18px 16px;text-align:center}
+.fmover small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#c9cee0}
+.fmover b{display:block;margin-top:4px;font-family:var(--font-display);font-weight:400;font-size:26px;color:var(--gold)}
+.fmover .sc{display:flex;justify-content:center;gap:22px;margin-top:8px;font-weight:700;font-size:15px}
+.fmcard{background:var(--slot);padding:14px 16px}
+.fmcard .h{display:flex;align-items:center;gap:8px}
+.fmcard .h b{font-family:var(--font-display);font-weight:400;font-size:20px}
+.fmcard p{margin:8px 0 0;font-size:14px;font-weight:600;line-height:1.45;color:#3d4660}
+.fmfacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fmfacts span{background:var(--paper);padding:5px 9px;font-size:13px;font-weight:800}
+.fmnames{display:flex;gap:10px}
+.fmnames>div{flex:1;min-width:0}
+.fmnames label{margin:0 0 6px}
+.fmnote{margin:0;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink-soft)}
+.fmlink{background:var(--paper);border:2px solid var(--blue);color:var(--blue);font-family:var(--font-body);font-weight:800;font-size:15px;padding:13px}
+.fmscript{border-left:4px solid var(--gold);background:#fffbea;padding:12px 14px}
+.fmscript small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a6500}
+.fmscript p{margin:6px 0 0;font-size:16px;font-weight:700;line-height:1.45}
+.fmscript p span{display:block;margin:8px 0}
+.fmpick label{margin:0 0 8px}
+.fmpick .tt{display:flex;gap:9px}
+.fmpick .tt button{flex:1;background:var(--paper);border:2px solid var(--line)}
+.fmpick .tt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fmout{background:var(--slot);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.fmout svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fmout b{display:block;font-size:16px}
+.fmout span{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
+.fmh{margin:0;font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1.15}
+/* the turn and the judging */
+.fmtop{display:flex;gap:10px;align-items:stretch}
+.fmtop .who{flex:1;min-width:0;background:var(--slot);padding:12px 14px}
+.fmtop .who b{display:block;margin-top:2px;font-family:var(--font-display);font-weight:400;font-size:24px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmclk{width:96px;flex:none;background:var(--ink);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fmclk b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.fmclk small{margin-top:3px;font-weight:800;font-size:11px;letter-spacing:.14em;color:#c9cee0}
+.fmclk.hurry{background:var(--red);color:#fff}
+.fmclk.hurry small{color:#fff}
+.fmclk.ring{box-sizing:border-box;border:2px solid var(--gold)}
+.fmtot{width:104px;flex:none;background:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fmtot small{font-weight:800;font-size:11px;letter-spacing:.14em}
+.fmtot b{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.1}
+.fmsteps{display:flex;gap:6px}
+.fmsteps>*{flex:1;height:36px;display:grid;place-items:center;padding:0;font-family:var(--font-display);font-size:15px;
+  background:var(--slot);color:#8a92ab;border:2px solid transparent}
+.fmsteps .done{background:var(--ink);color:#fff}
+.fmsteps .cur{background:var(--gold);color:var(--ink)}
+.fmsteps .pass{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.fmsteps button{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.fmsteps button.done{background:var(--ink);border-color:var(--ink);color:#fff}
+.fmsteps button.cur{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.fmgrow{flex:1}
+.fmcall{position:relative;background:var(--gold);color:var(--ink);padding:12px 14px}
+.fmcall::after{content:"";position:absolute;bottom:-9px;left:34px;width:18px;height:18px;background:var(--gold);transform:rotate(45deg)}
+.fmcall b{position:relative;z-index:1;display:block;font-family:var(--font-display);font-weight:400;font-size:18px}
+.fmcall span{position:relative;z-index:1;display:block;margin-top:3px;font-size:14px;font-weight:700}
+.fmq{background:var(--slot);padding:20px 20px 22px}
+.fmq.white{background:var(--paper)}
+.fmq small{display:block;font-weight:800;font-size:12px;letter-spacing:.14em;color:var(--ink-soft)}
+.fmq.white small{color:#8a6500}
+.fmq p{margin:8px 0 0;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.15}
+.fmq.sm{padding:14px 16px}
+.fmq.sm p{font-size:20px}
+.fmq em{display:block;margin-top:8px;font-style:normal;font-weight:800;font-size:15px}
+.fmq .p1{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.fmstart{height:64px;border:2px solid var(--gold);background:var(--ink);color:var(--gold);display:flex;align-items:center;
+  justify-content:center;gap:10px;font-size:20px}
+.fmstart svg{width:20px;height:20px;fill:var(--gold)}
+.fmrep{border:2px solid var(--red);background:#fff4f5;padding:8px 14px;font-size:14px;font-weight:700;color:var(--ink-soft);line-height:1.3}
+.fmrep b{display:block;font-family:var(--font-display);font-weight:400;font-size:20px;color:var(--ink);line-height:1.25}
+.fmrep i{font-style:normal;color:#c4111d;font-weight:800}
+.dock .fmrepeat{background:var(--paper);border:2px solid var(--red);color:#c4111d}
+.dock .fmpass{background:var(--paper);border:2px solid var(--ink)}
+.dock .fmpause{flex:none;width:60px;background:var(--ink);color:#fff}
+.dock .fmpause svg{width:22px;height:22px;fill:#fff}
+.dock .fmnext{flex:1.6;background:var(--blue);color:#fff;font-size:20px}
+.dock .fmsec{background:var(--paper);border:2px solid var(--line)}
+.dock .fmcommit.bad{background:#c4111d}
+.fmtype{display:flex;gap:8px}
+.fmtype input{flex:1;min-width:0;height:46px;padding:0 12px;border:2px solid var(--ink);font-size:17px}
+.fmtype input.need{box-shadow:0 0 0 4px var(--gold);border-color:var(--ink)}
+.fmtype button{flex:none;width:auto;height:46px;padding:0 12px;font-family:var(--font-body);font-weight:800;font-size:14px;
+  background:var(--paper);border:2px solid var(--line)}
+.fmtype button.done{background:var(--ink);border-color:var(--ink);color:#fff}
+.fmtype button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fmtypel label{margin:0 0 6px}
+.fmans{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fmans button{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;background:var(--paper);border:2px solid var(--line);
+  text-align:left;font-family:var(--font-body);font-weight:700;font-size:15px}
+.fmans button span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmans button b{font-weight:800}
+.fmans button.on{border-color:var(--blue);background:#eaf2ff}
+.fmans button.taken{border-style:dashed;background:var(--slot);color:var(--ink-soft);cursor:not-allowed;opacity:1}
+.fmans button.taken span:first-child{text-decoration:line-through}
+.fmans button .tag{background:#fff0f1;color:#c4111d;padding:2px 6px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.fmans button.wrong{justify-content:center;border-color:#ffd2d6;color:#c4111d;font-family:var(--font-display);font-size:14px}
+.fmans button.wrong.on{background:var(--red);border-color:var(--red);color:#fff}
+.fmtop.lift,.fmsteps.lift,.fmq.lift,.fmtypel.lift,.fmclk.lift,.fmcall.lift,.fmstart.lift{position:relative;z-index:31}
+.fmdim{position:fixed;inset:0;z-index:30;background:rgba(10,14,28,.7)}
+/* after it */
+.fmres{color:#fff;padding:22px 20px;text-align:center}
+.fmres.won{background:#0e8a4a}
+.fmres.lost{background:var(--ink)}
+.fmres small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#d6f5e4}
+.fmres.lost small{color:#c9cee0}
+.fmres b{display:block;margin-top:6px;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1}
+.fmres strong{display:block;margin-top:8px;font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1}
+.fmres p{margin:8px 0 0;font-weight:700;color:#c9cee0}
+.fmleft{display:flex;flex-direction:column;gap:6px}
+.fmleft div{display:flex;justify-content:space-between;gap:10px;background:var(--slot);padding:12px 14px;font-weight:700;font-size:15px}
+.fmleft div span:last-child{color:var(--ink-soft);flex:none}
+.fmleft div.seen span:last-child{color:var(--blue)}
+.fmtop3{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.fmtop3 li{display:flex;justify-content:space-between;gap:10px;background:var(--paper);padding:9px 12px;font-weight:700;font-size:15px}
+.fmthx{background:var(--ink);color:#fff;padding:26px 20px;text-align:center}
+.fmthx small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#c9cee0}
+.fmthx b{display:block;margin-top:8px;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;color:var(--gold)}
+.fmsc{background:var(--slot);padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.fmsc div{display:flex;justify-content:space-between;font-weight:800}
+.fmsc div.fm{font-weight:700;color:#3d4660}
+.fmprog{margin-top:auto;display:flex;align-items:center;gap:10px}
+.fmprog svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink-soft);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fmprog div{flex:1;height:8px;background:var(--line)}
+.fmprog i{display:block;height:8px;width:0;background:var(--ink)}
+/* the controls tutorial */
+#fmHelp .sheet{max-height:calc(100dvh - 32px);overflow:auto}
+.fmhh{display:flex;align-items:center;gap:10px}
+.fmhh h3{flex:1;margin:0}
+.fmhh button{width:40px;height:40px;padding:0;flex:none;background:var(--slot);font-size:20px}
+.fmbar{display:flex;gap:6px;margin-top:12px}
+.fmbar i{flex:1;height:5px;background:var(--line)}
+.fmbar i.on{background:var(--ink)}
+.fmhk{margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--ink-soft)}
+.fmrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fmrow:last-child{border-bottom:0}
+.fmchip{flex:none;box-sizing:border-box;width:92px;min-height:40px;display:grid;place-items:center;padding:4px 6px;text-align:center;
+  font-family:var(--font-display);font-size:13px;background:var(--slot);color:var(--ink)}
+.fmchip.blue{background:var(--blue);color:#fff}
+.fmchip.dark{background:var(--ink);color:var(--gold)}
+.fmchip.line{background:var(--paper);border:2px solid var(--ink)}
+.fmchip.red{background:var(--paper);border:2px solid var(--red);color:#c4111d}
+.fmchip.green{background:#0e8a4a;color:#fff}
+.fmrow b{display:block;font-size:15px}
+.fmrow span{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
+.fmhb{display:flex;gap:9px;margin-top:14px}
+.fmhb button{flex:1}
 </style>
 </head>
 <body>
@@ -601,6 +770,22 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="swap">
       <button type="button" id="wizMore">Add a round</button>
     </div>
+    <div class="fmhead">
+      <div class="fmt">
+        <div><span class="bonus">BONUS</span><b>Fast Money</b></div>
+        <p>Plays after the winner card. Turn off to end there.</p>
+      </div>
+      <label class="tgl"><input type="checkbox" id="fmOn" aria-label="Play Fast Money"><span aria-hidden="true"></span></label>
+    </div>
+    <div id="fmBody">
+      <div class="fmset">
+        <button type="button" id="fmTarget" aria-label="Points to win, tap to change"><small>Target</small><b></b></button>
+        <button type="button" id="fmClock0" aria-label="Player 1's clock, tap to change"><small>Player 1</small><b></b></button>
+        <button type="button" id="fmClock1" aria-label="Player 2's clock, tap to change"><small>Player 2</small><b></b></button>
+      </div>
+      <label>The questions <span id="fmN"></span></label>
+      <ol class="review" id="fmReview"></ol>
+    </div>
     <p class="wiznote warn" id="homeNote"></p>
     <div class="wizbtns">
       <button type="button" id="wizCancel">Cancel</button>
@@ -643,7 +828,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <h2 id="wizRoundHead">Round 1</h2>
       <em id="wizOf"></em>
     </div>
-    <label for="wizMult">Worth</label>
+    <label for="wizMult" id="wizMultL">Worth</label>
     <div class="pills" id="wizMult"></div>
     <label for="wizQ">The question</label>
     <textarea id="wizQ" placeholder="Name something…"></textarea>
@@ -814,6 +999,39 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       <button type="button" class="go" id="ppPlay">Play</button>
     </div>
     <button type="button" class="ghost" id="ppBack">Wrong team, go back</button>
+  </div>
+</div>
+
+<!-- Fast Money, the bonus round after the last round -->
+<section id="fm" hidden>
+  <div class="fmv" id="fmView"></div>
+</section>
+<div class="fmdim" id="fmDim" hidden></div>
+<div class="dock" id="fmDock" hidden><div class="in" id="fmDockIn"></div></div>
+
+<!-- how the Fast Money controls work -->
+<div class="modal" id="fmHelp" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fmHelpH">
+    <div class="fmhh"><h3 id="fmHelpH">Fast Money controls</h3><button type="button" id="fmHelpX" aria-label="Close">&#xd7;</button></div>
+    <div class="fmbar" aria-hidden="true"><i id="fmBar1"></i><i id="fmBar2"></i></div>
+    <div id="fmHelp1">
+      <div class="fmhk">1 OF 2 · WHILE THE CLOCK RUNS</div>
+      <div class="fmrow"><span class="fmchip dark">&#x25B6; Start</span><div><b>Start the clock</b><span>Read the question out loud first, then tap Start under it. The button goes away once the clock runs.</span></div></div>
+      <div class="fmrow"><span class="fmchip blue">Next</span><div><b>They answered</b><span>Tap as soon as they say anything. The question moves on.</span></div></div>
+      <div class="fmrow"><span class="fmchip line">Pass</span><div><b>They passed</b><span>The question comes back after question 5 if time is left.</span></div></div>
+      <div class="fmrow"><span class="fmchip dark">Pause</span><div><b>Pause</b><span>Stops the clock, for a noise or a question from the player.</span></div></div>
+      <div class="fmrow"><span class="fmchip red">Repeat</span><div><b>Same as Player 1 (Player 2 only)</b><span>Plays the double buzz. Player 2 tries again on the same clock.</span></div></div>
+      <div class="fmhb"><button type="button" class="ghost" id="fmHelpClose">Close</button><button type="button" class="go" id="fmHelpNext">Judging &#x2192;</button></div>
+    </div>
+    <div id="fmHelp2" hidden>
+      <div class="fmhk">2 OF 2 · JUDGING, AFTER THE CLOCK</div>
+      <div class="fmrow"><span class="fmchip line">1 2 3 4 5</span><div><b>Pick a question</b><span>In order by default. Tap any number to jump to it.</span></div></div>
+      <div class="fmrow"><span class="fmchip">You said…</span><div><b>Read it, then "You said…"</b><span>Read the question again, then build up to their answer.</span></div></div>
+      <div class="fmrow"><span class="fmchip line">towel</span><div><b>Type a keyword</b><span>A short word is enough. Leave "-" if they gave no answer. It shows on the TV.</span></div></div>
+      <div class="fmrow"><span class="fmchip red">Wrong</span><div><b>Tap the match or Wrong</b><span>The points blink on the TV and the suspense plays. Near the target it becomes a drum roll.</span></div></div>
+      <div class="fmrow"><span class="fmchip green">Commit</span><div><b>Commit when ready</b><span>The ding or the buzzer plays and the score counts up.</span></div></div>
+      <div class="fmhb"><button type="button" class="ghost" id="fmHelpBack">&#x2190; Back</button><button type="button" class="go" id="fmHelpOk">Got it</button></div>
+    </div>
   </div>
 </div>
 
@@ -1166,6 +1384,9 @@ const room = joinRoom(code || 'NOTV', msg => {
     return;
   }
 
+  // Fast Money is two players against the clock: nobody buzzes
+  if(msg.type === 'fm' && role === 'player'){ buzzOff(msg.ev !== 'finish'); return; }
+
   /* ---- the buzzer ---- */
   if(role === 'host'){
     // a phone that just connected, or came back, is told where things stand
@@ -1285,12 +1506,14 @@ function paintList(){
    is the round number it is choosing for, or 0 when the host is just picking. */
 let browseFor = 0;
 function listHead(){
-  $('listHead').textContent = browseFor ? 'Pick a board for Round ' + browseFor : 'Pick a question';
+  $('listHead').textContent = browseFor < 0 ? 'Pick a board for Fast Money ' + (-browseFor)
+    : browseFor ? 'Pick a board for Round ' + browseFor : 'Pick a question';
 }
 function useForRound(q){
   const i = browseFor - 1;
+  if(browseFor < 0) draft.fastMoney.questions[-browseFor - 1] = fmCopy(q);
+  else keepSlot(i, copyRound(q, i));
   browseFor = 0;
-  keepSlot(i, copyRound(q, i));
   only('wiz');
   paintStep();
 }
@@ -1944,6 +2167,14 @@ function finishGame(){
   const done = game ? (game.name || 'That game') : 'That game';
   const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
   room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
+  // a game with the bonus round goes on to it from the winner card
+  const f = game ? fmOf(game) : null;
+  if(f && f.on){
+    game.fastMoney = f;
+    phase = 'idle';
+    fmBegin(w, f);
+    return;
+  }
   endGame();
   gameOver = true;                    // the winner screen stays up on the TV
   showGames();
@@ -2161,9 +2392,11 @@ function recall(){
 }
 
 function only(id){
-  ['role','gate','player','games','wiz','pick','list','live']
+  ['role','gate','player','games','wiz','pick','list','live','fm']
     .forEach(x => { $(x).hidden = x !== id; });
   if(id !== 'live') document.body.classList.remove('needteam');
+  if(id !== 'fm'){ $('fmDock').hidden = true; $('fmDim').hidden = true; $('fmHelp').hidden = true; }
+  else { $('dock').hidden = true; $('timeup').hidden = true; }
 }
 
 /* A phone choosing its role is told when a host is already signed in on this
@@ -2249,6 +2482,7 @@ function resumeSaved(g){
 function restoreTV(){
   if(!inGame() || !current) return;
   sendTeams();
+  if(fm){ fmRestoreTV(); return; }
   if($('live').hidden){                       // between rounds, on the card
     if(game && titleUp){ room.send('gameintro', { title: gameTitle(game) }); return; }
     if(game) room.send('roundintro', {
@@ -2267,6 +2501,7 @@ let gameOver = false;
 function showGames(){
   if((game || boardUp || titleUp) && !gameOver) room.send('lobby', {});     // the TV is not left holding a game that was walked away from
   forgetGame();
+  if(fm) fmStop();
   boardUp = false; titleUp = false; clearTimeout(boardTimer);                         // out of the game on purpose: nothing to come back to
   game = null; roundIx = 0; draft = null;
   games = readGames().slice()
@@ -2421,6 +2656,38 @@ function teamsOf(g){
   const t = (g && Array.isArray(g.teams)) ? g.teams : [];
   return [0, 1].map(i => String(t[i] || '').trim() || DEFAULT_TEAMS[i]);
 }
+/* ---- Fast Money, the bonus round ---- */
+/* Two players from the winning team answer the same five questions against the
+   clock; their points together have to reach the target. It is on unless the
+   host turns it off, and a game saved before it existed gets it too. */
+const FM_Q = 5;
+const FM_TARGETS = [150, 200, 250, 300];
+const FM_CLOCKS = [15, 20, 25, 30, 35, 40, 45];
+const fmCopy = q => ({ q: q.q, c: q.c || 'everyday',
+  answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) });
+function fmSeed(used){
+  let pool = QUESTIONS.filter(q => !q.adult && !used.has(q.q));
+  if(!pool.length) pool = QUESTIONS.filter(q => !used.has(q.q));
+  if(!pool.length) pool = QUESTIONS;
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  used.add(q.q);
+  return fmCopy(q);
+}
+// a game's Fast Money, filled in with the defaults wherever it has none
+function fmOf(g){
+  const f = g.fastMoney && typeof g.fastMoney === 'object' ? g.fastMoney : {};
+  const used = new Set((g.rounds || []).map(r => r.q));
+  const qs = Array.isArray(f.questions) ? f.questions.slice(0, FM_Q).map(fmCopy) : [];
+  qs.forEach(q => used.add(q.q));
+  while(qs.length < FM_Q) qs.push(fmSeed(used));
+  const c = Array.isArray(f.clocks) ? f.clocks : [];
+  return {
+    on: f.on !== false,
+    target: Number(f.target) > 0 ? Number(f.target) : 200,
+    clocks: [Number(c[0]) > 0 ? Number(c[0]) : 20, Number(c[1]) > 0 ? Number(c[1]) : 25],
+    questions: qs
+  };
+}
 // stored values are rewritten from position, so a saved game always agrees
 function renumber(rounds){
   rounds.forEach((r, i) => {
@@ -2472,7 +2739,8 @@ function openWizard(existing){
   }
   if(!draft.rounds.length) draft.rounds.push(blankRound(0));
   renumber(draft.rounds);
-  step = -1; snap = null;
+  draft.fastMoney = fmOf(existing || draft);
+  step = -1; fmStep = -1; snap = null;
   origSig = sig(draft);
   only('wiz');
   paintStep();
@@ -2498,7 +2766,8 @@ function note(text, bad){
   $('wizNote').className = 'wiznote' + (bad ? ' warn' : '');
 }
 
-const atRound = () => draft.rounds[step - 1];
+let fmStep = -1;              // the Fast Money question being edited, or -1
+const atRound = () => fmStep >= 0 ? draft.fastMoney.questions[fmStep] : draft.rounds[step - 1];
 
 function paintAnswers(){
   const box = $('wizAnswers');
@@ -2528,10 +2797,12 @@ function only3(which){
    are single rounds. Details and rounds open from the overview and come back
    to it with Save or Cancel. */
 function paintStep(){
+  if(fmStep >= 0){ paintFmQ(); return; }
   if(step < 0){ paintHome(); return; }
   if(step === 0){ paintSetup(); return; }
 
   only3('wizRound');
+  $('wizMultL').hidden = $('wizMult').hidden = false;
   const r = atRound();
   $('wizRoundHead').textContent = 'Round ' + step;
   $('wizOf').textContent = 'of ' + draft.rounds.length;
@@ -2546,6 +2817,19 @@ function paintStep(){
   $('wizDropRow').hidden = n <= 1;
   paintAnswers();
   note('Points are shared out to 100 for you.');
+}
+
+// a Fast Money question: the round editor without the Worth pills or Remove
+function paintFmQ(){
+  only3('wizRound');
+  const r = atRound();
+  $('wizRoundHead').textContent = 'Fast Money ' + (fmStep + 1);
+  $('wizOf').textContent = 'of ' + FM_Q;
+  $('wizMultL').hidden = $('wizMult').hidden = true;
+  $('wizQ').value = r.q || '';
+  $('wizDropRow').hidden = true;
+  paintAnswers();
+  note('Points are shared out to 100 for you. Fast Money has no multiplier.');
 }
 
 function paintSetup(){
@@ -2583,14 +2867,60 @@ function paintHome(){
   $('homeNote').textContent = '';
   $('wizDelete').hidden = !known;
   paintReviewList();
+  paintFmHome();
+}
+
+function paintFmHome(flash){
+  const f = draft.fastMoney;
+  $('fmOn').checked = f.on;
+  $('fmBody').hidden = !f.on;
+  $('fmTarget').lastElementChild.textContent = f.target;
+  $('fmClock0').lastElementChild.textContent = f.clocks[0] + ' s';
+  $('fmClock1').lastElementChild.textContent = f.clocks[1] + ' s';
+  $('fmN').textContent = '(' + f.questions.length + ')';
+  const ol = $('fmReview');
+  ol.innerHTML = '';
+  f.questions.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
+    li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
+      '<button type="button" class="arw up">' + UP + '</button>' +
+      '<button type="button" class="arw down">' + DOWN + '</button>';
+    li.querySelector('.no').textContent = i + 1;
+    const q = li.querySelector('.qbtn');
+    q.textContent = r.q || '(no question yet)';
+    q.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1) + ': ' + (r.q || 'no question'));
+    q.addEventListener('click', ()=> openFm(i));
+    const up = li.querySelector('.up'), down = li.querySelector('.down');
+    up.disabled = i === 0;
+    down.disabled = i === f.questions.length - 1;
+    up.setAttribute('aria-label', 'Move Fast Money question ' + (i + 1) + ' up');
+    down.setAttribute('aria-label', 'Move Fast Money question ' + (i + 1) + ' down');
+    const swap = (a, b) => { const qs = f.questions; [qs[a], qs[b]] = [qs[b], qs[a]]; paintFmHome([a, b]); };
+    up.addEventListener('click', ()=> swap(i - 1, i));
+    down.addEventListener('click', ()=> swap(i, i + 1));
+    ol.appendChild(li);
+  });
+}
+$('fmOn').addEventListener('change', ()=>{ draft.fastMoney.on = $('fmOn').checked; paintFmHome(); });
+// each setting steps through its choices on a tap
+const nextOf = (list, v) => list[(list.indexOf(v) + 1) % list.length] || list[0];
+$('fmTarget').addEventListener('click', ()=>{ draft.fastMoney.target = nextOf(FM_TARGETS, draft.fastMoney.target); paintFmHome(); });
+[0, 1].forEach(i => $('fmClock' + i).addEventListener('click', ()=>{
+  draft.fastMoney.clocks[i] = nextOf(FM_CLOCKS, draft.fastMoney.clocks[i]); paintFmHome();
+}));
+function openFm(k){
+  openEdit(step);
+  fmStep = k;
+  paintStep();
 }
 
 /* Details and rounds are edited on a copy of the draft: Cancel puts it back. */
 let origSig = '';
-const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes, d.title || '']);
+const sig = d => JSON.stringify([d.rounds, d.teams, d.strikes, d.title || '', d.fastMoney || null]);
 let snap = null;
 function openEdit(to){
-  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
+  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds, fastMoney: draft.fastMoney });
   step = to;
   paintStep();
 }
@@ -2598,9 +2928,10 @@ function closeEdit(keep){
   if(!keep && snap){
     const s = JSON.parse(snap);
     draft.name = s.name; draft.title = s.title; draft.teams = s.teams; draft.strikes = s.strikes; draft.rounds = s.rounds;
+    draft.fastMoney = s.fastMoney;
   }
   snap = null;
-  step = -1;
+  step = -1; fmStep = -1;
   paintStep();
   window.scrollTo(0, 0);
 }
@@ -2702,14 +3033,15 @@ $('wizAdd').addEventListener('click', ()=>{
 
 $('wizBrowse').addEventListener('click', ()=>{
   atRound().q = $('wizQ').value;
-  browseFor = step; listHead();
+  browseFor = fmStep >= 0 ? -(fmStep + 1) : step; listHead();
   only('list');
   paintChips();
   paintList();
 });
 
 $('wizAnother').addEventListener('click', ()=>{
-  const used = new Set(draft.rounds.map(r => r.q));
+  const used = new Set(draft.rounds.map(r => r.q).concat(draft.fastMoney.questions.map(r => r.q)));
+  if(fmStep >= 0){ draft.fastMoney.questions[fmStep] = fmSeed(used); paintStep(); return; }
   keepSlot(step - 1, seedRound(used, step - 1));
   paintStep();
 });
@@ -2730,7 +3062,8 @@ $('wizDrop').addEventListener('click', ()=>{
 });
 
 $('wizClear').addEventListener('click', ()=>{
-  keepSlot(step - 1, blankRound(step - 1));
+  if(fmStep >= 0) draft.fastMoney.questions[fmStep] = { q: '', c: 'everyday', answers: [0,0,0,0].map(()=>({ t: '', p: 0, a: [] })) };
+  else keepSlot(step - 1, blankRound(step - 1));
   paintStep();
   $('wizQ').focus();
 });
@@ -2739,7 +3072,7 @@ $('wizNext').addEventListener('click', ()=>{
   const r = atRound();
   r.q = $('wizQ').value;
   tidy(r);
-  if(!r.q){ note('This round needs a question.', true); paintAnswers(); $('wizQ').focus(); return; }
+  if(!r.q){ note(fmStep >= 0 ? 'This needs a question.' : 'This round needs a question.', true); paintAnswers(); $('wizQ').focus(); return; }
   if(r.answers.length < 2){ note('Two answers at least, best one first.', true); paintAnswers(); return; }
   closeEdit(true);
 });
@@ -2747,7 +3080,7 @@ $('wizBack').addEventListener('click', ()=> closeEdit(false));
 
 // a fresh board on the end, opened straight away so it can be edited
 $('wizMore').addEventListener('click', ()=>{
-  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds });
+  snap = JSON.stringify({ name: draft.name, title: draft.title, teams: draft.teams, strikes: draft.strikes, rounds: draft.rounds, fastMoney: draft.fastMoney });
   const used = new Set(draft.rounds.map(r => r.q));
   draft.rounds.push(seedRound(used, draft.rounds.length));
   renumber(draft.rounds);
@@ -2764,6 +3097,16 @@ function readyToKeep(){
     if(!r.q || r.answers.length < 2){
       $('homeNote').textContent = 'Round ' + (i + 1) + ' is not finished. Tap it to fix it.';
       return false;
+    }
+  }
+  if(draft.fastMoney && draft.fastMoney.on){
+    for(let i = 0; i < draft.fastMoney.questions.length; i++){
+      const r = draft.fastMoney.questions[i];
+      tidy(r);
+      if(!r.q || r.answers.length < 2){
+        $('homeNote').textContent = 'Fast Money question ' + (i + 1) + ' is not finished. Tap it to fix it.';
+        return false;
+      }
     }
   }
   renumber(draft.rounds);
@@ -2896,6 +3239,7 @@ const BUZZ_HOLD = 3000;               // how long a lamp stays lit, same as the 
 let tapLock = 0;
 
 function enterBuzzer(){
+  buzzOff.on = false;
   $('pSetup').hidden = true;
   $('pWait').hidden = true;
   $('pPlay').hidden = false;
@@ -2923,6 +3267,15 @@ $('pSwitch').addEventListener('click', ()=>{
   clearTimeout(enterBuzzer.t);
   enterBuzzer.t = setTimeout(()=>{ $('buzzState').textContent = ''; }, 1500);
 });
+
+function buzzOff(off){
+  if(buzzOff.on === off) return;
+  buzzOff.on = off;
+  $('buzz').disabled = off;
+  $('buzz').classList.toggle('fmoff', off);
+  clearTimeout(enterBuzzer.t);
+  $('buzzState').textContent = off ? 'Fast Money: no buzzing' : '';
+}
 
 $('buzz').addEventListener('click', ()=>{
   const now = Date.now();
@@ -2952,6 +3305,546 @@ function clearBuzzed(){
 $('buzzReset').addEventListener('click', clearBuzzed);
 
 /* ---- surviving a reload ---- */
+/* ---- Fast Money, on the host's phone ---- */
+/* After the last round the winning team can play the bonus: two players, the
+   same five questions, 20 and 25 seconds. While the clock runs the host only
+   taps (Next, Pass, Pause, Repeat); every answer is typed and judged afterwards,
+   one at a time, with the suspense on the TV. Their points together have to
+   reach the target. The game's own result is already settled and stays as it is.
+   This phone owns all of it; the TV is sent the whole picture each time (an
+   'fm' message), plus what just happened, so a reloaded TV simply redraws. */
+let fm = null;                       // the bonus round under way, or null
+let fmClockTimer = null, fmLockTimer = null, fmTypeTimer = null, fmAfter = null;
+const FM_WIN_MS = 9500;              // the win music, before the buttons wake up
+const FM_LOSE_MS = 4000;             // the sad trombone
+const FM_THANKS_MS = 6000;           // the thank-you entrance
+const FM_COMMIT_MS = 1600;           // the points counting up
+
+const fmEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmName = i => ((fm && fm.names[i]) || '').trim() || 'Player ' + (i + 1);
+const fmTotal = () => fm.judged.reduce((s, col) => s + col.reduce((x, j) => x + (j ? j.pts : 0), 0), 0);
+const fmTeam = () => fm.team === null ? '' : teamLabel(fm.team);
+const FM_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const FM_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+const FM_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+const FM_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/></svg>';
+
+// the last round is over and the game is set up for it: the winner card is on the TV
+function fmBegin(winner, f){
+  fm = {
+    stage: 'win', winner, team: winner, names: ['', ''],
+    target: f.target, clocks: f.clocks.slice(), questions: f.questions,
+    p: 0, qi: 0, said: [[], []], left: f.clocks[0], running: false, started: false, timeUp: false,
+    judged: [[null, null, null, null, null], [null, null, null, null, null]],
+    jq: 0, jt: '', jpick: null, shown: [], lockAt: 0, lockMs: 0, lockThen: null
+  };
+  only('fm');
+  paintFm();
+  saveSoon();
+}
+
+/* ---- the lock while the TV plays something out ---- */
+const fmLocked = () => fm && Date.now() < fm.lockAt + fm.lockMs;
+function fmLock(ms, then){
+  fm.lockAt = Date.now(); fm.lockMs = ms; fm.lockThen = then || null;
+  clearTimeout(fmLockTimer);
+  fmLockTimer = setTimeout(fmUnlock, ms + 20);
+}
+function fmUnlock(){
+  clearTimeout(fmLockTimer);
+  if(!fm) return;
+  const then = fm.lockThen;
+  fm.lockMs = 0; fm.lockThen = null;
+  if(then) fmThen(then); else paintFm();
+}
+// what comes after a lock, by name so a saved game can carry it
+function fmThen(what){
+  if(what === 'afterCommit') fmAfterCommit();
+  else paintFm();
+}
+function fmProgress(){
+  if(!fmLocked()) return '';
+  const done = Math.min(100, (Date.now() - fm.lockAt) / fm.lockMs * 100);
+  return '<div class="fmprog" role="progressbar" aria-label="The buttons wake up when this fills" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+    Math.round(done) + '">' + FM_LOCK + '<div><i data-from="' + done + '"></i></div></div>';
+}
+function fmRunProgress(){
+  const bar = document.querySelector('#fmView .fmprog i');
+  if(!bar) return;
+  const from = Number(bar.dataset.from) || 0, left = fm.lockAt + fm.lockMs - Date.now();
+  bar.style.width = from + '%';
+  void bar.offsetWidth;
+  bar.style.transition = 'width ' + Math.max(0, left) + 'ms linear';
+  bar.style.width = '100%';
+}
+
+/* ---- what the TV is told ---- */
+function fmScreen(){
+  switch(fm.stage){
+    case 'win': return 'winner';
+    case 'send': return fm.p === 0 ? 'title' : 'play';
+    case 'turn': return 'play';
+    case 'judge': return 'judge';
+    default: return fm.stage;            // won, lost, thanks
+  }
+}
+function fmState(){
+  const st = fm.stage, judging = st === 'judge';
+  const q = fm.questions[judging ? fm.jq : fm.qi];
+  return {
+    scr: fmScreen(), team: fmTeam(), side: fm.team, title: gameTitle(game),
+    names: [fmName(0), fmName(1)], target: fm.target, clocks: fm.clocks.slice(),
+    p: fm.p, qi: judging ? fm.jq : fm.qi,
+    q: (st === 'send') ? '' : (q ? q.q : ''),
+    rows: fm.judged.map(col => col.map(j => j ? { t: j.t, p: j.pts } : null)),
+    cover: fm.p === 1 && (st === 'send' || st === 'turn'),
+    jt: judging ? fm.jt : '', judging,
+    total: fmTotal(), left: Math.ceil(fm.left), running: fm.running, timeUp: fm.timeUp,
+    teams: teamNames.slice(), scores: teamScore.slice()
+  };
+}
+function fmTV(ev, extra){ room.send('fm', Object.assign({ ev, s: fmState() }, extra || {})); }
+function fmWinnerMsg(){
+  const w = teamScore[0] === teamScore[1] ? null : (teamScore[0] > teamScore[1] ? 0 : 1);
+  return { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' };
+}
+
+/* ---- painting the phone ---- */
+function paintFm(){
+  if(!fm) return;
+  $('dock').hidden = true;
+  $('fmDock').hidden = false;
+  document.body.classList.add('docked');
+  $('fmDim').hidden = true;
+  const v = $('fmView'), d = $('fmDockIn');
+  const paint = {
+    win: fmPaintWin, send: fmPaintSend, turn: fmPaintTurn, judge: fmPaintJudge,
+    won: fmPaintWon, lost: fmPaintLost, thanks: fmPaintThanks
+  }[fm.stage];
+  paint(v, d);
+  fmRunProgress();
+}
+
+function fmPaintWin(v, d){
+  const w = fm.winner, tie = w === null;
+  const team = fm.team === null ? 'the winning team' : fmEsc(fmTeam());
+  v.innerHTML =
+    '<div class="fmover"><small>GAME OVER</small><b>' + (tie ? 'It\u2019s a tie' : fmEsc(teamLabel(w)) + ' wins!') + '</b>' +
+      '<div class="sc"><span>' + fmEsc(teamLabel(0)) + ' ' + teamScore[0] + '</span><span>' + fmEsc(teamLabel(1)) + ' ' + teamScore[1] + '</span></div></div>' +
+    (tie ? '<div class="fmpick"><label>Which team plays Fast Money?</label><div class="tt">' +
+      [0, 1].map(i => '<button type="button" data-team="' + i + '" class="' + (fm.team === i ? 'on' : '') + '">' + fmEsc(teamLabel(i)) + '</button>').join('') +
+      '</div></div>' : '') +
+    '<div class="fmcard"><div class="h"><span class="bonus">BONUS</span><b>Fast Money</b></div>' +
+      '<p>Two ' + team + ' players answer the same ' + FM_Q + ' questions. ' + fm.target + ' points together wins the bonus. The game result above stays as it is.</p>' +
+      '<div class="fmfacts"><span>' + FM_Q + ' questions</span><span>' + fm.clocks[0] + ' s and ' + fm.clocks[1] + ' s</span><span>' + fm.target + ' to win</span></div></div>' +
+    '<div class="fmnames">' + [0, 1].map(i =>
+      '<div><label for="fmName' + i + '">Player ' + (i + 1) + ' · ' + fm.clocks[i] + ' s</label>' +
+      '<input id="fmName' + i + '" maxlength="20" placeholder="Player ' + (i + 1) + '" autocomplete="off"></div>').join('') + '</div>' +
+    '<p class="fmnote">Names are optional. They show on the TV board.</p>' +
+    '<button type="button" class="fmlink" id="fmHelpOpen">How the Fast Money controls work</button>' +
+    '<div class="fmscript"><small>HOST</small><p>"Congratulations, ' + (fm.team === null ? 'everyone' : fmEsc(fmTeam())) + '! Now pick two players for Fast Money."</p></div>';
+  [0, 1].forEach(i => {
+    const inp = $('fmName' + i);
+    inp.value = fm.names[i];
+    inp.addEventListener('input', ()=>{ fm.names[i] = inp.value; saveSoon(); });
+  });
+  v.querySelectorAll('[data-team]').forEach(b => b.addEventListener('click', ()=>{
+    fm.team = Number(b.dataset.team); paintFm(); saveSoon();
+  }));
+  $('fmHelpOpen').addEventListener('click', ()=> fmHelp(1));
+  d.innerHTML = '<button type="button" class="fmsec" id="fmFinish">Finish</button>' +
+    '<button type="button" class="go" id="fmPlay">Play Fast Money</button>';
+  $('fmPlay').disabled = fm.team === null;
+  $('fmFinish').addEventListener('click', ()=> fmQuit());
+  $('fmPlay').addEventListener('click', ()=>{
+    if(fm.team === null) return;
+    fm.names = fm.names.map(n => n.trim());
+    fm.stage = 'send'; fm.p = 0;
+    fmTV('title');
+    paintFm();
+  });
+}
+
+// before each player's turn: who goes, who stays out of earshot, and what to say
+function fmPaintSend(v, d){
+  const me = fmEsc(fmName(fm.p)), other = fmEsc(fmName(1 - fm.p)), secs = fm.clocks[fm.p];
+  if(fm.p === 0){
+    v.innerHTML =
+      '<span class="fmk">FAST MONEY · ' + fmEsc(fmTeam()) + '</span>' +
+      '<h2 class="fmh">' + me + ' goes first</h2>' +
+      '<div class="fmout">' + FM_OUT + '<div><b>Send ' + other + ' out of the room</b>' +
+        '<span>Or give them headphones. They must not hear ' + me + '\u2019s answers.</span></div></div>' +
+      '<div class="fmscript"><small>HOST</small><p>"' + me + ', five questions.<span>' + secs +
+        ' seconds on the clock.</span>Say the first thing you think of. Ready?"</p></div>';
+    d.innerHTML = '<button type="button" class="fmsec" id="fmBack">Back</button>' +
+      '<button type="button" class="go" id="fmGo">Start Player 1</button>';
+    $('fmBack').addEventListener('click', ()=>{
+      fm.stage = 'win';
+      room.send('winner', fmWinnerMsg());
+      paintFm();
+    });
+  } else {
+    v.innerHTML =
+      '<span class="fmk">FAST MONEY · ' + fmEsc(fmTeam()) + '</span>' +
+      '<h2 class="fmh">' + me + '\u2019s turn</h2>' +
+      '<div class="fmout">' + FM_OUT + '<div><b>Bring ' + me + ' back</b>' +
+        '<span>' + other + '\u2019s answers stay covered on the TV until the judging. ' + other + ' scored ' + fmTotal() + '.</span></div></div>' +
+      '<div class="fmscript"><small>HOST</small><p>"' + me + ', the same five questions.<span>' + secs +
+        ' seconds on the clock.</span>If you say what ' + other + ' said, you\u2019ll hear the buzzer. Try again. Ready?"</p></div>';
+    d.innerHTML = '<button type="button" class="go" id="fmGo">Start Player 2</button>';
+  }
+  $('fmGo').addEventListener('click', ()=>{
+    fm.stage = 'turn'; fm.qi = 0; fm.said[fm.p] = []; fm.left = fm.clocks[fm.p];
+    fm.running = false; fm.started = false; fm.timeUp = false;
+    fmTV('ready');
+    paintFm();
+  });
+}
+
+/* While the clock runs there is no typing, only taps. Question 1 waits, with the
+   clock stopped and everything else dimmed, until it has been read out. */
+function fmPaintTurn(v, d){
+  const ready = !fm.started, p = fm.p, q = fm.questions[fm.qi];
+  const said = fm.said[p];
+  const secs = Math.ceil(fm.left);
+  const steps = fm.questions.map((_, i) => {
+    const c = i === fm.qi ? 'cur' : said[i] === true ? 'done' : said[i] === false ? 'pass' : '';
+    return '<span class="' + c + '">' + (i + 1) + '</span>';
+  }).join('');
+  const prior = p === 1 && fm.judged[0][fm.qi];
+  const showPrior = prior && prior.t && prior.t !== '-';
+  v.innerHTML =
+    '<div class="fmtop"><div class="who"><span class="fmk">PLAYER ' + (p + 1) + '</span><b>' + fmEsc(fmName(p)) + '</b></div>' +
+      '<div class="fmclk' + (ready ? ' lift ring' : '') + (fm.running && secs <= 5 ? ' hurry' : '') + '" id="fmClk">' +
+      '<b>' + (fm.timeUp ? '0' : secs) + '</b><small>' + (fm.timeUp ? 'TIME!' : (!ready && !fm.running) ? 'PAUSED' : 'SECONDS') + '</small></div></div>' +
+    '<div class="fmsteps" aria-label="Question ' + (fm.qi + 1) + ' of ' + FM_Q + '">' + steps + '</div>' +
+    '<div class="fmgrow"></div>' +
+    (ready ? '<div class="fmcall lift"><b>READ THE QUESTION FIRST</b><span>Then start ' + fmEsc(fmName(p)) + '\u2019s ' + fm.clocks[p] + ' seconds.</span></div>' : '') +
+    '<div class="fmq' + (ready ? ' lift white' : '') + '"><small>' + (ready ? 'QUESTION:' : 'READ IT OUT') + '</small><p>' + fmEsc(q.q) + '</p></div>' +
+    (ready ? '<button type="button" class="fmstart lift" id="fmStartClock">' + FM_PLAY + 'Start the timer</button>'
+      : showPrior ? '<div class="fmrep">If ' + fmEsc(fmName(1)) + ' says:<b>' + fmEsc(prior.t) + '</b>\u2193 Tap <i>Repeat</i></div>' : '');
+  $('fmDim').hidden = !ready;
+  const dis = ready || fm.timeUp ? ' disabled' : '';
+  d.innerHTML =
+    (p === 1 ? '<button type="button" class="fmrepeat" id="fmRepeat"' + dis + '>Repeat</button>' : '') +
+    '<button type="button" class="fmpass" id="fmPassBtn"' + dis + '>Pass</button>' +
+    '<button type="button" class="fmpause" id="fmPauseBtn" aria-label="' + (fm.running ? 'Pause the clock' : 'Carry on') + '"' + dis + '>' +
+      (fm.running || ready ? FM_PAUSE : FM_PLAY) + '</button>' +
+    '<button type="button" class="fmnext" id="fmNextBtn"' + dis + '>Next</button>';
+  if(ready) $('fmStartClock').addEventListener('click', ()=>{ fm.started = true; fmClock(true); });
+  $('fmPassBtn').addEventListener('click', ()=> fmMove(false));
+  $('fmNextBtn').addEventListener('click', ()=> fmMove(true));
+  $('fmPauseBtn').addEventListener('click', ()=> fmClock(!fm.running));
+  if(p === 1) $('fmRepeat').addEventListener('click', ()=>{ if(fm.running) fmTV('repeat'); });
+}
+function fmPaintClock(){
+  const c = $('fmClk');
+  if(!c || !fm) return;
+  const secs = Math.ceil(fm.left);
+  c.firstChild.textContent = fm.timeUp ? '0' : secs;
+  c.classList.toggle('hurry', fm.running && secs <= 5);
+}
+function fmClock(run){
+  if(!fm || fm.stage !== 'turn' || fm.timeUp) return;
+  clearInterval(fmClockTimer);
+  if(run){
+    fm.endsAt = performance.now() + fm.left * 1000;
+    fm.running = true;
+    fmClockTimer = setInterval(fmTick, 200);
+  } else {
+    if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+    fm.running = false;
+  }
+  fmTV('clock');
+  paintFm();
+}
+function fmTick(){
+  if(!fm || !fm.running){ clearInterval(fmClockTimer); return; }
+  fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+  fmPaintClock();
+  if(fm.left > 0) return;
+  clearInterval(fmClockTimer);
+  fm.running = false; fm.timeUp = true;
+  fmTV('timeup');
+  paintFm();
+  clearTimeout(fmAfter);
+  fmAfter = setTimeout(fmToJudge, 2000);         // TIME! has its moment, then the judging
+}
+// Next: they said something. Pass: it comes back after question 5 if there is time.
+function fmMove(answered){
+  if(!fm || !fm.started || fm.timeUp) return;
+  const said = fm.said[fm.p];
+  said[fm.qi] = answered ? true : (said[fm.qi] === true ? true : false);
+  for(let k = 1; k <= FM_Q; k++){
+    const j = (fm.qi + k) % FM_Q;
+    if(said[j] !== true){
+      fm.qi = j;
+      fmTV('next');
+      paintFm();
+      return;
+    }
+  }
+  // all five answered: the clock stops and the judging starts
+  if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / 1000);
+  clearInterval(fmClockTimer);
+  fm.running = false;
+  fmToJudge();
+}
+
+/* ---- judging, one answer at a time ---- */
+const fmFirstOpen = p => fm.judged[p].findIndex(j => !j);
+function fmToJudge(){
+  clearTimeout(fmAfter);
+  if(!fm || fm.stage !== 'turn') return;
+  fm.stage = 'judge';
+  fm.jq = Math.max(0, fmFirstOpen(fm.p));
+  fm.jt = ''; fm.jpick = null;
+  fmTV('judge');
+  paintFm();
+}
+function fmJump(i){
+  if(fm.judged[fm.p][i] || fmLocked()) return;
+  fm.jq = i; fm.jt = ''; fm.jpick = null;
+  fmTV('judge');
+  paintFm();
+}
+function fmPaintJudge(v, d){
+  const p = fm.p, q = fm.questions[fm.jq];
+  const empty = !fm.jt.trim();
+  const steps = fm.questions.map((_, i) => {
+    const done = !!fm.judged[p][i];
+    return '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : done ? 'done' : '') + '"' +
+      (done ? ' disabled aria-label="Question ' + (i + 1) + ', judged"' : ' aria-label="Judge question ' + (i + 1) + '"') + '>' +
+      (i + 1) + (done ? ' \u2713' : '') + '</button>';
+  }).join('');
+  const prior = p === 1 ? fm.judged[0][fm.jq] : null;
+  const priorLine = prior ? '<span class="p1">' + fmEsc(fmName(0)) + ' said ' + fmEsc(prior.t) +
+    (prior.pick >= 0 ? ' (' + prior.pts + '), already on the board' : ', not on the board') + '</span>' : '';
+  v.innerHTML =
+    '<div class="fmtop"><div class="who"><span class="fmk">JUDGING</span><b>' + fmEsc(fmName(p)) + '</b></div>' +
+      '<div class="fmtot"><small>TOTAL</small><b id="fmTot">' + fmTotal() + '</b></div></div>' +
+    '<div class="fmsteps' + (empty ? ' lift' : '') + '">' + steps + '</div>' +
+    '<div class="fmq sm' + (empty ? ' lift' : '') + '"><small>READ IT OUT · QUESTION ' + (fm.jq + 1) + '</small>' +
+      '<p>' + fmEsc(q.q) + '</p><em>"You said\u2026"</em>' + priorLine + '</div>' +
+    '<div class="fmtypel' + (empty ? ' lift' : '') + '"><label for="fmIn">Type what they said · required</label>' +
+      '<div class="fmtype"><input id="fmIn" placeholder="Type a keyword" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done">' +
+      '<button type="button" class="done" id="fmDoneT" aria-label="Done typing, hide the keyboard" hidden>Done</button>' +
+      '<button type="button" id="fmNone">No answer</button></div></div>' +
+    '<ul class="fmans" id="fmAns"></ul>' +
+    fmProgress();
+  const inp = $('fmIn');
+  inp.value = fm.jt;
+  inp.addEventListener('input', ()=>{
+    fm.jt = inp.value;
+    if(!fm.jt.trim()) fm.jpick = null;
+    fmJudgeBits();
+    clearTimeout(fmTypeTimer);
+    fmTypeTimer = setTimeout(()=> fmTV('type'), 150);
+  });
+  inp.addEventListener('focus', ()=>{ $('fmDoneT').hidden = false; });
+  inp.addEventListener('blur', ()=> setTimeout(()=>{ if(document.activeElement !== inp && $('fmDoneT')) $('fmDoneT').hidden = true; }, 120));
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); } });
+  $('fmDoneT').addEventListener('pointerdown', e => e.preventDefault());
+  $('fmDoneT').addEventListener('click', ()=> inp.blur());
+  $('fmNone').addEventListener('click', ()=>{
+    inp.value = '-'; fm.jt = '-'; fm.jpick = -1;
+    inp.blur();
+    fmTV('type');
+    fmJudgeBits();
+  });
+  v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=> fmJump(Number(b.dataset.q))));
+  d.innerHTML = '<button type="button" class="go fmcommit" id="fmCommit">Commit</button>';
+  $('fmCommit').addEventListener('click', fmCommit);
+  fmJudgeBits();
+}
+// the parts that change while judging, painted without touching the text box
+function fmJudgeBits(){
+  const p = fm.p, q = fm.questions[fm.jq], empty = !fm.jt.trim(), locked = fmLocked();
+  const prior = p === 1 ? fm.judged[0][fm.jq] : null;
+  const taken = prior && prior.pick >= 0 ? prior.pick : -2;
+  const ul = $('fmAns');
+  ul.innerHTML = '';
+  q.answers.forEach((a, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    b.className = (fm.jpick === i ? 'on' : '') + (i === taken ? ' taken' : '');
+    b.innerHTML = '<span></span>' + (i === taken ? '<span class="tag">' + fmEsc(fmName(0).toUpperCase()) + '\u2019S</span>' : '') + '<b></b>';
+    b.firstChild.textContent = a.t;
+    b.lastChild.textContent = a.p;
+    if(i === taken){ b.disabled = true; b.title = fmName(0) + ' already said this'; }
+    else b.addEventListener('click', ()=>{ if(!fmLocked()){ fm.jpick = i; fmJudgeBits(); } });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  const li = document.createElement('li'), w = document.createElement('button');
+  w.type = 'button';
+  w.className = 'wrong' + (fm.jpick === -1 ? ' on' : '');
+  w.textContent = '\u2715 WRONG \u00b7 0';
+  w.addEventListener('click', ()=>{ if(!fmLocked()){ fm.jpick = -1; fmJudgeBits(); } });
+  li.appendChild(w); ul.appendChild(li);
+
+  const inp = $('fmIn');
+  inp.classList.toggle('need', empty);
+  $('fmNone').classList.toggle('on', fm.jt === '-');
+  // until something is typed, only the question, its number and the box are awake
+  $('fmDim').hidden = !empty;
+  document.querySelectorAll('#fmView .fmsteps, #fmView .fmq, #fmView .fmtypel').forEach(el => el.classList.toggle('lift', empty));
+  const c = $('fmCommit');
+  const ready = !empty && fm.jpick !== null && !locked;
+  c.disabled = !ready;
+  c.classList.toggle('bad', fm.jpick === -1);
+  c.textContent = fm.jpick === null || empty ? 'Commit'
+    : fm.jpick === -1 ? 'Commit: wrong, 0' : 'Commit: correct, +' + q.answers[fm.jpick].p;
+}
+function fmCommit(){
+  if(!fm || fm.stage !== 'judge' || fmLocked()) return;
+  const t = fm.jt.trim(), pick = fm.jpick;
+  if(!t || pick === null) return;
+  const q = fm.questions[fm.jq];
+  const pts = pick >= 0 ? Number(q.answers[pick].p) || 0 : 0;
+  fm.judged[fm.p][fm.jq] = { t, pick, pts };
+  fmTV('commit', { right: pick >= 0, pts });
+  fmLock(FM_COMMIT_MS, 'afterCommit');
+  paintFm();
+}
+function fmAfterCommit(){
+  if(fmTotal() >= fm.target){ fmEnd(true); return; }
+  const next = fmFirstOpen(fm.p);
+  if(next >= 0){ fm.jq = next; fm.jt = ''; fm.jpick = null; fmTV('judge'); paintFm(); return; }
+  if(fm.p === 0){ fm.p = 1; fm.stage = 'send'; fm.qi = 0; fmTV('cover'); paintFm(); return; }
+  fmEnd(false);
+}
+
+/* ---- the end of it ---- */
+function fmEnd(won){
+  fm.stage = won ? 'won' : 'lost';
+  fm.shown = [];
+  fmTV(won ? 'won' : 'lost');
+  fmLock(won ? FM_WIN_MS : FM_LOSE_MS);
+  paintFm();
+}
+// the answers nobody judged, once the target is reached
+function fmLeft(){
+  const out = [];
+  [fm.p].forEach(p => fm.judged[p].forEach((j, i) => { if(!j) out.push({ p, i }); }));
+  return out;
+}
+function fmPaintWon(v, d){
+  const left = fmLeft(), locked = fmLocked();
+  const cur = fm.shown.length ? fm.shown[fm.shown.length - 1] : null;
+  const seen = new Set(fm.shown.map(x => x.i));
+  v.innerHTML =
+    '<div class="fmres won"><small>TARGET ' + fm.target + ' REACHED</small><b>Fast Money won!</b><strong>' + fmTotal() + '</strong></div>' +
+    (cur ? '<div class="fmq sm"><small>' + fmEsc(fmName(cur.p)) + ' · QUESTION ' + (cur.i + 1) + ' · ON THIS PHONE ONLY</small><p>' +
+      fmEsc(fm.questions[cur.i].q) + '</p><ul class="fmtop3">' +
+      fm.questions[cur.i].answers.map(a => '<li><span>' + fmEsc(a.t) + '</span><b>' + a.p + '</b></li>').join('') + '</ul></div>' : '') +
+    (left.length ? '<span class="fmk">STILL TO JUDGE</span><div class="fmleft">' +
+      left.map(x => '<div class="' + (seen.has(x.i) ? 'seen' : '') + '"><span>' + fmEsc(fmName(x.p)) + ' · ' + (x.i + 1) + ' · ' +
+        fmEsc(fm.questions[x.i].q) + '</span><span>' + (seen.has(x.i) ? 'shown' : 'not judged') + '</span></div>').join('') + '</div>' +
+      '<p class="fmnote">After the music: <b>Reveal next</b> moves this phone to the next unjudged question and shows its top answers here only. Nothing is scored or shown on the TV. <b>Next</b> skips straight to the thank-you screen.</p>' : '') +
+    fmProgress();
+  const more = left.filter(x => !seen.has(x.i));
+  d.innerHTML = more.length
+    ? '<button type="button" class="fmsec" id="fmGoOn">Next</button><button type="button" class="go" id="fmReveal">Reveal next</button>'
+    : '<button type="button" class="go" id="fmGoOn">Next</button>';
+  $('fmGoOn').disabled = locked;
+  $('fmGoOn').addEventListener('click', fmThanks);
+  if(more.length){
+    $('fmReveal').disabled = locked;
+    $('fmReveal').addEventListener('click', ()=>{ if(!fmLocked()){ fm.shown.push(more[0]); paintFm(); saveSoon(); window.scrollTo(0, 0); } });
+  }
+}
+function fmPaintLost(v, d){
+  const short = fm.target - fmTotal();
+  v.innerHTML =
+    '<div class="fmres lost"><small>TARGET ' + fm.target + '</small><b>So close!</b><strong>' + fmTotal() + '</strong><p>' +
+      short + ' short of the target</p></div>' +
+    '<p class="fmnote">The ending music plays on the TV. <b>Next</b> goes to the thank-you screen.</p>' +
+    fmProgress();
+  d.innerHTML = '<button type="button" class="go" id="fmGoOn">Next</button>';
+  $('fmGoOn').disabled = fmLocked();
+  $('fmGoOn').addEventListener('click', fmThanks);
+}
+function fmThanks(){
+  if(!fm || fmLocked()) return;
+  fm.stage = 'thanks';
+  fmTV('thanks');
+  fmLock(FM_THANKS_MS);
+  paintFm();
+}
+function fmPaintThanks(v, d){
+  const won = fmTotal() >= fm.target;
+  v.innerHTML =
+    '<div class="fmthx"><small>ON THE TV NOW</small><b>Thank you for playing!</b></div>' +
+    '<div class="fmsc">' + [0, 1].map(i => '<div><span>' + fmEsc(teamLabel(i)) + '</span><span>' + teamScore[i] + '</span></div>').join('') +
+      '<div class="fm"><span>Fast Money</span><span>' + fmTotal() + ' · ' + (won ? 'won' : 'missed') + '</span></div></div>' +
+    '<p class="fmnote">The ending music keeps looping until you finish.</p>' +
+    fmProgress();
+  d.innerHTML = '<button type="button" class="go" id="fmFin">Finish the game</button>';
+  $('fmFin').disabled = fmLocked();
+  $('fmFin').addEventListener('click', ()=>{ if(!fmLocked()) fmQuit(true); });
+}
+// done with it: the TV keeps its last screen (the music stops) and the phone goes back to the games
+function fmQuit(played){
+  const done = game ? (game.name || 'That game') : 'That game';
+  const w = fm ? fm.winner : null, total = fm ? fmTotal() : 0, target = fm ? fm.target : 0;
+  if(played) fmTV('finish');
+  fmStop();
+  endGame();
+  gameOver = true;
+  showGames();
+  gameOver = false;
+  const result = w === null
+    ? '"' + done + '" ends in a tie, ' + teamScore[0] + ' each.'
+    : teamLabel(w) + ' win "' + done + '", ' + teamScore[w] + ' to ' + teamScore[1 - w] + '.';
+  $('gamesNote').textContent = result + (played ? ' Fast Money: ' + total + (total >= target ? ', won.' : ', missed.') : '');
+}
+function fmStop(){
+  clearInterval(fmClockTimer); clearTimeout(fmLockTimer); clearTimeout(fmAfter); clearTimeout(fmTypeTimer);
+  fm = null;
+  $('fmDock').hidden = true;
+  $('fmDim').hidden = true;
+  $('fmHelp').hidden = true;
+}
+
+/* ---- the controls tutorial ---- */
+function fmHelp(page){
+  $('fmHelp').hidden = !page;
+  if(!page) return;
+  $('fmHelp1').hidden = page !== 1;
+  $('fmHelp2').hidden = page !== 2;
+  $('fmBar1').className = 'on';
+  $('fmBar2').className = page === 2 ? 'on' : '';
+}
+$('fmHelpX').addEventListener('click', ()=> fmHelp(0));
+$('fmHelpClose').addEventListener('click', ()=> fmHelp(0));
+$('fmHelpNext').addEventListener('click', ()=> fmHelp(2));
+$('fmHelpBack').addEventListener('click', ()=> fmHelp(1));
+$('fmHelpOk').addEventListener('click', ()=> fmHelp(0));
+$('fmHelp').addEventListener('click', e => { if(e.target === $('fmHelp')) fmHelp(0); });
+// tapping anywhere outside the text box puts the keyboard away; the dim stays until it has something in it
+$('fmDim').addEventListener('pointerdown', ()=>{ const i = $('fmIn'); if(i && document.activeElement === i) i.blur(); });
+
+// a reloaded TV gets the whole picture again, without the sounds
+function fmRestoreTV(){
+  if(!fm) return;
+  if(fm.stage === 'win'){ room.send('winner', fmWinnerMsg()); return; }
+  fmTV('restore');
+}
+// a saved game comes back paused, exactly where it was
+function fmResume(saved){
+  fm = saved;
+  fm.running = false;
+  if(fm.lockMs){
+    const left = fm.lockAt + fm.lockMs - Date.now();
+    if(left > 0) fmLock(left, fm.lockThen);
+    else { const then = fm.lockThen; fm.lockMs = 0; fm.lockThen = null; if(then){ only('fm'); fmThen(then); return; } }
+  }
+  if(fm.stage === 'turn' && fm.timeUp){ only('fm'); fm.stage = 'turn'; fmToJudge(); return; }
+  only('fm');
+  paintFm();
+}
+
 /* A refresh, a dead battery, a phone that dropped the tab: the host lands back
    on the same round, the same stage, the same scores. Everything the game needs
    is written down after each thing the host does, and every one of those sends
@@ -2962,13 +3855,14 @@ const LIVE_KEY = 'sfg-live-' + code;
 const LIVE_MAX_AGE = 12 * 60 * 60 * 1000;     // last night's party is not resumed
 let saveTimer = null;
 
-function inGame(){ return role === 'host' && (!$('live').hidden || !$('pick').hidden || !$('list').hidden); }
+function inGame(){ return role === 'host' && (!$('live').hidden || !$('pick').hidden || !$('list').hidden || !!fm); }
 
 function saveGame(){
   saveTimer = null;
   if(!inGame() || !current) return;
   const snap = {
-    v: 1, at: Date.now(), screen: $('live').hidden ? 'pick' : 'live',
+    v: 1, at: Date.now(), screen: fm ? 'fm' : $('live').hidden ? 'pick' : 'live',
+    fm: fm ? Object.assign({}, fm, { running: false, left: fm.running ? Math.max(0, (fm.endsAt - performance.now()) / 1000) : fm.left }) : null,
     game: game ? Object.assign({}, game, { live: undefined }) : game, roundIx, current, played: [...played], introNo,
     teamNames, teamScore: teamScore.slice(),
     phase, guessing, faceWinner, stealFrom, lastAward, faceTurn, faceTries, faceFirst,
@@ -3023,6 +3917,12 @@ function applySnapshot(s){
   teamNames = s.teamNames || DEFAULT_TEAMS.slice();
   teamScore[0] = s.teamScore[0]; teamScore[1] = s.teamScore[1];
 
+  if(s.screen === 'fm' && s.fm){
+    phase = 'idle'; boardUp = false; titleUp = false;
+    fmResume(s.fm);
+    sendTeams();
+    return true;
+  }
   if(s.screen === 'pick'){
     phase = 'idle';
     boardUp = false;
