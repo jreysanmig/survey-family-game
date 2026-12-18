@@ -127,7 +127,8 @@ replaying its entrance, and **Play Fast Money** moves on to Player 1.
 - **Read first.** Each turn opens with the clock stopped and everything dimmed
   except the question and **Start the timer**, so the host reads question 1
   before any time is lost.
-- **The clock** sits in the middle of the TV's foot: the seconds in a disc,
+- **The clock** sits in the middle under the board while the questions run, in
+  the total's place (the total waits for the judging): the seconds in a disc,
   with a gold ring around it that runs down as the time goes (coral for the
   last five seconds, TIME! when it is out).
 - **No typing while the clock runs.** The host taps **Next** (they said
