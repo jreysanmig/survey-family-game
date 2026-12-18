@@ -587,6 +587,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .fmleft div.seen span:last-child{color:var(--blue)}
 .fmtop3{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 .fmtop3 li{display:flex;justify-content:space-between;gap:10px;background:var(--paper);padding:9px 12px;font-weight:700;font-size:15px}
+.fmtop3 li.hit{background:#fff4c2;box-shadow:inset 3px 0 0 var(--gold)}
 .fmthx{background:var(--ink);color:#fff;padding:26px 20px;text-align:center}
 .fmthx small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#c9cee0}
 .fmthx b{display:block;margin-top:8px;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;color:var(--gold)}
@@ -3783,13 +3784,25 @@ function fmAfterCommit(){
   paintFm();
 }
 function fmPaintLast(v, d){
-  const q = fm.questions[fm.jq];
+  const p = fm.p, q = fm.questions[fm.jq];
+  const said = (who, j) => !j ? '' : '<span class="p1">' + fmEsc(fmName(who)) +
+    (j.t === '-' ? ' gave no answer' : ' said ' + fmEsc(j.t) + ' \u00b7 ' + j.pts) + '</span>';
+  const hits = new Set([0, 1].map(c => fm.judged[c][fm.jq]).filter(j => j && j.pick >= 0).map(j => j.pick));
   v.innerHTML =
-    '<div class="fmtop"><div class="who"><span class="fmk">ALL ANSWERS JUDGED</span><b>' + fmEsc(fmName(fm.p)) + '</b></div>' +
+    '<div class="fmtop"><div class="who"><span class="fmk">JUDGING</span><b>' + fmEsc(fmName(p)) + '</b></div>' +
       '<div class="fmtot"><small>TOTAL</small><b>' + fmTotal() + '</b></div></div>' +
-    '<div class="fmq sm"><small>QUESTION ' + (fm.jq + 1) + ' · TOP ANSWERS · ON THIS PHONE ONLY</small><p>' + fmEsc(q.q) + '</p>' +
-      '<ul class="fmtop3">' + q.answers.map(a => '<li><span>' + fmEsc(a.t) + '</span><b>' + a.p + '</b></li>').join('') + '</ul></div>' +
-    '<p class="fmnote">Read out the top answer if you like. <b>Fast Money results</b> shows the result on the TV.</p>';
+    '<div class="fmsteps">' + fm.questions.map((_, i) =>
+      '<button type="button" data-q="' + i + '" class="' + (i === fm.jq ? 'cur' : 'done') + '" aria-label="Question ' + (i + 1) + '">' +
+      (i + 1) + '</button>').join('') + '</div>' +
+    '<div class="fmq sm"><small>QUESTION ' + (fm.jq + 1) + ' \u00b7 TOP ANSWERS</small><p>' + fmEsc(q.q) + '</p>' +
+      said(0, fm.judged[0][fm.jq]) + said(1, fm.judged[1][fm.jq]) +
+      '<ul class="fmtop3">' + q.answers.map((a, i) => '<li class="' + (hits.has(i) ? 'hit' : '') + '"><span>' + fmEsc(a.t) + '</span><b>' + a.p + '</b></li>').join('') + '</ul></div>';
+  v.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', ()=>{
+    fm.jq = Number(b.dataset.q);
+    fmTV('last');                 // the TV's question bar follows
+    paintFm();
+    saveSoon();
+  }));
   d.innerHTML = '<button type="button" class="go" id="fmToRes">Fast Money results</button>';
   $('fmToRes').addEventListener('click', ()=>{ if(fm && fm.stage === 'last') fmEnd(false); });
 }
