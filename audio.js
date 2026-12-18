@@ -14,7 +14,10 @@ const Sound = (() => {
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
   const CLIPS = { wrong: 'sfx/wrong.mp3', correct: 'sfx/correct.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
-                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3' };
+                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3',
+    // Fast Money: the beds under the questions and the judging, the drum roll near the target, the miss
+    fmQuestions: 'sfx/fm-questions.mp3', fmJudging: 'sfx/fm-judging.mp3',
+    fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3' };
   const buffers = {};
   let clipsDone = false;
 
@@ -40,14 +43,17 @@ const Sound = (() => {
      the first sound and runs for exactly the loop's own length. */
   const WIN_LEN = 19.185;
   let winSrc = null, winGain = null, winWanted = false, winFell = false;
+  function winLead(buf){
+    const d = buf.getChannelData(0), max = Math.min(d.length, Math.floor(buf.sampleRate * .08));
+    let lead = 0;
+    while(lead < max && Math.abs(d[lead]) < .002) lead++;
+    return lead / buf.sampleRate;
+  }
   function startWin(){
     const buf = buffers.win;
     if(winSrc) return true;
     if(!ctx || !buf) return false;
-    const d = buf.getChannelData(0), max = Math.min(d.length, Math.floor(buf.sampleRate * .08));
-    let lead = 0;
-    while(lead < max && Math.abs(d[lead]) < .002) lead++;
-    const from = lead / buf.sampleRate;
+    const from = winLead(buf);
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf; src.loop = true;
     src.loopStart = from;
@@ -314,6 +320,7 @@ const Sound = (() => {
      which a TV browser can't schedule live without stuttering. So it is
      rendered once, offline, into a single buffer as soon as sound is unlocked,
      and played as one source. */
+  let grooveOnly = false;           // set while the ending loop is rendered: the groove and nothing else
   function buildIntro(){
 
       const t = ctx.currentTime;
@@ -386,6 +393,27 @@ const Sound = (() => {
         f.connect(gn); gn.connect(bus);
       });
 
+      if(grooveOnly){
+        /* The ending loop: the title's groove on its own, played twice so the
+           second pass carries the first one's reverb tail and can loop without a seam. */
+        for(let b = 0; b < 16; b++){
+          const at = t + b * BEAT, ci = (b >> 1) % 4, lb = b % 8;
+          kick(at, .45);
+          if(b % 2) { noise(at, .16, 'bandpass', 1400, .34, .7); noise(at + .012, .12, 'bandpass', 1900, .2, .9); }
+          [.25, .5, .75].forEach((o, i) => noise(at + o * BEAT, .045, 'highpass', 8000, i === 1 ? .13 : .06));
+          [0, .5].forEach(o => voice([o ? GROOVE_ROOTS[ci] * 2 : GROOVE_ROOTS[ci]], at + o * BEAT, .24, .13,
+            { lo: 300, hi: 1300, hold: .3, det: [0], att: .008 }));
+          voice(GROOVE_CHORDS[ci], at + BEAT * .5, .22, .055, { hi: 3000, hold: .3 });
+          if(b % 2 === 0) voice(GROOVE_CHORDS[ci].map(f => f / 2).concat(GROOVE_CHORDS[ci]), at, BEAT * 2.05, .022,
+            { lo: 700, hi: 1500, att: .25, hold: .7, open: .4, det: [-11, 0, 11], q: .6 });
+          for(let i = 0; i < 2; i++){
+            const f = GROOVE_LINE[lb * 2 + i];
+            if(f) voice([f], at + i * BEAT / 2, BEAT * .5, .06, { lo: 1200, hi: 4200, hold: .55, det: [-4, 4], vib: 9, q: 1.6 });
+          }
+        }
+        return;
+      }
+
       // the lamps striking, one by one, with the picture
       [.10, .25, .40, .55].forEach((at, i) => {
         drop(t + at, 90 - i * 6, 50, .3, .32);
@@ -421,11 +449,7 @@ const Sound = (() => {
       [1046.5, 1318.51, 1567.98, 2093, 2637.02].forEach((f, i) => blip(f, h + .04 + i * .055, 1.6, 'sine', .11, bus));
 
       // the groove: C, G, A minor, F, two beats each
-      const chords = [[261.63, 329.63, 392.0], [246.94, 293.66, 392.0], [220.0, 261.63, 329.63], [220.0, 261.63, 349.23]];
-      const roots = [65.41, 98.0, 110.0, 87.31];
-      // the trumpet line, in eighths (0 = rest)
-      const line = [523.25, 659.25, 783.99, 783.99, 587.33, 783.99, 987.77, 1174.66,
-                    1046.5, 880.0, 659.25, 880.0, 698.46, 880.0, 783.99, 987.77];
+      const chords = GROOVE_CHORDS, roots = GROOVE_ROOTS, line = GROOVE_LINE;
       for(let b = 0; b < 8; b++){
         const at = h + b * BEAT, ci = b >> 1;
         if(b) kick(at, .45);
@@ -489,6 +513,70 @@ const Sound = (() => {
       });
   }
 
+  // the groove: C, G, A minor, F, two beats each, and the trumpet line over it in eighths (0 = rest)
+  const GROOVE_CHORDS = [[261.63, 329.63, 392.0], [246.94, 293.66, 392.0], [220.0, 261.63, 329.63], [220.0, 261.63, 349.23]];
+  const GROOVE_ROOTS = [65.41, 98.0, 110.0, 87.31];
+  const GROOVE_LINE = [523.25, 659.25, 783.99, 783.99, 587.33, 783.99, 987.77, 1174.66,
+                       1046.5, 880.0, 659.25, 880.0, 698.46, 880.0, 783.99, 987.77];
+
+  /* The ending music, looped after Fast Money and under the thank-you screen:
+     the title's groove alone, rendered offline once like the title. */
+  let endBuf = null, endJob = false, endWant = false;
+  function prepEnding(){
+    if(endBuf || endJob || !ctx) return;
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!OC) return;
+    const sr = ctx.sampleRate, oc = new OC(2, Math.ceil(sr * 8), sr);
+    const liveCtx = ctx, liveMaster = master;
+    endJob = true;
+    ctx = oc; master = oc.destination; grooveOnly = true;
+    try { buildIntro(); }
+    catch (err) { endJob = false; return; }
+    finally { ctx = liveCtx; master = liveMaster; grooveOnly = false; }
+    const done = b => { endBuf = b; endJob = false; if(endWant) startLoop('ending'); };
+    oc.oncomplete = e => done(e.renderedBuffer);
+    try { const r = oc.startRendering(); if(r && r.then) r.then(done, ()=>{ endJob = false; }); }
+    catch (err) { endJob = false; }
+  }
+
+  /* One loop at a time: the Fast Money beds, the drum roll, the ending music.
+     Starting one fades out the one before. The bed under the rounds is off
+     while a loop plays. */
+  let loopName = null, loopSrc = null, loopGain = null;
+  const LOOP_LEVEL = { fmQuestions: .7, fmJudging: .7, fmDrumroll: .8, ending: .8 };
+  function fadeLoop(seconds){
+    if(!loopSrc) return;
+    const src = loopSrc, g = loopGain, t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(0, t + seconds);
+    try { src.stop(t + seconds + .05); } catch (err) {}
+    loopSrc = null; loopGain = null;
+  }
+  function startLoop(name){
+    endWant = name === 'ending';
+    if(!ctx || !started) { loopName = name; return; }
+    if(loopName === name && loopSrc) return;
+    fadeLoop(.35);
+    loopName = name;
+    if(!name || !on) return;
+    // the ending is the winner screen's band loop; without win.mp3, the title groove rendered as a loop
+    const win = name === 'ending' && buffers.win;
+    const buf = win ? buffers.win : name === 'ending' ? endBuf : buffers[name];
+    if(!buf){ if(name === 'ending') prepEnding(); return; }
+    stopMusic();
+    const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
+    src.buffer = buf; src.loop = true;
+    let from = 0;
+    if(win){ from = winLead(buf); src.loopStart = from; src.loopEnd = Math.min(buf.duration, from + WIN_LEN); }
+    else if(name === 'ending'){ from = buf.duration / 2; src.loopStart = from; src.loopEnd = buf.duration; }
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(LOOP_LEVEL[name] || .7, t + .25);
+    src.connect(g); g.connect(master);
+    src.start(t, from);
+    loopSrc = src; loopGain = g;
+  }
+
   let introBuf = null, introJob = false, introWait = false, introAsk = 0;
   function prepIntro(){
     if(introBuf || introJob || !ctx) return;
@@ -528,8 +616,10 @@ const Sound = (() => {
       if(!ensure()) return false;
       if(ctx.state === 'suspended') ctx.resume();
       started = true;
-      loadClips();                             // builds the synthesised intro if sfx/intro.mp3 is missing
-      if(on && bedWanted) startMusic();
+      // builds the synthesised intro if sfx/intro.mp3 is missing; a loop asked for while loading starts once it is in
+      loadClips().then(()=>{ if(loopName && !loopSrc) { const n = loopName; loopName = null; startLoop(n); } });
+      if(on && bedWanted && !loopName) startMusic();
+      setTimeout(()=>{ if(clipsDone && !buffers.win) prepEnding(); }, 4000);   // Fast Money's ending, only without win.mp3
       return true;
     },
 
@@ -537,14 +627,18 @@ const Sound = (() => {
     bed(wanted){
       bedWanted = !!wanted;
       if(!ctx || !started) return;
-      if(bedWanted && on) startMusic(); else stopMusic();
+      if(bedWanted && on && !loopName) startMusic(); else stopMusic();
     },
 
     toggle(){
       on = !on;
       if(!ctx) return on;
-      if(on){ if(ctx.state === 'suspended') ctx.resume(); if(bedWanted) startMusic(); if(winWanted) startWin(); }
-      else { stopMusic(); stopWin(.2); }
+      if(on){
+        if(ctx.state === 'suspended') ctx.resume();
+        if(loopName){ const n = loopName; loopName = null; startLoop(n); }
+        else if(bedWanted) startMusic();
+        if(winWanted) startWin();
+      } else { stopMusic(); fadeLoop(.2); stopWin(.2); }
       return on;
     },
 
@@ -555,6 +649,35 @@ const Sound = (() => {
       if(!winWanted){ winFell = false; if(ctx) stopWin(.8); return; }
       if(!ctx || !started || !on) return;
       if(!startWin() && clipsDone) winFallback();
+    },
+
+    /* Fast Money: one loop at a time ('fmQuestions', 'fmJudging', 'fmDrumroll',
+       'ending'), or null for none */
+    loop(name){
+      if(name === undefined) return loopName;
+      startLoop(name || null);
+      if(!name && ctx && started && on && bedWanted) startMusic();
+    },
+
+    // the target missed: the sad trombone
+    soClose(){
+      if(!ctx || !on) return;
+      playClip('fmSoClose', 4);
+    },
+
+    // Player 2 said what Player 1 said: two short blasts of the buzzer, then try again
+    doubleBuzz(){
+      if(!ctx || !on) return;
+      duck(1);
+      const t = ctx.currentTime;
+      [0, .32].forEach(d => {
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(1, t + d);
+        g.gain.setValueAtTime(1, t + d + .2);
+        g.gain.linearRampToValueAtTime(0, t + d + .23);
+        g.connect(master);
+        wrongVoice(ctx, g, t + d);
+      });
     },
 
     // somebody got in first

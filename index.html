@@ -372,6 +372,133 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 .joinqr .qr{background:#fff;padding:5px;border:4px solid var(--ink);border-radius:12px;flex:none;line-height:0}
 .joinqr .qr img,.joinqr .qr canvas{display:block;width:clamp(56px,9.5vh,104px);height:auto}
 .joinqr b{display:block;font-family:var(--font-display);font-weight:400;letter-spacing:.14em;text-indent:.14em;color:var(--sun);font-size:clamp(14px,1.5vw,26px);line-height:1}
+
+/* ---- Fast Money ---- */
+/* the title and the thank-you card sit on the lit wall like the round cards */
+.fmt{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(14px,2.6vh,34px);text-align:center}
+.fmt>*:not(.bgc){position:relative;z-index:1}
+.fmt>div{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.6vh,34px)}
+.fmpill{display:inline-block;background:var(--mint);border:5px solid var(--ink);border-radius:999px;
+  padding:clamp(5px,.8vh,9px) clamp(16px,1.8vw,30px);font-family:var(--font-display);
+  font-size:clamp(14px,1.6vw,28px);color:var(--ink);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+.fmpill.b{background:var(--rose)}
+.fmpill:empty{display:none}
+.fmt .fmpill{animation:fadeUp .5s ease-out both}
+.fmbig{margin:0;font-family:var(--font-display);color:var(--cream);font-size:clamp(54px,11vw,200px);
+  line-height:.92;letter-spacing:-.01em;
+  --o:clamp(3px,.04em,8px);
+  text-shadow:var(--o) 0 0 var(--ink),calc(-1*var(--o)) 0 0 var(--ink),0 var(--o) 0 var(--ink),0 calc(-1*var(--o)) 0 var(--ink),
+    var(--o) var(--o) 0 var(--ink),calc(-1*var(--o)) var(--o) 0 var(--ink),var(--o) calc(-1*var(--o)) 0 var(--ink),calc(-1*var(--o)) calc(-1*var(--o)) 0 var(--ink),
+    0 calc(var(--o)*3) 0 var(--ink);
+  animation:stampIn .7s cubic-bezier(.2,1.7,.4,1) .2s both,breathe 4.5s ease-in-out 1s infinite}
+.fmbig em{display:block;font-style:normal;color:var(--sun);font-size:.5em;letter-spacing:.06em;margin-top:.12em}
+.fmt .who2{margin:0;font-family:var(--font-display);font-size:clamp(22px,3.2vw,58px);color:var(--cream);
+  text-shadow:0 3px 0 var(--ink);animation:fadeUp .5s ease-out .8s both}
+.fmt .facts{margin:0;font-weight:800;font-size:clamp(13px,1.5vw,26px);letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,246,230,.78);animation:fadeUp .5s ease-out 1.1s both}
+.fmt .g{margin:0;font-size:clamp(14px,1.6vw,28px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,246,230,.75);animation:fadeUp .5s ease-out both}
+/* the thank-you card takes its time: the words, then the scores, then Fast Money's line */
+.fmt .sc{display:flex;gap:clamp(20px,3vw,60px);margin-top:clamp(10px,2.4vh,30px);animation:fadeUp .6s ease-out 2.2s both}
+.fmt .sc div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.fmt .sc .n{font-family:var(--font-display);font-size:clamp(30px,4.4vw,76px);color:var(--cream)}
+.fmt .sc .top .n{color:var(--sun)}
+#fmtThanks .fmbig{animation:stampIn .9s cubic-bezier(.2,1.7,.4,1) .6s both,breathe 4.5s ease-in-out 1.8s infinite}
+#fmtThanks .facts{animation-delay:3.4s}
+
+/* the board: two columns of five, each an answer and its points */
+.fmb{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,2vh,22px)}
+.fmb .ask h1:empty::before{content:'GET READY';color:rgba(26,16,51,.38);letter-spacing:.2em}
+.fmwho{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2vw,34px);
+  font-family:var(--font-display);font-size:clamp(14px,1.6vw,28px);color:var(--cream);letter-spacing:.06em}
+.fmwho span{display:flex;gap:.5em;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmwho span.on{color:var(--sun)}
+.fmwho i{font-style:normal;opacity:.6}
+.fmgrid,.fmsum{list-style:none;margin:0;padding:0;display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(70px,7vw,120px) minmax(0,1fr) clamp(70px,7vw,120px);
+  column-gap:clamp(10px,1vw,18px)}
+/* the total sits under whoever is playing, its right edge on their points column, as on the show */
+.fmsum{flex:none;margin-top:calc(-1 * clamp(4px,.8vh,10px))}
+.fmsum .fmtot{grid-column:1 / 3;justify-self:end}
+.fmsum.p2 .fmtot{grid-column:3 / 5}
+.fmgrid{flex:1;min-height:0;
+  grid-template-rows:repeat(5,minmax(0,1fr));row-gap:clamp(8px,1.4vh,16px);
+  max-height:clamp(300px,58vh,640px);align-self:stretch}
+.fmgrid li{display:flex;align-items:center;min-width:0;border:5px solid var(--ink);border-radius:18px;
+  background:var(--cream);padding:0 clamp(12px,1.4vw,24px);font-weight:800;
+  font-size:clamp(16px,2.1vw,38px);line-height:1;text-transform:uppercase;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmgrid li.pt{justify-content:center;padding:0;background:var(--sun);font-family:var(--font-display);
+  font-weight:400;font-variant-numeric:tabular-nums}
+.fmgrid li.empty{background:rgba(255,246,230,.12);border-color:rgba(26,16,51,.5);color:rgba(255,246,230,.35);
+  font-family:var(--font-display);font-weight:400;justify-content:center}
+.fmgrid li.pt.empty{background:rgba(255,201,60,.14)}
+.fmgrid li.cover{background:var(--ground-lift);color:transparent}
+.fmgrid li.cover.pt{background:#5A3FA8}
+.fmgrid li.zero{background:#E4D9BE;color:rgba(26,16,51,.55)}
+.fmgrid li.on{outline:clamp(4px,.4vw,7px) solid var(--sun);outline-offset:3px;
+  box-shadow:0 0 clamp(18px,2.4vw,44px) rgba(255,201,60,.8)}
+.fmgrid li.pt.wait::after{content:'?';animation:blink .8s steps(1) infinite}
+.fmgrid li.pt.gain{animation:gain .6s cubic-bezier(.2,1.7,.4,1)}
+.fmgrid li.pt.miss{background:var(--coral);color:#fff}
+@keyframes blink{50%{opacity:0}}
+.fmgrid li .txt{overflow:hidden;text-overflow:ellipsis}
+.fmgrid li.typing .txt::after{content:'';display:inline-block;width:.08em;height:.9em;margin-left:.08em;
+  background:currentColor;vertical-align:-.1em;animation:blink .9s steps(1) infinite}
+.fmfoot{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(14px,1.6vw,26px)}
+.fmfoot .l{display:flex;align-items:center;gap:clamp(10px,1.2vw,20px);min-width:0}
+.fmfoot .goal{font-family:var(--font-display);font-size:clamp(13px,1.4vw,24px);color:rgba(255,246,230,.8);
+  letter-spacing:.08em;white-space:nowrap}
+.fmtot{display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);background:var(--sun);border:var(--line) solid var(--ink);
+  border-radius:22px;padding:clamp(6px,.9vh,10px) clamp(22px,2.6vw,42px)}
+.fmtot small{font-family:var(--font-display);font-size:clamp(16px,2vw,36px);line-height:1;letter-spacing:.06em;color:var(--ink)}
+.fmtot b{font-family:var(--font-display);font-weight:400;font-size:clamp(24px,2.8vw,50px);line-height:1;
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.fmtot.gain{animation:gain .6s cubic-bezier(.2,1.7,.4,1)}
+.fmbadge{justify-self:end;background:var(--cream);border:var(--line) solid var(--ink);border-radius:22px;
+  padding:clamp(6px,.9vh,10px) clamp(18px,2.2vw,36px);font-family:var(--font-display);
+  font-size:clamp(16px,2vw,36px);line-height:1;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fmbadge:empty{visibility:hidden}
+.fmbadge.clk{font-size:clamp(26px,3.2vw,58px);min-width:clamp(96px,9vw,168px);text-align:center}
+.fmbadge.hurry{background:var(--coral);color:#fff;animation:beat .5s ease-in-out infinite alternate}
+.fmbadge.out,.fmbadge.go{background:var(--coral);color:#fff}
+/* Player 2 said what Player 1 said */
+.fmtry{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(14px,2.4vh,30px);pointer-events:none;background:rgba(22,13,46,.62)}
+.fmtry b{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,8vw,140px);line-height:1;color:#fff;
+  background:var(--coral);border:9px solid var(--ink);border-radius:30px;padding:clamp(10px,2vh,24px) clamp(26px,4vw,64px);
+  animation:stealIn .5s cubic-bezier(.2,1.7,.4,1) both}
+.fmtry span{font-family:var(--font-display);font-size:clamp(18px,2.6vw,46px);color:var(--ink);background:var(--cream);
+  border:var(--line) solid var(--ink);border-radius:999px;padding:clamp(6px,1vh,12px) clamp(22px,2.6vw,44px);
+  animation:fadeUp .4s ease-out .2s both}
+/* the result, over the board */
+.fmover{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(10px,2vh,24px);background:rgba(22,13,46,.9);text-align:center}
+.fmover .k{font-family:var(--font-display);font-size:clamp(16px,2vw,36px);color:var(--ink);background:var(--mint);
+  border:var(--line) solid var(--ink);border-radius:999px;padding:clamp(6px,1vh,12px) clamp(22px,2.6vw,44px);
+  animation:fadeUp .5s ease-out both;max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmover .k.b{background:var(--rose)}
+.fmover .fmbig{font-size:clamp(50px,9.5vw,170px)}
+.fmover strong{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,7vw,120px);line-height:1;
+  color:var(--ink);background:var(--sun);border:9px solid var(--ink);border-radius:30px;
+  padding:clamp(8px,1.6vh,18px) clamp(28px,3.6vw,60px);animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) .7s both}
+.fmover .ln{margin:0;font-weight:800;font-size:clamp(14px,1.6vw,28px);letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,246,230,.85);animation:fadeUp .5s ease-out 1.1s both}
+.fmover.lost .fmbig{color:var(--cream);font-size:clamp(40px,7vw,120px)}
+.fmover .sc{display:flex;gap:clamp(30px,6vw,120px);margin-top:clamp(8px,2vh,24px);animation:fadeUp .5s ease-out .8s both}
+.fmover .sc div{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,12px)}
+.fmover .sc span{font-family:var(--font-display);font-size:clamp(16px,2vw,36px);color:rgba(255,246,230,.85);
+  letter-spacing:.06em;text-transform:uppercase}
+.fmover .sc b{font-family:var(--font-display);font-weight:400;font-size:clamp(36px,5vw,90px);line-height:1;
+  color:var(--ink);background:var(--sun);border:var(--line) solid var(--ink);border-radius:22px;
+  min-width:2.4em;padding:.12em .3em;text-align:center;font-variant-numeric:tabular-nums}
+.fmover>.fmtot{animation:stampIn .6s cubic-bezier(.2,1.7,.4,1) 1.3s both}
+.fmover>.fmtot b{font-size:clamp(32px,4.4vw,80px)}
+.fmparty{z-index:7}
+@media (prefers-reduced-motion:reduce){
+  .fmbig,.fmt .who2,.fmt .facts,.fmt .sc,.fmt .fmpill,.fmover *,.fmtry *,.fmbadge.hurry,.fmgrid li.pt.wait::after{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -381,6 +508,9 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 <div class="party" id="party" aria-hidden="true" hidden></div>
 <div class="steal" id="steal" hidden><b>CHANCE TO STEAL</b><span id="stealWho"></span></div>
 <div class="steal won" id="won" hidden><b>ROUND WON!</b><span id="wonWho"></span></div>
+<div class="fmover" id="fmOver" hidden></div>
+<div class="party fmparty" id="fmParty" aria-hidden="true" hidden></div>
+<div class="fmtry" id="fmTry" hidden><b>TRY AGAIN</b><span id="fmTryWho"></span></div>
 
 <div class="shell">
 
@@ -463,6 +593,38 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
     <p class="q" id="introQ"></p>
     <div class="vs" id="introVs" hidden>
       <span class="who a" id="introA"></span><em>vs</em><span class="who b" id="introB"></span>
+    </div>
+  </div>
+
+  <!-- Fast Money: the title and thank-you cards -->
+  <div class="fmt" id="fmt" hidden>
+    <canvas class="bgc" id="bgFm" aria-hidden="true"></canvas>
+    <div id="fmtTitle">
+      <span class="fmpill" id="fmtTeam"></span>
+      <p class="fmbig">FAST<br>MONEY</p>
+      <p class="who2" id="fmtNames"></p>
+      <p class="facts" id="fmtFacts"></p>
+    </div>
+    <div id="fmtThanks" hidden>
+      <p class="g" id="fmtG"></p>
+      <p class="fmbig">THANK YOU<em>FOR PLAYING!</em></p>
+      <div class="sc">
+        <div id="fmtA"><span class="fmpill"></span><span class="n"></span></div>
+        <div id="fmtB"><span class="fmpill b"></span><span class="n"></span></div>
+      </div>
+      <p class="facts" id="fmtFm"></p>
+    </div>
+  </div>
+
+  <!-- Fast Money: the board -->
+  <div class="fmb" id="fm" hidden>
+    <div class="ask card"><span class="tag" id="fmTag">FAST MONEY</span><h1 id="fmQ"></h1></div>
+    <div class="fmwho"><span id="fmN0"></span><span id="fmN1"></span></div>
+    <ol class="fmgrid" id="fmGrid"></ol>
+    <div class="fmsum"><div class="fmtot" id="fmTot"><small>TOTAL</small><b id="fmTotal">0</b></div></div>
+    <div class="fmfoot">
+      <div class="l"><span class="fmpill" id="fmTeam"></span><span class="goal" id="fmGoal"></span></div>
+      <div class="fmbadge" id="fmBadge"></div>
     </div>
   </div>
 
@@ -676,6 +838,9 @@ const room = joinRoom(code, function handle(msg){
   if(msg.type === 'start' || msg.type === 'roundintro' || msg.type === 'gameintro') markRoom(true);
   else if(msg.type === 'lobby' || msg.type === 'winner') markRoom(false);
   else if(msg.type === 'question' || msg.type === 'reveal') markRoom(true);   // not hello, sound, teams: those say nothing about a game
+  if(msg.type === 'fm'){ heardGame = true; markRoom(true); fmHandle(msg); return; }
+  // anything that puts a round or the lobby back on the screen ends Fast Money here
+  if(fmS && ['lobby','gameintro','roundintro','start','winner','sync','resume','question'].includes(msg.type)) fmClear();
   if(msg.type === 'hello'){
     setStatus('Game master connected', true);
     room.send('tv-here', { audio: audioReady });
@@ -1051,7 +1216,7 @@ let winTimer = null;
 function showScreen(which){
   if(which !== 'gintro' && !$('gintro').hidden){ GameIntro.stop(); Sound.gameIntroOut(.3); }   // the title card cut short
   if(which !== 'win' && !$('win').hidden){ clearTimeout(winTimer); winTimer = null; Sound.gameIntroOut(.8); }   // the winner screen cut short
-  ['lobby','gintro','intro','stage','win'].forEach(id => { $(id).hidden = id !== which; });
+  ['lobby','gintro','intro','stage','win','fmt','fm'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
   Sound.bed(which === 'stage');
   if(which !== 'win') Sound.win(false);
@@ -1105,6 +1270,341 @@ function runClock(secs){
     Sound.timeUp();
     clockHide = setTimeout(stopClock, 1600);      // the klaxon is done: take TIME! away
   }, 1000);
+}
+
+
+/* ---- Fast Money ---- */
+/* The host's phone sends the whole picture with every move, so this page only
+   draws what it is told and plays the sound that goes with the move. A TV
+   that reloads gets the same picture back without the sounds. */
+let fmS = null;                                     // the last picture the host sent
+let fmClockT = null, fmEndsAt = 0, fmLastSec = -1;
+let fmLaterT = [], fmTryT = null, fmPartyT = null;
+
+function fmName(s, p){ return (s.names && s.names[p]) || ('Player ' + (p + 1)); }
+function fmLater(fn, ms){ fmLaterT.push(setTimeout(fn, ms)); }
+function fmClear(){
+  if(!fmS) return;
+  fmS = null;
+  fmLaterT.forEach(clearTimeout); fmLaterT = [];
+  clearInterval(fmClockT); fmClockT = null;
+  clearTimeout(fmTryT); $('fmTry').hidden = true;
+  $('fmOver').hidden = true;
+  fmConfetti(false);
+  if(Sound.loop()) Sound.loop(null);
+}
+
+/* the confetti never stops while the win is on the screen: a fresh handful
+   every couple of seconds, each piece thrown away once it has fallen */
+function fmConfetti(on){
+  clearInterval(fmPartyT); fmPartyT = null;
+  const layer = $('fmParty');
+  if(!on){ layer.hidden = true; layer.innerHTML = ''; return; }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  layer.hidden = false;
+  const drop = n => {
+    for(let k = 0; k < n; k++){
+      const b = document.createElement('i');
+      const size = 11 + Math.random() * 19;
+      b.style.left = (Math.random() * 100) + 'vw';
+      b.style.width = b.style.height = size + 'px';
+      b.style.background = 'var(' + PARTY_COLOURS[(Math.random() * PARTY_COLOURS.length) | 0] + ')';
+      b.style.borderRadius = Math.random() < 0.45 ? '50%' : '4px';
+      b.style.animationDuration = (2.6 + Math.random() * 2.2) + 's';
+      b.style.animationDelay = (Math.random() * 1.6) + 's';
+      b.style.setProperty('--spin', Math.round(Math.random() * 900 - 450) + 'deg');
+      b.style.setProperty('--drift', Math.round(Math.random() * 180 - 90) + 'px');
+      b.addEventListener('animationend', ()=> b.remove());
+      layer.appendChild(b);
+    }
+  };
+  const n = matchMedia('(max-width:760px)').matches ? 14 : 26;
+  drop(n * 2);
+  fmPartyT = setInterval(()=> drop(n), 1600);
+}
+
+// which loop belongs under this picture
+function fmLoopFor(s){
+  if(s.scr === 'play') return s.running ? 'fmQuestions' : null;
+  if(s.scr === 'judge'){
+    const short = s.target - s.total;
+    return short > 0 && short <= 50 ? 'fmDrumroll' : 'fmJudging';
+  }
+  if(s.scr === 'won' || s.scr === 'lost' || s.scr === 'thanks') return 'ending';
+  return null;
+}
+
+function fmHandle(msg){
+  const s = msg.s || {}, ev = msg.ev;
+  const before = fmS ? fmS.total : 0;
+  if(ev === 'finish'){
+    fmLaterT.forEach(clearTimeout); fmLaterT = [];
+    clearInterval(fmClockT); fmClockT = null;
+    Sound.loop(null);
+    fmConfetti(false);
+    fmS = null;
+    markRoom(false);
+    return;
+  }
+  flushQueue(); stopClock(); hideSteal(); clearBuzz(); stopParty();
+  if(!fmS){ fmLaterT.forEach(clearTimeout); fmLaterT = []; }
+  fmS = s;
+
+  if(s.scr === 'title' || s.scr === 'thanks'){
+    const fresh = $('fmt').hidden || $(s.scr === 'title' ? 'fmtTitle' : 'fmtThanks').hidden;
+    $('fmOver').hidden = true;
+    if(s.scr === 'title') fmPaintTitle(s); else fmPaintThanks(s);
+    if(fresh){
+      showScreen('fmt');
+      GameIntro.play('bgFm', true);
+    }
+    if(s.scr === 'title'){
+      fmConfetti(false);
+      if(ev === 'title') Sound.roundIntro();
+      Sound.loop(null);
+    } else {
+      if(s.total < s.target) fmConfetti(false); else if(!fmPartyT) fmConfetti(true);
+      Sound.loop('ending');
+    }
+    return;
+  }
+
+  if($('fm').hidden) showScreen('fm');
+  fmPaintBoard(s);
+  fmRunClock(s, ev);
+
+  switch(ev){
+    case 'repeat':
+      Sound.doubleBuzz();
+      $('fmTryWho').textContent = fmName(s, 0) + ' already said that';
+      $('fmTry').hidden = false;
+      clearTimeout(fmTryT);
+      fmTryT = setTimeout(()=>{ $('fmTry').hidden = true; }, 1600);
+      break;
+    case 'timeup':
+      Sound.loop(null);
+      Sound.timeUp();
+      break;
+    case 'commit': {
+      Sound.loop(null);
+      if(msg.right) Sound.correct(); else Sound.wrong();
+      fmCountUp(s, before, msg);
+      break;
+    }
+    case 'won':
+      $('fmOver').hidden = true;
+      fmLater(()=> fmResult(s, true), 250);
+      Sound.loop(null);
+      Sound.gameIntro();
+      fmConfetti(true);
+      fmLater(()=>{ if(fmS && (fmS.scr === 'won' || fmS.scr === 'thanks')) Sound.loop('ending'); }, 9000);
+      break;
+    case 'lost':
+      fmResult(s, false);
+      Sound.loop(null);
+      Sound.soClose();
+      fmLater(()=>{ if(fmS && (fmS.scr === 'lost' || fmS.scr === 'thanks')) Sound.loop('ending'); }, 3500);
+      break;
+    case 'restore':
+      if(s.scr === 'won' || s.scr === 'lost') fmResult(s, s.scr === 'won');
+      if(s.scr === 'won') fmConfetti(true);
+      Sound.loop(fmLoopFor(s));
+      break;
+    case 'type':
+    case 'next':
+      break;
+    default:                     // title, ready, clock, judge, cover
+      $('fmOver').hidden = true;
+      fmConfetti(false);
+      Sound.loop(fmLoopFor(s));
+  }
+}
+
+function fmPaintTitle(s){
+  $('fmtTitle').hidden = false;
+  $('fmtThanks').hidden = true;
+  const t = $('fmtTeam');
+  t.textContent = s.team || '';
+  t.className = 'fmpill' + (s.side === 1 ? ' b' : '');
+  $('fmtNames').textContent = fmName(s, 0) + ' & ' + fmName(s, 1);
+  const c = s.clocks || [20, 25];
+  $('fmtFacts').textContent = '5 questions \u00b7 ' + c[0] + ' and ' + c[1] + ' seconds \u00b7 ' + s.target + ' points to win';
+  restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'), $('fmtFacts'));
+}
+
+function fmPaintThanks(s){
+  $('fmtTitle').hidden = true;
+  $('fmtThanks').hidden = false;
+  const t = s.teams || ['Team 1', 'Team 2'], sc = s.scores || [0, 0];
+  const top = sc[0] === sc[1] ? -1 : (sc[0] > sc[1] ? 0 : 1);
+  [['fmtA', 0], ['fmtB', 1]].forEach(([id, i]) => {
+    $(id).querySelector('.fmpill').textContent = t[i];
+    $(id).querySelector('.n').textContent = sc[i];
+    $(id).classList.toggle('top', top === i);
+  });
+  $('fmtG').hidden = !s.title;
+  $('fmtG').textContent = s.title || '';
+  $('fmtFm').textContent = 'Fast Money \u00b7 ' + s.total + (s.total >= s.target ? ' \u00b7 won!' : ' \u00b7 so close');
+}
+
+// the cell being judged: what the host has typed, the points still a question
+function fmActive(s){
+  if(s.scr !== 'judge') return null;
+  const col = s.rows && s.rows[s.p];
+  if(!col || col[s.qi]) return null;
+  return { c: s.p, i: s.qi };
+}
+
+function fmPaintBoard(s){
+  const p = s.p || 0, judging = s.scr === 'judge';
+  $('fmTag').textContent = 'FAST MONEY';
+  const started = judging || s.running || s.timeUp || (s.clocks && s.left < s.clocks[p]);
+  const q = s.scr === 'play' && !started ? '' : (s.q || '');
+  if($('fmQ').textContent !== q){ $('fmQ').textContent = q; if(q) restart($('fmQ')); $('fmQ').classList.toggle('in', !!q); }
+
+  const rows = s.rows || [[], []];
+  const sub = c => rows[c].reduce((n, r) => n + (r ? Number(r.p) || 0 : 0), 0);
+  [0, 1].forEach(c => {
+    const el = $('fmN' + c);
+    el.innerHTML = '';
+    el.appendChild(document.createTextNode(fmName(s, c).toUpperCase()));
+    if(!(s.cover && c === 0) && rows[c].some(Boolean)){
+      const i = document.createElement('i'); i.textContent = '\u00b7 ' + sub(c); el.appendChild(i);
+    }
+    el.classList.toggle('on', c === p && (s.scr === 'play' || judging));
+  });
+
+  const act = fmActive(s);
+  const grid = $('fmGrid');
+  grid.innerHTML = '';
+  for(let i = 0; i < 5; i++){
+    for(let c = 0; c < 2; c++){
+      const r = rows[c] && rows[c][i];
+      const a = document.createElement('li'), b = document.createElement('li');
+      a.dataset.c = b.dataset.c = c; a.dataset.i = b.dataset.i = i;
+      b.classList.add('pt');
+      const txt = document.createElement('span'); txt.className = 'txt'; a.appendChild(txt);
+      if(s.cover && c === 0){ a.classList.add('cover'); b.classList.add('cover'); }
+      else if(act && act.c === c && act.i === i){
+        a.classList.add('on', 'typing'); b.classList.add('on', 'wait');
+        txt.textContent = s.jt || '';
+      } else if(r){
+        txt.textContent = r.t || '-';
+        b.textContent = r.p;
+        if(!Number(r.p)){ a.classList.add('zero'); b.classList.add('zero'); }
+      } else {
+        a.classList.add('empty'); b.classList.add('empty');
+        txt.textContent = i + 1;
+      }
+      grid.appendChild(a); grid.appendChild(b);
+    }
+  }
+
+  const team = $('fmTeam');
+  team.textContent = s.team || '';
+  team.className = 'fmpill' + (s.side === 1 ? ' b' : '');
+  $('fmGoal').textContent = s.target + ' TO WIN';
+  $('fmTotal').textContent = s.total;
+  $('fmTot').parentElement.classList.toggle('p2', p === 1);
+
+  const badge = $('fmBadge');
+  badge.className = 'fmbadge';
+  if(judging){
+    const short = s.target - s.total;
+    if(short > 0 && short <= 50){ badge.textContent = short + ' TO GO'; badge.classList.add('go'); }
+    else badge.textContent = '';                  // an empty badge keeps its place but is not drawn
+  } else if(s.scr === 'play'){
+    badge.classList.add('clk');
+    fmPaintSecs(s.timeUp ? 0 : s.left, s.running);
+  } else badge.textContent = '';
+}
+
+function fmPaintSecs(secs, running){
+  const badge = $('fmBadge');
+  badge.textContent = secs > 0 ? String(secs) : 'TIME!';
+  badge.classList.toggle('hurry', running && secs > 0 && secs <= 5);
+  badge.classList.toggle('out', secs <= 0);
+}
+
+// the clock counts here, from what the phone last said, so the number never waits on a message
+function fmRunClock(s, ev){
+  clearInterval(fmClockT); fmClockT = null;
+  if(s.scr !== 'play' || !s.running) return;
+  fmEndsAt = performance.now() + s.left * 1000;
+  if(ev === 'clock') fmLastSec = s.left;
+  fmClockT = setInterval(()=>{
+    const left = Math.max(0, Math.ceil((fmEndsAt - performance.now()) / 1000));
+    if(left === 0){ clearInterval(fmClockT); fmClockT = null; return; }   // the phone says when time is up
+    fmPaintSecs(left, true);
+    if(left !== fmLastSec){
+      fmLastSec = left;
+      if(left <= 5) Sound.tick(true);
+    }
+  }, 100);
+}
+
+// the points climb in their box, then the total catches up
+function fmCountUp(s, from, msg){
+  const cell = $('fmGrid').querySelector('li.pt[data-c="' + s.p + '"][data-i="' + s.qi + '"]');
+  const to = s.total, pts = Number(msg.pts) || 0;
+  if(!cell) return;
+  if(!msg.right){
+    cell.classList.remove('zero'); cell.classList.add('miss');
+    $('fmTotal').textContent = to;
+    return;
+  }
+  const start = performance.now(), dur = 650;
+  $('fmTotal').textContent = from;
+  const step = now => {
+    if(!cell.isConnected) return;
+    const k = Math.min(1, (now - start) / dur);
+    cell.textContent = Math.round(pts * k);
+    $('fmTotal').textContent = Math.round(from + (to - from) * k);
+    if(k < 1) requestAnimationFrame(step);
+    else {
+      cell.classList.remove('gain'); void cell.offsetWidth; cell.classList.add('gain');
+      const tot = $('fmTot'); tot.classList.remove('gain'); void tot.offsetWidth; tot.classList.add('gain');
+    }
+  };
+  cell.textContent = '0';
+  requestAnimationFrame(step);
+}
+
+function fmResult(s, won){
+  const o = $('fmOver');
+  o.className = 'fmover' + (won ? '' : ' lost');
+  o.innerHTML = '';
+  const big = document.createElement('p');
+  big.className = 'fmbig';
+  if(!won){                       // a miss is only the title, over the so-close trombone
+    big.innerHTML = 'FAST MONEY<em>RESULTS</em>';
+    const rows = s.rows || [[], []];
+    const sub = c => (rows[c] || []).reduce((n, r) => n + (r ? Number(r.p) || 0 : 0), 0);
+    const sc = document.createElement('div');
+    sc.className = 'sc';
+    [0, 1].forEach(c => {
+      const d = document.createElement('div'), who = document.createElement('span'), n = document.createElement('b');
+      who.textContent = fmName(s, c); n.textContent = sub(c);
+      d.append(who, n); sc.appendChild(d);
+    });
+    const tot = document.createElement('div');
+    tot.className = 'fmtot';
+    tot.innerHTML = '<small>TOTAL</small><b></b>';
+    tot.querySelector('b').textContent = s.total;
+    o.append(big, sc, tot);
+    o.hidden = false;
+    return;
+  }
+  const k = document.createElement('span');
+  k.className = 'k' + (s.side === 1 ? ' b' : '');
+  k.textContent = s.team || 'Fast Money';
+  big.innerHTML = 'FAST MONEY<em>WON!</em>';
+  const n = document.createElement('strong'); n.textContent = s.total;
+  const line = document.createElement('p');
+  line.className = 'ln';
+  line.textContent = 'Target ' + s.target + ' \u2713';
+  o.append(k, big, n, line);
+  o.hidden = false;
 }
 
 room.subscribe(status => {

@@ -25,3 +25,8 @@ screen plays the old one-off fanfare.
 
 `steal.mp3` plays on CHANCE TO STEAL: the first 3 s of a band riff with the
 crowd, the same length as the card.
+
+Fast Money's loops and its miss sound live here too: `fm-questions.mp3` under
+the clock, `fm-judging.mp3` under the judging, `fm-drumroll.mp3` once the
+total is within 50 of the target, and `fm-soclose.mp3` when the target is
+missed. Its ending loop is `win.mp3`.

@@ -117,6 +117,7 @@ const Host = (() => {
     if(g.strikes) extra.strikes = g.strikes;
     if(g.title) extra.title = g.title;
     if(g.live) extra.live = g.live;                 // a game in progress, to resume on any device
+    if(g.fastMoney) extra.fastMoney = g.fastMoney;  // the bonus round: on or off, its settings and five questions
     if(rounds.length && Object.keys(extra).length) rounds[0]._game = extra;
     return rounds;
   }
@@ -127,6 +128,7 @@ const Host = (() => {
       if(first._game.strikes) g.strikes = first._game.strikes;
       if(first._game.title) g.title = first._game.title;
       if(first._game.live) g.live = first._game.live;
+      if(first._game.fastMoney) g.fastMoney = first._game.fastMoney;
       g.rounds = g.rounds.map(r => { const c = Object.assign({}, r); delete c._game; return c; });
     }
     return g;
