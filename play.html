@@ -224,6 +224,25 @@ button:disabled{opacity:.4;cursor:default}
 .gamelist .edit svg{width:19px;height:19px;display:block;fill:none;stroke:var(--ink);stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round}
 .gamelist .play{width:auto;flex:none;padding:0 18px;background:var(--green);color:#fff;font-size:15px}
+/* the language the list is showing: one entry per question pack */
+.langrow{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.langsel{flex:1;min-width:0;position:relative}
+.langbtn{display:flex;align-items:center;gap:10px;text-align:left;background:var(--paper);border:2px solid var(--ink);padding:7px 14px}
+.langbtn .lt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.langbtn small{font-family:var(--font-body);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.langbtn #langName{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.langbtn i{font-style:normal;font-family:var(--font-body);font-weight:800;font-size:11px;background:var(--slot);color:var(--ink-soft);padding:2px 7px}
+.langbtn svg{flex:none;margin-left:auto;width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.langbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.langmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;list-style:none;margin:0;padding:6px;background:var(--paper);
+  border:2px solid var(--ink);box-shadow:0 12px 30px rgba(20,16,50,.22)}
+.langmenu button{display:flex;align-items:center;gap:10px;text-align:left;background:none;padding:12px 10px}
+.langmenu button i{font-style:normal;font-family:var(--font-body);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.langmenu button[aria-selected=true]{background:var(--slot)}
+.langmenu svg{margin-left:auto;width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.morepacks{width:auto;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px;
+  background:var(--paper);border:2px dashed var(--line);color:var(--ink-soft);font-size:14px;white-space:nowrap}
+.morepacks em{font-style:normal;font-family:var(--font-body);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--violet)}
 .gamelist .empty{display:block;background:var(--paper);border:2px dashed var(--line);
   color:var(--ink-soft);font-weight:600;font-size:15px;padding:18px;text-align:center}
 
@@ -760,6 +779,16 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 <!-- the host's saved games -->
 <section id="games" hidden>
   <h2>Your games</h2>
+  <div class="langrow">
+    <div class="langsel">
+      <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu">
+        <span class="lt"><small>Language</small><span id="langName"></span></span><i id="langCount"></i>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <ul class="langmenu" id="langMenu" role="listbox" aria-label="Language" hidden></ul>
+    </div>
+    <button type="button" class="morepacks" id="morePacks" disabled>More packs<em>Soon</em></button>
+  </div>
   <ul class="gamelist" id="gameList"></ul>
   <div class="btns">
     <button class="go" id="newGame">New game</button>
@@ -839,10 +868,6 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     </div>
     <label for="wizStrikes">Strikes before a round ends</label>
     <div class="pills" id="wizStrikes"></div>
-    <div id="wizPackRow" hidden>
-      <label>Question pack</label>
-      <div class="pills" id="wizPack"></div>
-    </div>
     <div class="wizbtns">
       <button type="button" id="wizQuit">Cancel</button>
       <button type="button" class="go" id="wizGo">Save</button>
@@ -2684,6 +2709,7 @@ const WIZ_ROUNDS = 4;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 let games = [];              // what is saved
+let shownLang = DEFAULT_BANK; // the language the games list is showing
 let draft = null;            // the game being set up right now
 let step = 0;                // which round the wizard is on
 let game = null, roundIx = 0;   // the game being played
@@ -2754,13 +2780,32 @@ function showGames(){
   games = readGames().slice()
     .sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0));
   only('games');
+  shownLang = currentBank();   // back from a game or an edit, the list follows it
+  paintGameList();
+}
+
+/* The list shows one language at a time. A game made before there were
+   languages has no pack on it, and bankOf files it under the first one. */
+const packOfGame = g => bankOf(g.pack).id;
+
+function paintGameList(){
+  closeLangMenu();
+  const lang = bankOf(shownLang);
+  const mine = games.filter(g => packOfGame(g) === lang.id);
+  $('langName').textContent = lang.label;
+  $('langCount').textContent = mine.length;
   const ul = $('gameList');
   ul.innerHTML = '';
   if(!games.length){
     ul.innerHTML = '<li class="empty">Nothing set up yet. Make a game and it will be ' +
                    'waiting the next time you sign in, on any phone.</li>';
+  } else if(!mine.length){
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'No ' + lang.label + ' games yet. Make one and it shows up here.';
+    ul.appendChild(li);
   }
-  games.forEach(g => {
+  mine.forEach(g => {
     const li = document.createElement('li');
 
     const what = document.createElement('div');
@@ -2790,6 +2835,50 @@ function showGames(){
     ul.appendChild(li);
   });
 }
+
+function openLangMenu(){
+  const menu = $('langMenu');
+  menu.innerHTML = '';
+  BANKS.forEach(b => {
+    const n = games.filter(g => packOfGame(g) === b.id).length;
+    const on = b.id === bankOf(shownLang).id;
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', on);
+    btn.innerHTML = '<span></span><i></i>' + (on ? TICK : '');
+    btn.children[0].textContent = b.label;
+    btn.children[1].textContent = n + (n === 1 ? ' game' : ' games');
+    btn.addEventListener('click', ()=> pickLang(b.id));
+    li.appendChild(btn);
+    menu.appendChild(li);
+  });
+  menu.hidden = false;
+  $('langBtn').setAttribute('aria-expanded', 'true');
+  const sel = menu.querySelector('[aria-selected=true]');
+  if(sel) sel.focus();
+}
+function closeLangMenu(){
+  $('langMenu').hidden = true;
+  $('langBtn').setAttribute('aria-expanded', 'false');
+}
+/* Remembered like the pack, so the phone opens on the language last used.
+   The pack itself loads now, so New game has its questions to hand. */
+function pickLang(id){
+  shownLang = bankOf(id).id;
+  rememberBank(shownLang);
+  paintGameList();
+  $('langBtn').focus();
+  useBank(shownLang);
+}
+$('langBtn').addEventListener('click', ()=> $('langMenu').hidden ? openLangMenu() : closeLangMenu());
+document.addEventListener('click', e => {
+  if(!$('langMenu').hidden && !e.target.closest('.langsel')) closeLangMenu();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('langMenu').hidden){ closeLangMenu(); $('langBtn').focus(); }
+});
 
 /* Hands the phone back. Somebody running the game on their own phone often
    wants to play the next one, and leaving them signed in means the role
@@ -2989,7 +3078,7 @@ function openWizard(existing){
     const used = new Set();
     draft = { id: uid(), name: defaultName(), title: '', strikes: STRIKE_LIMIT,
               teams: DEFAULT_TEAMS.slice(), created: Date.now(),
-              pack: currentBank(), rounds: [] };
+              pack: loadedBank, rounds: [] };
     for(let i = 0; i < WIZ_ROUNDS; i++) draft.rounds.push(seedRound(used, i));
   }
   if(!draft.rounds.length) draft.rounds.push(blankRound(0));
@@ -3014,7 +3103,11 @@ function pills(box, values, current, label, pick){
   });
 }
 
-$('newGame').addEventListener('click', ()=> openWizard(null));
+// a new game is made in the language the list is showing
+$('newGame').addEventListener('click', ()=>{
+  if(loadedBank !== bankOf(shownLang).id){ useBank(shownLang).then(got => got && openWizard(null)); return; }
+  openWizard(null);
+});
 
 function note(text, bad){
   $('wizNote').textContent = text || '';
@@ -3097,28 +3190,6 @@ function paintSetup(){
   $('wizTeamB').value = t[1] === DEFAULT_TEAMS[1] ? '' : t[1];
   pills($('wizStrikes'), [2, 3, 4, 5], draft.strikes || STRIKE_LIMIT,
         v => String(v), v => { draft.strikes = v; paintSetup(); });
-
-  // one pack installed means nothing to choose, so the row stays out of the way
-  const row = $('wizPackRow');
-  row.hidden = BANKS.length < 2;
-  if(!row.hidden)
-    pills($('wizPack'), BANKS.map(b => b.id), bankOf(draft.pack).id,
-          v => bankOf(v).label,
-          v => { draft.pack = v; useBank(v).then(()=>{ reseedDraft(); paintSetup(); }); });
-}
-
-/* Switching pack mid-draft leaves rounds from the old one on screen, which
-   would be nonsense. Any round the host has not written themselves is drawn
-   again from the new pack. */
-function reseedDraft(){
-  const used = new Set();
-  draft.rounds.forEach((r, i) => {
-    if(!r.seeded){ used.add(r.q); return; }   // the host wrote this one; leave it
-    const fresh = seedRound(used, i);
-    fresh.mult = r.mult;
-    draft.rounds[i] = fresh;
-  });
-  renumber(draft.rounds);
 }
 
 // keep the draft current as they type, so tapping a pill cannot wipe the name
