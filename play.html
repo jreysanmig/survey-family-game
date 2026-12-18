@@ -499,6 +499,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .rscript p.do{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;font-weight:600;
   line-height:1.45;color:#7a6418;letter-spacing:-.01em}
 .rscript p.say + p.do{margin-top:10px}
+.rscript p.say .cue{display:inline;margin:0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.82em;font-weight:700;color:#7a6418}
 .fmpick label{margin:0 0 8px}
 .fmpick .tt{display:flex;gap:9px}
 .fmpick .tt button{flex:1;background:var(--paper);border:2px solid var(--line)}
@@ -1741,6 +1742,9 @@ function sendStealSound(){
 /* The host's strip: what to say (in quotes) and what to do (in brackets),
    for the moment. Nothing while the face-off card is up: it has its own. */
 let playFrom = 0;
+/* (Read the question) is said, so it sits inside the quotes, marked as a cue;
+   typing an answer stays possible, the strip just does not ask for it */
+const READ = '(Read the question)', TAP = 'Tap the answer or tap Wrong';
 function hostLine(){
   if(!current) return [];
   const pot = score * mult, n = current.answers.length, out = [];
@@ -1766,12 +1770,12 @@ function hostLine(){
     // the host reads the question to every contestant before taking the answer
     if(theirs !== null && theirs !== undefined && faceTries[me] === null){
       sayIt(theirs === Infinity
-        ? teamLabel(other) + ' missed.'
-        : teamLabel(other) + ' got #' + (theirs + 1) + '. ' + teamLabel(me) + ' can still beat that!');
-    } else if(said && /^Same question/.test(said.t || '')) sayIt('Nobody\u2019s on the board. Same question!');
-    doIt('Read the question');
+        ? teamLabel(other) + ' missed. ' + teamLabel(me) + ' \u2013 ' + READ
+        : teamLabel(other) + ' got #' + (theirs + 1) + '. ' + teamLabel(me) + ' can still beat that! ' + READ);
+    } else if(said && /^Same question/.test(said.t || '')) sayIt('Nobody\u2019s on the board. ' + READ);
+    else sayIt(teamLabel(me) + ' \u2013 ' + READ);
     clock();
-    doIt('Tap or Type the answer, or tap Wrong');
+    doIt(TAP);
     return out;
   }
   if(phase === 'claim'){
@@ -1781,19 +1785,17 @@ function hostLine(){
   }
   if(phase === 'play'){
     const left = strikeCap - strikes, t = teamLabel(guessing);
-    if(!strikes && revealed.length <= playFrom) sayIt(t + ', you\u2019re playing! Give me an answer.');
-    else if(!strikes) sayIt(t + ', give me another answer!');
-    else sayIt(t + ' \u2013 ' + left + (left === 1 ? ' strike' : ' strikes') + ' left.');
-    doIt('Read the question');
+    if(!strikes && revealed.length <= playFrom) sayIt(t + ', you\u2019re playing! ' + READ);
+    else if(!strikes) sayIt(t + ' \u2013 ' + READ);
+    else sayIt(t + ' \u2013 ' + left + (left === 1 ? ' strike' : ' strikes') + ' left. ' + READ);
     clock();
-    doIt('Tap or Type each answer, or tap Wrong');
+    doIt(TAP);
     return out;
   }
   if(phase === 'steal'){
-    sayIt(teamLabel(guessing) + ' \u2013 chance to steal! Put your heads together: one answer for ' + pot + ' points.');
-    doIt('Read the question');
+    sayIt(teamLabel(guessing) + ' \u2013 chance to steal! Put your heads together: one answer for ' + pot + ' points. ' + READ);
     clock();
-    doIt('Tap or Type their answer, or tap Wrong');
+    doIt(TAP);
     return out;
   }
   if(phase === 'done' && lastAward){
@@ -1824,7 +1826,13 @@ function paintHost(){
   b.replaceChildren(...items.map(it => {
     const p = document.createElement('p');
     p.className = it.k;
-    p.textContent = it.k === 'say' ? '\u201c' + it.t + '\u201d' : '(' + it.t + ')';
+    if(it.k !== 'say'){ p.textContent = '(' + it.t + ')'; return p; }
+    // a cue in brackets inside a spoken line gets the action type
+    const parts = ('\u201c' + it.t + '\u201d').split(/(\([^)]*\))/);
+    p.replaceChildren(...parts.filter(Boolean).map(x => {
+      if(x[0] !== '(') return document.createTextNode(x);
+      const c = document.createElement('span'); c.className = 'cue'; c.textContent = x; return c;
+    }));
     return p;
   }));
 }
