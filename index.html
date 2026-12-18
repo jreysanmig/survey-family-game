@@ -1407,6 +1407,10 @@ function fmHandle(msg){
       Sound.loop(null);
       Sound.timeUp();
       break;
+    case 'cheer':                // the turn is over: applause before the judging
+      Sound.loop(null);
+      Sound.cheer();
+      break;
     case 'commit': {
       Sound.loop(null);
       if(msg.right) Sound.correct(); else Sound.wrong();

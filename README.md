@@ -182,7 +182,10 @@ else dismisses, that one press of OK on the TV remote turns the sound on.
 
 Fast Money uses four files in `sfx/`: `fm-questions.mp3` under the clock,
 `fm-judging.mp3` under the judging (`fm-drumroll.mp3` instead once the total is
-within 50 of the target), and `fm-soclose.mp3` when the target is missed. The
+within 50 of the target), and `fm-soclose.mp3` when the target is missed.
+When a player's turn ends (all five answered, or TIME! after the klaxon), the
+room applauds and cheers for about 3.5 seconds before the judging starts:
+`fm-cheer.mp3` if it is there, otherwise the synthesised crowd. The
 ending music after it is the winner screen's loop, `win.mp3` (without it, the
 title groove rendered offline as a seamless loop).
 
@@ -232,7 +235,7 @@ Messages, from the host's phone unless noted:
 | `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores, steal music |
 | `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
 | `winner` | the end of the game |
-| `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
+| `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, cheer, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
 | `lobby` | back to the QR screen |
 
 ## Answer matching
