@@ -96,19 +96,19 @@ const Sound = (() => {
 
   /* The buzz-in: a blaster trill. A tone swoops down from 1.6 kHz to 320 Hz
      in 70 ms, then starts again at the top, about fourteen times a second, for
-     one and a quarter seconds: pew-pew-pew with no gaps. A sine with a little
+     one and a half seconds: pew-pew-pew with no gaps. A sine with a little
      square, driven into a soft clipper for grit, plus a hiss of high noise
      that fades through each swoop. Each swoop is loudest at its top. Built
      from scratch. Takes any context, so the same voice can be rendered
      offline. */
-  const BUZZ_LEN = 1.3;
+  const BUZZ_LEN = 1.55;
   function noiseBuf(c, len){
     const b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0);
     for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return b;
   }
   function buzzVoice(c, dest, t){
-    const len = 1.25, period = .07, hi = 1600, lo = 320, hiss = .9;
+    const len = 1.5, period = .07, hi = 1600, lo = 320, hiss = .9;
     const out = c.createGain();
     out.gain.value = .3;
     out.connect(dest);
