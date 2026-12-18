@@ -637,38 +637,52 @@ figure{margin:0}figcaption{font:700 13px Inter,sans-serif;letter-spacing:.1em;te
 .phone{width:844px;height:390px;background:#141b2e;padding:12px;border-radius:38px}
 .screen{background:#fff;width:100%;height:100%;border-radius:28px;overflow:auto;padding:16px 0}
 .screen>*{max-width:620px;margin-left:auto;margin-right:auto;padding:0 18px}
-.packs{display:flex;gap:6px;margin-top:12px}
-.packs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;background:var(--slot);color:var(--ink-soft);font-size:14px}
-.packs button i{font-style:normal;font-family:var(--font-body);font-weight:800;font-size:11px;background:var(--paper);color:var(--ink-soft);padding:2px 7px}
-.packs button.on{background:var(--ink);color:#fff}.packs button.on i{background:rgba(255,255,255,.18);color:#fff}
-.packs.scroll{overflow-x:auto;scrollbar-width:none}.packs.scroll button{flex:none;width:auto;white-space:nowrap;padding:11px 14px}
+.packrow{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.packsel{flex:1;min-width:0;position:relative}
+.packbtn{display:flex;align-items:center;gap:10px;text-align:left;background:var(--paper);border:2px solid var(--ink);padding:9px 14px}
+.packbtn small{font-family:var(--font-body);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.packbtn span{font-size:17px}
+.packbtn i{font-style:normal;font-family:var(--font-body);font-weight:800;font-size:11px;background:var(--slot);color:var(--ink-soft);padding:2px 7px}
+.packbtn .chev{margin-left:auto;width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.packbtn.open .chev{transform:rotate(180deg)}
+.packmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;list-style:none;margin:0;padding:6px;background:var(--paper);
+  border:2px solid var(--ink);box-shadow:0 12px 30px rgba(20,16,50,.22)}
+.packmenu li{display:flex;align-items:center;gap:10px;padding:12px 10px;font-family:var(--font-display);font-size:16px}
+.packmenu li i{font-style:normal;font-family:var(--font-body);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.packmenu li.on{background:var(--slot)}
+.packmenu .tick{margin-left:auto;width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.morepacks{width:auto;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px;
+  background:var(--paper);border:2px dashed var(--line);color:var(--ink-soft);font-size:14px;cursor:not-allowed}
+.morepacks em{font-style:normal;font-family:var(--font-body);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--violet)}
 </style></head><body>
-<figure><figcaption>1. Filipino picked: only Filipino games</figcaption><div class="phone"><div class="screen">
+<figure><figcaption>1. Closed: Filipino picked, only Filipino games</figcaption><div class="phone"><div class="screen">
 <div class="bar"><span class="dot live"></span><span>TV connected · ROOM 4KQ</span></div>
 <section><h2>Your games</h2>
-<div class="packs" role="tablist"><button class="on">Filipino<i>3</i></button><button class="">English<i>1</i></button></div>
+<div class="packrow"><div class="packsel">
+<button class="packbtn"><small>Question pack</small><span>Filipino</span><i>3</i><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+</div>
+<button class="morepacks" disabled>More packs<em>Soon</em></button></div>
 <ul class="gamelist"><li><div class="what"><b>Pasko sa Bahay</b><span>4 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li><li><div class="what"><b>Bday ni Lola</b><span>In progress · round 2 of 5</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Resume</button></li><li><div class="what"><b>Office party</b><span>6 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li></ul>
 <div class="btns"><button class="go">New Filipino game</button></div>
 <div class="minor"><button class="ghost">Sign out</button></div></section></div></div></figure>
-<figure><figcaption>2. English picked, after tapping the tab</figcaption><div class="phone"><div class="screen">
+<figure><figcaption>2. Tapped: the list of packs opens</figcaption><div class="phone"><div class="screen">
 <div class="bar"><span class="dot live"></span><span>TV connected · ROOM 4KQ</span></div>
 <section><h2>Your games</h2>
-<div class="packs" role="tablist"><button class="">Filipino<i>3</i></button><button class="on">English<i>1</i></button></div>
+<div class="packrow"><div class="packsel">
+<button class="packbtn open"><small>Question pack</small><span>Filipino</span><i>3</i><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<ul class="packmenu"><li class="on"><span>Filipino</span><i>3 games</i><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></li><li class=""><span>English</span><i>1 game</i></li></ul></div>
+<button class="morepacks" disabled>More packs<em>Soon</em></button></div>
+<ul class="gamelist"><li><div class="what"><b>Pasko sa Bahay</b><span>4 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li><li><div class="what"><b>Bday ni Lola</b><span>In progress · round 2 of 5</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Resume</button></li><li><div class="what"><b>Office party</b><span>6 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li></ul>
+<div class="btns"><button class="go">New Filipino game</button></div>
+<div class="minor"><button class="ghost">Sign out</button></div></section></div></div></figure>
+<figure><figcaption>3. English picked, only English games</figcaption><div class="phone"><div class="screen">
+<div class="bar"><span class="dot live"></span><span>TV connected · ROOM 4KQ</span></div>
+<section><h2>Your games</h2>
+<div class="packrow"><div class="packsel">
+<button class="packbtn"><small>Question pack</small><span>English</span><i>1</i><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+</div>
+<button class="morepacks" disabled>More packs<em>Soon</em></button></div>
 <ul class="gamelist"><li><div class="what"><b>Friday trivia</b><span>4 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li></ul>
 <div class="btns"><button class="go">New English game</button></div>
-<div class="minor"><button class="ghost">Sign out</button></div></section></div></div></figure>
-<figure><figcaption>3. English with no games yet</figcaption><div class="phone"><div class="screen">
-<div class="bar"><span class="dot live"></span><span>TV connected · ROOM 4KQ</span></div>
-<section><h2>Your games</h2>
-<div class="packs" role="tablist"><button class="">Filipino<i>3</i></button><button class="on">English<i>0</i></button></div>
-<ul class="gamelist"><li class="empty">No English games yet. Make one and it shows up here.</li></ul>
-<div class="btns"><button class="go">New English game</button></div>
-<div class="minor"><button class="ghost">Sign out</button></div></section></div></div></figure>
-<figure><figcaption>4. Later, with more packs: the row scrolls sideways</figcaption><div class="phone"><div class="screen">
-<div class="bar"><span class="dot live"></span><span>TV connected · ROOM 4KQ</span></div>
-<section><h2>Your games</h2>
-<div class="packs scroll" role="tablist"><button class="on">Filipino<i>3</i></button><button class="">English<i>1</i></button><button class="">Español<i>0</i></button><button class="">Bisaya<i>2</i></button><button class="">Tagalog Kids<i>0</i></button></div>
-<ul class="gamelist"><li><div class="what"><b>Pasko sa Bahay</b><span>4 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li><li><div class="what"><b>Bday ni Lola</b><span>In progress · round 2 of 5</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Resume</button></li><li><div class="what"><b>Office party</b><span>6 rounds</span></div><button class="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button><button class="play">Start</button></li></ul>
-<div class="btns"><button class="go">New Filipino game</button></div>
 <div class="minor"><button class="ghost">Sign out</button></div></section></div></div></figure>
 </body></html>
