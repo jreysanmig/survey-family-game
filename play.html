@@ -2785,15 +2785,17 @@ function showGames(){
 }
 
 /* The list shows one language at a time. A game made before there were
-   languages has no pack on it, and bankOf files it under the first one. */
+   languages has no pack on it, and bankOf files it under the first one.
+   The picker counts each pack's questions, not the games in it. */
 const packOfGame = g => bankOf(g.pack).id;
+const questionsIn = b => b.count || 0;
 
 function paintGameList(){
   closeLangMenu();
   const lang = bankOf(shownLang);
   const mine = games.filter(g => packOfGame(g) === lang.id);
   $('langName').textContent = lang.label;
-  $('langCount').textContent = mine.length;
+  $('langCount').textContent = questionsIn(lang);
   const ul = $('gameList');
   ul.innerHTML = '';
   if(!games.length){
@@ -2840,7 +2842,7 @@ function openLangMenu(){
   const menu = $('langMenu');
   menu.innerHTML = '';
   BANKS.forEach(b => {
-    const n = games.filter(g => packOfGame(g) === b.id).length;
+    const n = questionsIn(b);
     const on = b.id === bankOf(shownLang).id;
     const li = document.createElement('li');
     const btn = document.createElement('button');
@@ -2849,7 +2851,7 @@ function openLangMenu(){
     btn.setAttribute('aria-selected', on);
     btn.innerHTML = '<span></span><i></i>' + (on ? TICK : '');
     btn.children[0].textContent = b.label;
-    btn.children[1].textContent = n + (n === 1 ? ' game' : ' games');
+    btn.children[1].textContent = n + (n === 1 ? ' question' : ' questions');
     btn.addEventListener('click', ()=> pickLang(b.id));
     li.appendChild(btn);
     menu.appendChild(li);

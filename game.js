@@ -58,9 +58,12 @@ const CATEGORIES = [
    download one, and so a host only pulls the pack they are playing. The array
    is filled in place rather than reassigned: every page already holds a
    reference to it. */
+/* count is how many questions the file holds, shown in the language picker
+   without downloading every pack to find out. tools/validate-bank.js fails
+   if one drifts from its file, so add to it when a pack grows. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js' },
-  { id: 'en',  label: 'English',  file: 'bank-en.js'  }
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 137 },
+  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 159 }
 ];
 const DEFAULT_BANK = 'fil';
 const QUESTIONS = [];
