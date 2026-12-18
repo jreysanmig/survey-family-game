@@ -1434,7 +1434,7 @@ function fmActive(s){
 
 function fmPaintBoard(s){
   const p = s.p || 0, judging = s.scr === 'judge';
-  $('fmTag').textContent = 'FAST MONEY \u00b7 ' + (judging ? 'JUDGING ' : '') + fmName(s, p).toUpperCase();
+  $('fmTag').textContent = 'FAST MONEY';
   const started = judging || s.running || s.timeUp || (s.clocks && s.left < s.clocks[p]);
   const q = s.scr === 'play' && !started ? '' : (s.q || '');
   if($('fmQ').textContent !== q){ $('fmQ').textContent = q; if(q) restart($('fmQ')); $('fmQ').classList.toggle('in', !!q); }

@@ -3471,7 +3471,7 @@ function fmPaintSend(v, d){
   const me = fmEsc(fmName(fm.p)), other = fmEsc(fmName(1 - fm.p)), secs = fm.clocks[fm.p];
   if(fm.p === 0){
     v.innerHTML =
-      '<span class="fmk">FAST MONEY · ' + fmEsc(fmTeam()) + '</span>' +
+      '<span class="fmk">FAST MONEY</span>' +
       '<h2 class="fmh">' + me + ' goes first</h2>' +
       '<div class="fmout">' + FM_OUT + '<div><b>Send ' + other + ' out of the room</b>' +
         '<span>Or give them headphones. They must not hear ' + me + '\u2019s answers.</span></div></div>' +
@@ -3486,7 +3486,7 @@ function fmPaintSend(v, d){
     });
   } else {
     v.innerHTML =
-      '<span class="fmk">FAST MONEY · ' + fmEsc(fmTeam()) + '</span>' +
+      '<span class="fmk">FAST MONEY</span>' +
       '<h2 class="fmh">' + me + '\u2019s turn</h2>' +
       '<div class="fmout">' + FM_OUT + '<div><b>Bring ' + me + ' back</b>' +
         '<span>' + other + '\u2019s answers stay covered on the TV until the judging. ' + other + ' scored ' + fmTotal() + '.</span></div></div>' +
