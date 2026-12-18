@@ -43,7 +43,7 @@ To prevent slips, tapping an answer, typing one, or Wrong only selects
 it: a bar at the bottom shows what will happen and the host confirms it with OK
 (or cancels). Row taps are ignored while the Type box or the menu is open. Reveal next and Reveal rest (which only show what nobody got) act at once with no review, and Undo still takes them back. The Answers heading shows how many are up, e.g. (3/7) with a tick; unrevealed answers carry an eye icon and revealed ones a tick. The Answers heading is also the show/hide toggle (an eye icon in front of it; crossed out while the answers are hidden). The round multiplier (×2, ×3) sits under the round score at the top.
 
-Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card (intro.js and Sound.gameIntro: four spotlights switch on and search a wall of pixels that is lit only where the beams land, a drum roll into the hit as the title stamps in, then a synthesised game-show theme with applause and cheering, played once). The card then holds, the title breathing and the beams drifting slowly with a few sparkles, until the host taps **Start Round 1**: the title lifts away, Round 1's card plays and the host's phone goes straight to the face-off, locked until the board is up. The face-off opens with a modal in the middle of the host's screen: FACE-OFF, call 1 player from each team, the host's lines ("Top 6 are on the board", then the question) and the Who buzzed first? team buttons. The title also shows on every round card and on the winner screen. The
+Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card (intro.js and Sound.gameIntro: four spotlights switch on and search a wall of pixels that is lit only where the beams land, a drum roll into the hit as the title stamps in, then a synthesised game-show theme with applause and cheering, played once). The card then holds, the title breathing and the beams drifting slowly with a few sparkles, until the host taps **Start Round 1**: the title lifts away, Round 1's card plays and the host's phone goes straight to the face-off, locked until the board is up. The face-off opens with a modal in the middle of the host's screen: FACE-OFF, call 1 player from each team, the host's lines ("Top 6 are on the board", then the question) and the Who buzzed first? team buttons. The title also shows on every round card and on the winner screen. Only the title card moves its spotlights: the round cards, the Fast Money card and the winner screen use the same lit wall as one still frame, so the TV keeps its power for the confetti. The
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
 board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an
@@ -182,9 +182,18 @@ else dismisses, that one press of OK on the TV remote turns the sound on.
 
 Fast Money uses four files in `sfx/`: `fm-questions.mp3` under the clock,
 `fm-judging.mp3` under the judging (`fm-drumroll.mp3` instead once the total is
-within 50 of the target), and `fm-soclose.mp3` when the target is missed. The
+within 50 of the target), and `fm-soclose.mp3` when the target is missed.
+When a player's turn ends (all five answered, or TIME! after the klaxon), the
+room applauds and cheers for about 3.5 seconds before the judging starts:
+`fm-cheer.mp3` if it is there, otherwise the synthesised crowd. The
 ending music after it is the winner screen's loop, `win.mp3` (without it, the
 title groove rendered offline as a seamless loop).
+
+The steal guess has its own music: `steal-bed.mp3` (a suspense bed with no
+ticking clock) plays in place of the round's bed once the CHANCE TO STEAL card
+is done, and `fm-drumroll.mp3` takes over while the host holds the steal answer
+(or Wrong) waiting to be committed. Cancel goes back to the bed; the outcome
+ends both.
 
 The wrong-answer sound can be a file: put `wrong.mp3` in `sfx/` and it plays
 instead of the synthesised buzzer. The right-answer chime and the bed stay synthesised —
@@ -220,12 +229,13 @@ Messages, from the host's phone unless noted:
 | `turn` | which team is answering |
 | `reveal` / `strike` | an opened tile with the board total; the X's to flash |
 | `steal` | the other team's chance, shown once the X's fade |
+| `stealsnd` | the steal guess's music (`mode`: `bed` while they think, `drum` while their answer waits to be committed, `off`) |
 | `award` | the board total times the round's value, to one team (`cleared` for the big cheer) |
 | `resume` | scores and turn put back after a reload |
-| `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores |
+| `sync` | the whole board as it should be now (after Undo): open tiles, total, turn, scores, steal music |
 | `roundover` / `show` / `showall` | end of the round; quiet tile reveals after it |
 | `winner` | the end of the game |
-| `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
+| `fm` | Fast Money: the move (`ev`: title, ready, clock, next, repeat, timeup, cheer, judge, type, commit, cover, won, lost, thanks, finish, restore) and the whole board as it should be now (`s`) |
 | `lobby` | back to the QR screen |
 
 ## Answer matching

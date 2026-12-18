@@ -14,10 +14,10 @@ const Sound = (() => {
      is used instead of the synthesised version; miss one and the synth covers it.
      The right-answer sound stays synthesised by choice. */
   const CLIPS = { wrong: 'sfx/wrong.mp3', correct: 'sfx/correct.mp3', fanfare: 'sfx/fanfare.mp3', intro: 'sfx/intro.mp3', round: 'sfx/round.mp3', win: 'sfx/win.mp3',
-                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3',
+                  won: 'sfx/won.mp3', steal: 'sfx/steal.mp3', stealBed: 'sfx/steal-bed.mp3',
     // Fast Money: the beds under the questions and the judging, the drum roll near the target, the miss
     fmQuestions: 'sfx/fm-questions.mp3', fmJudging: 'sfx/fm-judging.mp3',
-    fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3' };
+    fmDrumroll: 'sfx/fm-drumroll.mp3', fmSoClose: 'sfx/fm-soclose.mp3', fmCheer: 'sfx/fm-cheer.mp3' };
   const buffers = {};
   let clipsDone = false;
 
@@ -543,7 +543,7 @@ const Sound = (() => {
      Starting one fades out the one before. The bed under the rounds is off
      while a loop plays. */
   let loopName = null, loopSrc = null, loopGain = null;
-  const LOOP_LEVEL = { fmQuestions: .7, fmJudging: .7, fmDrumroll: .8, ending: .8 };
+  const LOOP_LEVEL = { fmQuestions: .7, fmJudging: .7, fmDrumroll: .8, stealBed: .7, ending: .8 };
   function fadeLoop(seconds){
     if(!loopSrc) return;
     const src = loopSrc, g = loopGain, t = ctx.currentTime;
@@ -651,12 +651,32 @@ const Sound = (() => {
       if(!startWin() && clipsDone) winFallback();
     },
 
-    /* Fast Money: one loop at a time ('fmQuestions', 'fmJudging', 'fmDrumroll',
-       'ending'), or null for none */
+    /* one loop at a time ('fmQuestions', 'fmJudging', 'fmDrumroll', 'ending',
+       and 'stealBed' under the steal guess), or null for none */
     loop(name){
       if(name === undefined) return loopName;
       startLoop(name || null);
       if(!name && ctx && started && on && bedWanted) startMusic();
+    },
+
+    /* a Fast Money turn is over: the room applauds and cheers. sfx/fm-cheer.mp3
+       when it is there, otherwise the synthesised crowd, about 3.5 s */
+    cheer(){
+      if(!ctx || !on) return;
+      if(playClip('fmCheer', 4)) return;
+      const room = crowd();
+      if(!room) return;
+      const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(),
+            lp = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+      src.buffer = room;
+      hp.type = 'highpass'; hp.frequency.value = 280;
+      lp.type = 'lowpass';  lp.frequency.value = 6500;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(1.8, t + 0.4);
+      g.gain.setValueAtTime(1.8, t + 2.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master);
+      src.start(t, 0.3); src.stop(t + 3.7);
     },
 
     // the target missed: the sad trombone

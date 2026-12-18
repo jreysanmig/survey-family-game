@@ -186,6 +186,8 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 
 /* the round cards and the winner screen sit on the same lit wall as the title card */
 .bgc{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.bgc.still{animation:bgin .5s ease both}
+@keyframes bgin{from{opacity:0}to{opacity:1}}
 .intro>*:not(.bgc),.win>*:not(.bgc){position:relative;z-index:1}
 /* the card between rounds, in place of the QR screen */
 .intro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
@@ -279,6 +281,9 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
   animation:fadeUp .5s ease-out .35s both}
 .steal span.b{background:var(--rose)}
 .steal.won{background:rgba(22,13,46,.42)}
+/* the winning team's pill is the round card's team pill, size for size */
+.steal.won span{padding:clamp(8px,1.2vh,16px) clamp(20px,2.4vw,44px);font-size:clamp(18px,2.6vw,46px);
+  white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
 .steal.won b{background:var(--mint);animation:stealIn .7s cubic-bezier(.2,1.7,.4,1) both,wobble .9s ease-in-out .7s infinite alternate}
 .team.won .who{animation:litA 1s ease-out infinite}
 .team.b.won .who{animation:litB 1s ease-out infinite}
@@ -310,9 +315,9 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 }
 
 /* every tile up: confetti and a stamped card */
-.party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.party{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden;contain:strict}
 .party i{position:absolute;top:-10vh;display:block;border:3px solid var(--ink);
-  animation-name:fall;animation-timing-function:linear;animation-fill-mode:both}
+  animation-name:fall;animation-timing-function:linear;animation-fill-mode:both;will-change:transform}
 @keyframes fall{
   0%{transform:translate3d(0,0,0) rotate(0)}
   100%{transform:translate3d(var(--drift,0px),120vh,0) rotate(var(--spin,360deg))}}
@@ -603,7 +608,6 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
       <span class="fmpill" id="fmtTeam"></span>
       <p class="fmbig">FAST<br>MONEY</p>
       <p class="who2" id="fmtNames"></p>
-      <p class="facts" id="fmtFacts"></p>
     </div>
     <div id="fmtThanks" hidden>
       <p class="g" id="fmtG"></p>
@@ -930,6 +934,7 @@ const room = joinRoom(code, function handle(msg){
     stopParty();
     stopClock();
     clearBuzz();
+    stealSound('off');
     buildBoard(msg.count);
     return;
   }
@@ -942,10 +947,18 @@ const room = joinRoom(code, function handle(msg){
     enqueue(ANIM.STEAL, ()=>{ setTurn(msg.team); showSteal(msg.team, msg.name); });
     return;
   }
+  /* the steal guess's music: 'bed' while they think (it waits its turn, after
+     the CHANCE TO STEAL card), 'drum' while the host holds their answer,
+     'off' when it is judged */
+  if(msg.type === 'stealsnd'){
+    enqueue(0, ()=> stealSound(msg.mode));
+    return;
+  }
   /* ROUND WON first, then the pot moves into the team's score. Each waits for
      the last animation to finish. */
   if(msg.type === 'award'){
     enqueue(ANIM.WON, ()=>{
+      stealSound('off');
       setTurn(null);
       showWon(msg.team, msg.points);
       if(msg.cleared) celebrate();
@@ -960,6 +973,7 @@ const room = joinRoom(code, function handle(msg){
   if(msg.type === 'timerstop'){ stopClock(); return; }
   if(msg.type === 'reveal'){
     enqueue(ANIM.REVEAL, ()=>{
+      stealSound('off');
       reveal(msg.i, msg.t, msg.p);
       if(typeof msg.score === 'number') $('score').textContent = msg.score;
       Sound.correct();
@@ -992,7 +1006,7 @@ const room = joinRoom(code, function handle(msg){
     return;
   }
   if(msg.type === 'strike'){
-    enqueue(ANIM.FLASH, ()=>{ strikeTo(msg.strikes); Sound.wrong(); });
+    enqueue(ANIM.FLASH, ()=>{ stealSound('off'); strikeTo(msg.strikes); Sound.wrong(); });
     return;
   }
   if(msg.type === 'roundover'){
@@ -1007,6 +1021,7 @@ const room = joinRoom(code, function handle(msg){
     awardRun++;
     flushQueue();
     stopParty(); hideSteal(); stopClock();
+    stealSound(msg.steal || 'off');
     strikeTo(0);
     const open = new Map((msg.tiles || []).map(t => [t.i, t]));
     document.querySelectorAll('.slot').forEach((slot, i) => {
@@ -1035,6 +1050,14 @@ const room = joinRoom(code, function handle(msg){
     setStatus('Game master connected', true);
   }
 });
+
+/* the steal guess's own loops; 'off' hands back to the bed under the round */
+function stealSound(mode){
+  const want = mode === 'bed' ? 'stealBed' : mode === 'drum' ? 'fmDrumroll' : null;
+  const now = Sound.loop();
+  if(want){ if(now !== want) Sound.loop(want); return; }
+  if(now === 'stealBed' || (now === 'fmDrumroll' && !fmS)) Sound.loop(null);
+}
 
 // put the buzzer light out and stop the team pill glowing
 const BUZZ_HOLD = 3000;
@@ -1218,6 +1241,7 @@ function showScreen(which){
   if(which !== 'win' && !$('win').hidden){ clearTimeout(winTimer); winTimer = null; Sound.gameIntroOut(.8); }   // the winner screen cut short
   ['lobby','gintro','intro','stage','win','fmt','fm'].forEach(id => { $(id).hidden = id !== which; });
   $('roomTag').hidden = which !== 'stage';
+  if(which !== 'stage') stealSound('off');
   Sound.bed(which === 'stage');
   if(which !== 'win') Sound.win(false);
 }
@@ -1385,6 +1409,10 @@ function fmHandle(msg){
       Sound.loop(null);
       Sound.timeUp();
       break;
+    case 'cheer':                // the turn is over: applause before the judging
+      Sound.loop(null);
+      Sound.cheer();
+      break;
     case 'commit': {
       Sound.loop(null);
       if(msg.right) Sound.correct(); else Sound.wrong();
@@ -1427,9 +1455,7 @@ function fmPaintTitle(s){
   t.textContent = s.team || '';
   t.className = 'fmpill' + (s.side === 1 ? ' b' : '');
   $('fmtNames').textContent = fmName(s, 0) + ' & ' + fmName(s, 1);
-  const c = s.clocks || [20, 25];
-  $('fmtFacts').textContent = '5 questions \u00b7 ' + c[0] + ' and ' + c[1] + ' seconds \u00b7 ' + s.target + ' points to win';
-  restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'), $('fmtFacts'));
+  restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'));
 }
 
 function fmPaintThanks(s){

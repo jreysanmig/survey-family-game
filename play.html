@@ -1714,7 +1714,21 @@ function paintScores(){
 
 /* Everything on the live screen follows from the stage, so it is all painted
    here rather than toggled piecemeal. */
+/* the steal guess has its own music on the TV: the steal bed while they
+   think, the drum roll once their answer (or Wrong) waits to be committed */
+let stealSent = null;
+function stealMode(){
+  return phase !== 'steal' || roundOver ? 'off' : pending ? 'drum' : 'bed';
+}
+function sendStealSound(){
+  const m = stealMode();
+  if(m === stealSent) return;
+  stealSent = m;
+  room.send('stealsnd', { mode: m });
+}
+
 function paintLive(){
+  sendStealSound();
   const answering = phase === 'faceoff' || phase === 'play' || phase === 'steal';
   $('liveTag').textContent = game ? 'Round ' + (roundIx + 1) : 'In play';
   $('liveMult').hidden = !(game && mult > 1);
@@ -2295,7 +2309,9 @@ function checkpoint(label){
 function syncTV(){
   const tiles = revealed.map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p }))
     .concat([...lateShown].map(i => ({ i, t: current.answers[i].t, p: current.answers[i].p, late: true })));
+  stealSent = stealMode();
   room.send('sync', {
+    steal: stealSent,
     tiles, pot: phase === 'done' ? 0 : score,
     turn: (phase === 'play' || phase === 'steal') ? guessing : phase === 'faceoff' ? faceTurn : null,
     scores: teamScore.slice()
@@ -3553,15 +3569,13 @@ function fmPaintSend(v, d){
     v.innerHTML =
       '<span class="fmk">FAST MONEY</span>' +
       '<h2 class="fmh">' + me + '\u2019s turn</h2>' +
-      '<div class="fmout">' + FM_OUT + '<div><b>Bring ' + me + ' back</b>' +
-        '<span>' + other + '\u2019s answers stay covered on the TV until the judging. ' + other + ' scored ' + fmTotal() + '.</span></div></div>' +
-      '<div class="fmscript"><small>HOST</small><p>"' + me + ', the same five questions.<span>' + secs +
+      '<div class="fmscript"><small>HOST</small><p>"' + other + ' scored ' + fmTotal() + ' points!<span>' + me + ', the same five questions.</span><span>' + secs +
         ' seconds on the clock.</span>If you say what ' + other + ' said, you\u2019ll hear the buzzer. Try again. Ready?"</p></div>';
     d.innerHTML = '<button type="button" class="go" id="fmGo">Start Player 2</button>';
   }
   $('fmGo').addEventListener('click', ()=>{
     fm.stage = 'turn'; fm.qi = 0; fm.said[fm.p] = []; fm.left = fm.clocks[fm.p];
-    fm.running = false; fm.started = false; fm.timeUp = false;
+    fm.running = false; fm.started = false; fm.timeUp = false; fm.over = false;
     fmTV('ready');
     paintFm();
   });
@@ -3582,7 +3596,7 @@ function fmPaintTurn(v, d){
   v.innerHTML =
     '<div class="fmtop"><div class="who"><span class="fmk">PLAYER ' + (p + 1) + '</span><b>' + fmEsc(fmName(p)) + '</b></div>' +
       '<div class="fmclk' + (ready ? ' lift ring' : '') + (fm.running && secs <= 5 ? ' hurry' : '') + '" id="fmClk">' +
-      '<b>' + (fm.timeUp ? '0' : secs) + '</b><small>' + (fm.timeUp ? 'TIME!' : (!ready && !fm.running) ? 'PAUSED' : 'SECONDS') + '</small></div></div>' +
+      '<b>' + (fm.timeUp ? '0' : secs) + '</b><small>' + (fm.timeUp ? 'TIME!' : fm.over ? 'DONE' : (!ready && !fm.running) ? 'PAUSED' : 'SECONDS') + '</small></div></div>' +
     '<div class="fmsteps" aria-label="Question ' + (fm.qi + 1) + ' of ' + FM_Q + '">' + steps + '</div>' +
     '<div class="fmgrow"></div>' +
     (ready ? '<div class="fmcall lift"><b>READ THE QUESTION FIRST</b><span>Then start ' + fmEsc(fmName(p)) + '\u2019s ' + fm.clocks[p] + ' seconds.</span></div>' : '') +
@@ -3590,7 +3604,7 @@ function fmPaintTurn(v, d){
     (ready ? '<button type="button" class="fmstart lift" id="fmStartClock">' + FM_PLAY + 'Start the timer</button>'
       : showPrior ? '<div class="fmrep">If ' + fmEsc(fmName(1)) + ' says:<b>' + fmEsc(prior.t) + '</b>\u2193 Tap <i>Repeat</i></div>' : '');
   $('fmDim').hidden = !ready;
-  const dis = ready || fm.timeUp ? ' disabled' : '';
+  const dis = ready || fm.timeUp || fm.over ? ' disabled' : '';
   d.innerHTML =
     (p === 1 ? '<button type="button" class="fmrepeat" id="fmRepeat"' + dis + '>Repeat</button>' : '') +
     '<button type="button" class="fmpass" id="fmPassBtn"' + dis + '>Pass</button>' +
@@ -3611,7 +3625,7 @@ function fmPaintClock(){
   c.classList.toggle('hurry', fm.running && secs <= 5);
 }
 function fmClock(run){
-  if(!fm || fm.stage !== 'turn' || fm.timeUp) return;
+  if(!fm || fm.stage !== 'turn' || fm.timeUp || fm.over) return;
   clearInterval(fmClockTimer);
   if(run){
     fm.endsAt = performance.now() + fm.left * CLOCK_SECOND;
@@ -3634,7 +3648,18 @@ function fmTick(){
   fmTV('timeup');
   paintFm();
   clearTimeout(fmAfter);
-  fmAfter = setTimeout(fmToJudge, 2000);         // TIME! has its moment, then the judging
+  fmAfter = setTimeout(fmCheer, 1500);           // TIME! has its moment, then the applause
+}
+/* the turn is over: the room applauds and cheers for the player, then the
+   judging starts */
+const FM_CHEER_MS = 3500;
+function fmCheer(){
+  clearTimeout(fmAfter);
+  if(!fm || fm.stage !== 'turn') return;
+  fm.over = true;
+  fmTV('cheer');
+  paintFm();
+  fmAfter = setTimeout(fmToJudge, FM_CHEER_MS);
 }
 // Next: they said something. Pass: it comes back after question 5 if there is time.
 function fmMove(answered){
@@ -3654,7 +3679,7 @@ function fmMove(answered){
   if(fm.running) fm.left = Math.max(0, (fm.endsAt - performance.now()) / CLOCK_SECOND);
   clearInterval(fmClockTimer);
   fm.running = false;
-  fmToJudge();
+  fmCheer();
 }
 
 /* ---- judging, one answer at a time ---- */
@@ -3933,7 +3958,7 @@ function fmResume(saved){
     if(left > 0) fmLock(left, fm.lockThen);
     else { const then = fm.lockThen; fm.lockMs = 0; fm.lockThen = null; if(then){ only('fm'); fmThen(then); return; } }
   }
-  if(fm.stage === 'turn' && fm.timeUp){ only('fm'); fm.stage = 'turn'; fmToJudge(); return; }
+  if(fm.stage === 'turn' && (fm.timeUp || fm.over)){ only('fm'); fm.stage = 'turn'; fmToJudge(); return; }
   only('fm');
   paintFm();
 }
