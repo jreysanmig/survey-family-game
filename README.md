@@ -107,7 +107,8 @@ questions, edited with the same round editor (no Worth). The settings ride on
 `_game.fastMoney` with the team names. A tie asks which team plays.
 
 Tapping **Fast Money** puts the Fast Money card on the TV straight away (after a
-tie, once the host picks the team). The host's setup screen holds the BONUS
+tie, once the host picks the team). Its sting plays, then `fm-questions.mp3` loops under the
+card until the host taps **Play Fast Money**. The host's setup screen holds the BONUS
 card with its facts, the help link, the host's line and the two optional name
 boxes; names typed there show on the TV card as they are typed, without
 replaying its entrance, and **Play Fast Money** moves on to Player 1.

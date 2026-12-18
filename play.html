@@ -3518,6 +3518,7 @@ function fmState(){
     rows: fm.judged.map(col => col.map(j => j ? { t: j.t, p: j.pts } : null)),
     cover: fm.p === 1 && (st === 'send' || st === 'turn'),
     jt: judging ? fm.jt : '', judging,
+    bed: st === 'win',                      // the Fast Money card's music, until Play Fast Money
     total: fmTotal(), left: Math.ceil(fm.left), running: fm.running, timeUp: fm.timeUp,
     teams: teamNames.slice(), scores: teamScore.slice()
   };
