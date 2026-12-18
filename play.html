@@ -497,8 +497,9 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
 .rscript p{margin:6px 0 0}
 .rscript p.say{font-size:17px;font-weight:500;line-height:1.4;color:var(--ink)}
 .rscript p.say b{font-weight:800}
-.rscript p.do .yes{color:var(--green);font-weight:800}
-.rscript p.do .no{color:var(--red);font-weight:800}
+.rscript p span{display:inline;margin:0}        /* not the Fast Money script's line breaks */
+.rscript p.do .yes{color:var(--green);font-weight:800;font-size:1.25em}
+.rscript p.do .no{color:var(--red);font-weight:800;font-size:1.25em}
 .rscript p.do{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;font-weight:600;
   line-height:1.45;color:#7a6418;letter-spacing:-.01em}
 .rscript p.say + p.do{margin-top:10px}
