@@ -60,13 +60,15 @@ const GameIntro = (() => {
     { fx: .94, col: ROSE,  on: .55, w: .8,  ph: 5.3, aim: .31 }
   ];
 
+  const LOCK_SPREAD = .2;          // how far apart the four pools sit once they meet
   // where each beam lands on the wall at time t
   function target(l, t){
     const cx = W / 2, cy = H * .5;
     const search = { x: cx + Math.sin(t * l.w * 2.1 + l.ph) * W * .42, y: H * (.62 + .22 * Math.sin(t * l.w * 1.3 + l.ph)) };
-    // once locked the beams drift slowly around the name, each on its own path
-    const lock = { x: cx + l.aim * W + Math.sin((t - HIT) * .34 * l.w + l.ph) * W * .085,
-                   y: cy + Math.cos((t - HIT) * .27 * l.w + l.ph) * H * .15 };
+    /* once locked all four beams meet in the middle and their pools overlap
+       into one big spotlit area round the name, swaying only a little */
+    const lock = { x: cx + l.aim * W * LOCK_SPREAD + Math.sin((t - HIT) * .34 * l.w + l.ph) * W * .012,
+                   y: cy - H * .02 + Math.cos((t - HIT) * .27 * l.w + l.ph) * H * .015 };
     const k = ease(smooth(HIT - .45, HIT, t));
     return { x: search.x + (lock.x - search.x) * k, y: search.y + (lock.y - search.y) * k };
   }
@@ -109,8 +111,10 @@ const GameIntro = (() => {
     const beams = LAMPS.map(l => {
       const p = power(l, t), tg = target(l, t);
       const sx = l.fx * W, sy = -H * .08;
-      const r = H * (t < HIT ? .13 : .17);          // the spot widens as it settles
-      return { l, p, sx, sy, tx: tg.x, ty: tg.y, r };
+      const met = smooth(HIT - .45, HIT + .3, t);
+      const r = H * (.13 + .16 * met);              // the spot widens as it settles
+      // four pools on top of each other would burn white: each gives a little less
+      return { l, p, sx, sy, tx: tg.x, ty: tg.y, r, dim: 1 - .5 * met };
     });
     const cx = W / 2, cy = H * .5;
     const amb = .52 + flash * .9;
@@ -137,7 +141,7 @@ const GameIntro = (() => {
           const half = b.r * .55 * along + 6;
           k += Math.exp(-(off * off) / (half * half)) * .2 * along;
         }
-        k *= b.p;
+        k *= b.p * b.dim;
         lr += b.l.col[0] * k; lg += b.l.col[1] * k; lb += b.l.col[2] * k;
       }
       // the ring that rolls out from the title at the hit
@@ -187,8 +191,8 @@ const GameIntro = (() => {
       const pr = b.r * 1.25;
       g.save(); g.translate(b.tx, b.ty); g.scale(1, .72);
       const pool = g.createRadialGradient(0, 0, 0, 0, 0, pr);
-      pool.addColorStop(0, 'rgba(' + c + ',' + (.16 * b.p) + ')');
-      pool.addColorStop(.55, 'rgba(' + c + ',' + (.08 * b.p) + ')');
+      pool.addColorStop(0, 'rgba(' + c + ',' + (.16 * b.p * b.dim) + ')');
+      pool.addColorStop(.55, 'rgba(' + c + ',' + (.08 * b.p * b.dim) + ')');
       pool.addColorStop(1, 'rgba(' + c + ',0)');
       g.fillStyle = pool;
       g.beginPath(); g.arc(0, 0, pr, 0, 6.2832); g.fill();
