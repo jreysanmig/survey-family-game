@@ -45,6 +45,14 @@ it: a bar at the bottom shows what will happen and the host confirms it with OK
 (or cancels). Row taps are ignored while the Type box or the menu is open. Reveal next and Reveal rest (which only show what nobody got) act at once with no review, and Undo still takes them back. The Answers heading shows how many are up, e.g. (3/7) with a tick; unrevealed answers carry an eye icon and revealed ones a tick. The Answers heading is also the show/hide toggle (an eye icon in front of it; crossed out while the answers are hidden). The round multiplier (×2, ×3) sits under the round score at the top.
 
 Each game has a **Game title** (Edit game, default "The Survey Family"; the game name stays a private label for the list). The TV opens a game with a title card (intro.js and Sound.gameIntro: four spotlights switch on and search a wall of pixels that is lit only where the beams land, a drum roll into the hit as the title stamps in, then a synthesised game-show theme with applause and cheering, played once; at the hit all four beams swing onto the middle, their pools overlapping into one big spotlit area behind the title). The card then holds, the title breathing and the beams swaying a little with a few sparkles, until the host taps **Start Round 1**: the title lifts away, Round 1's card plays and the host's phone goes straight to the face-off, locked until the board is up. The face-off opens with a modal in the middle of the host's screen: FACE-OFF, call 1 player from each team, the host's lines ("Top 6 are on the board", then the question) and the Who buzzed first? team buttons. Through the round the same yellow HOST strip as Fast Money's carries everything the host needs for the moment, in place of the instruction line above it. What to say comes one line per team, the team in bold, so the host knows who it is for, with (Read the question) as a cue inside the line, since the host reads it to every contestant before the answer, as on the show: "Team 1 – You got #3." then "Team 2 – You can still beat that. (Read the question)", "Team 1 – 2 strikes left. (Read the question)", "Nobody's on the board.", "Survey says…". What to do follows in brackets in a typewriter face: (Tap timer), (✓ Tap answer or ✕ Tap wrong) — typing stays optional — (Tap Play or Pass), (Tap Next round).
+
+Confetti on the TV (`confetti.js`) is drawn on a canvas to match the backdrop:
+metallic foil in gold, champagne and rose gold, with a few pink and sky
+pieces, that turns over as it falls, darkening edge-on and flashing white as
+it faces the light, plus fine glitter, curls of ribbon and the odd four-point
+glint. It showers over the winner screen and a cleared board, bursts out of
+the ROUND WON banner, and keeps falling on the Fast Money win and thank-you
+screens (lighter on the thank-you card).
 menu has **Undo**, which goes back one confirmed action at a time and restores
 everything: opened tiles, strikes, steal, board total, team scores and the TV's
 board. The host can also switch the guessing team from the menu. **Swap team sides on this phone** (also in the menu) mirrors the team boxes and team buttons for a host facing away from the board; it only affects that phone, is remembered, and the default stays left team on the left. Tapping an
@@ -119,6 +127,10 @@ replaying its entrance, and **Play Fast Money** moves on to Player 1.
 - **Read first.** Each turn opens with the clock stopped and everything dimmed
   except the question and **Start the timer**, so the host reads question 1
   before any time is lost.
+- **The clock** sits in the middle under the board while the questions run, in
+  the total's place (the total waits for the judging): the seconds in a disc,
+  with a gold ring around it that runs down as the time goes (coral for the
+  last five seconds, TIME! when it is out).
 - **No typing while the clock runs.** The host taps **Next** (they said
   something), **Pass** (it comes back after question 5) and pause. For Player 2,
   **Repeat** sounds the double buzzer and shows TRY AGAIN on the TV when they say
@@ -195,7 +207,8 @@ Fast Money uses four files in `sfx/`: `fm-questions.mp3` under the clock,
 within 50 of the target), and `fm-soclose.mp3` when the target is missed.
 When a player's turn ends (all five answered, or TIME! after the klaxon), the
 room applauds and cheers for about 3.5 seconds before the judging starts:
-`cheer.mp3`, the studio audience, if it is there, otherwise the synthesised crowd. The same
+`cheer.mp3`, the studio audience, if it is there, otherwise the synthesised crowd. It plays again once Player 1's
+answers are all judged, as Player 2 is called in. The same
 cheer bursts in under the title music on its brass hit (the game's title card, the
 winner screen and a Fast Money win), and under the ROUND WON music and the
 thank-you card's. The
