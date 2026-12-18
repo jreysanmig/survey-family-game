@@ -1393,17 +1393,26 @@ function fmHandle(msg){
   if(s.scr === 'title' || s.scr === 'thanks'){
     const fresh = $('fmt').hidden || $(s.scr === 'title' ? 'fmtTitle' : 'fmtThanks').hidden;
     $('fmOver').hidden = true;
-    if(s.scr === 'title') fmPaintTitle(s); else fmPaintThanks(s);
+    // new names only change the text; the card plays its entrance once
+    if(s.scr === 'title') fmPaintTitle(s, ev !== 'names' || fresh); else fmPaintThanks(s);
     if(fresh){
       showScreen('fmt');
       GameIntro.play('bgFm', true);
     }
     if(s.scr === 'title'){
       fmConfetti(false);
-      if(ev === 'title') Sound.roundIntro();
-      Sound.loop(null);
+      /* the card's sting, then the Fast Money bed loops under it until the
+         host taps Play Fast Money */
+      if(ev === 'title'){
+        Sound.loop(null);
+        Sound.roundIntro();
+        fmBedAt = Date.now() + FM_STING_MS;
+        fmLater(()=>{ if(fmS && fmS.scr === 'title' && fmS.bed) Sound.loop('fmQuestions'); }, FM_STING_MS);
+      } else if(s.bed && Date.now() >= fmBedAt) Sound.loop('fmQuestions');
+      else if(!s.bed) Sound.loop(null);
     } else {
       if(s.total < s.target) fmConfetti(false); else if(!fmPartyT) fmConfetti(true);
+      if(ev === 'thanks') Sound.applause(CHEER_ON_MUSIC);   // the audience sees the players off
       Sound.loop('ending');
     }
     return;
@@ -1464,14 +1473,17 @@ function fmHandle(msg){
   }
 }
 
-function fmPaintTitle(s){
+const CHEER_ON_MUSIC = .6;         // the studio audience under the music
+const FM_STING_MS = 3800;          // sfx/round.mp3 has all but faded by then
+let fmBedAt = 0;
+function fmPaintTitle(s, anim){
   $('fmtTitle').hidden = false;
   $('fmtThanks').hidden = true;
   const t = $('fmtTeam');
   t.textContent = s.team || '';
   t.className = 'fmpill' + (s.side === 1 ? ' b' : '');
   $('fmtNames').textContent = fmName(s, 0) + ' & ' + fmName(s, 1);
-  restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'));
+  if(anim) restart(t, $('fmtTitle').querySelector('.fmbig'), $('fmtNames'));
 }
 
 function fmPaintThanks(s){
