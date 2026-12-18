@@ -1438,6 +1438,10 @@ function fmHandle(msg){
       Sound.loop(null);
       Sound.cheer();
       break;
+    case 'cover':                // Player 1 is judged: applause as Player 2 is called in
+      Sound.loop(null);
+      Sound.cheer();
+      break;
     case 'commit': {
       Sound.loop(null);
       if(msg.right) Sound.correct(); else Sound.wrong();

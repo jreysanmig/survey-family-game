@@ -195,7 +195,8 @@ Fast Money uses four files in `sfx/`: `fm-questions.mp3` under the clock,
 within 50 of the target), and `fm-soclose.mp3` when the target is missed.
 When a player's turn ends (all five answered, or TIME! after the klaxon), the
 room applauds and cheers for about 3.5 seconds before the judging starts:
-`cheer.mp3`, the studio audience, if it is there, otherwise the synthesised crowd. The same
+`cheer.mp3`, the studio audience, if it is there, otherwise the synthesised crowd. It plays again once Player 1's
+answers are all judged, as Player 2 is called in. The same
 cheer bursts in under the title music on its brass hit (the game's title card, the
 winner screen and a Fast Money win), and under the ROUND WON music and the
 thank-you card's. The
