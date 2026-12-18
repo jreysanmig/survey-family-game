@@ -37,7 +37,8 @@ the round from their phone.
    that team's score. If tiles are still hidden the
    host's bar offers **Reveal next** (one tile, from the bottom up) and
    **Reveal rest**; once every tile is up it offers Next round. After the last
-   round the TV shows the winner.
+   round it offers **Show the winner** instead, so the host can wrap up the
+   board first; the tap puts the winner card on the TV.
 
 To prevent slips, tapping an answer, typing one, or Wrong only selects
 it: a bar at the bottom shows what will happen and the host confirms it with OK
@@ -99,8 +100,8 @@ is in [`docs/turn-flow-plan.md`](docs/turn-flow-plan.md).
 
 ## Fast Money
 
-A bonus round after the winner card, on by default: the last round's button reads
-**Fast Money** instead of Finish the game. The overview screen of New
+A bonus round after the winner card, on by default: once the winner card is up,
+the last round's button reads **Fast Money** instead of Finish the game. The overview screen of New
 game / Edit game has a **Fast Money** switch, the target (150 to 300, default
 200), each player's clock (default 20 s and 25 s, tap to cycle) and five
 questions, edited with the same round editor (no Worth). The settings ride on

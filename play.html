@@ -1919,7 +1919,6 @@ function paintDock(){
     const left = unrevealed().length;
     $('revealNext').hidden = $('revealAll').hidden = left === 0;
     $('next').hidden = left > 0;
-    if(!left && lastRound()) armWinner();
   }
 }
 ['pick', 'live', 'list'].forEach(id =>
@@ -2190,8 +2189,7 @@ function award(team, how){
   say((how === 'stole' ? teamLabel(team) + ' stole it! ' :
        how === 'kept' ? teamLabel(team) + ' keeps the board. ' :
        'Board cleared! ') + teamLabel(team) + ' +' + points + sum, 'good');
-  const last = game && roundIx + 1 >= game.rounds.length;
-  $('next').textContent = last ? (fmIsNext() ? 'Fast Money' : 'Finish the game') : 'Next round';
+  $('next').textContent = nextLabel();
   $('next').hidden = false;
   $('guess').blur();
   paintLive();
@@ -2316,6 +2314,12 @@ $('guessForm').addEventListener('submit', e=>{
 $('next').addEventListener('click', ()=>{
   if($('next').disabled) return;
   if(winnerUp){ finishGame(); return; }
+  // the last round's board is all shown: the host puts the winner card up when ready
+  if(lastRound() && phase === 'done' && !unrevealed().length){
+    $('next').disabled = true;
+    armWinner();
+    return;
+  }
   stopTimer(true);
   phase = 'idle';
   boardUp = false;
@@ -2344,10 +2348,17 @@ function armWinner(){
   if(winnerUp || winnerTimer) return;
   winnerTimer = setTimeout(sendWinner, Math.max(0, busyUntil - Date.now()) + 400);
 }
+// the Done bar's button: next round, then (last round) the winner card, then on
+function nextLabel(){
+  if(!lastRound()) return 'Next round';
+  if(!winnerUp) return 'Show the winner';
+  return fmIsNext() ? 'Fast Money' : 'Finish the game';
+}
 function sendWinner(){
   winnerTimer = null;
-  if(winnerUp || phase !== 'done' || !lastRound() || unrevealed().length) return;
+  if(winnerUp || phase !== 'done' || !lastRound() || unrevealed().length){ $('next').disabled = false; return; }
   winnerUp = true;
+  $('next').textContent = nextLabel();
   const w = winnerOf();
   room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: gameTitle(game) });
   say(w === null ? 'It\u2019s a tie! The winner screen is on the TV.'
@@ -4213,8 +4224,7 @@ function applySnapshot(s){
       $('ppModal').hidden = false;
     }
     if(phase === 'done'){
-      const last = game && roundIx + 1 >= game.rounds.length;
-      $('next').textContent = last ? (fmIsNext() ? 'Fast Money' : 'Finish the game') : 'Next round';
+      $('next').textContent = nextLabel();
       $('next').hidden = false;
     }
     paintLive();
