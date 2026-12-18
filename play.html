@@ -1763,14 +1763,13 @@ function hostLine(){
   if(phase === 'faceoff'){
     if(faceTurn === null) return out;
     const me = faceTurn, other = 1 - me, theirs = faceTries[other];
+    // the host reads the question to every contestant before taking the answer
     if(theirs !== null && theirs !== undefined && faceTries[me] === null){
       sayIt(theirs === Infinity
-        ? teamLabel(other) + ' missed. ' + teamLabel(me) + ', what\u2019s your answer?'
+        ? teamLabel(other) + ' missed.'
         : teamLabel(other) + ' got #' + (theirs + 1) + '. ' + teamLabel(me) + ' can still beat that!');
-    } else if(said && /^Same question/.test(said.t || '')){
-      sayIt('Nobody\u2019s on the board. Same question! ' + teamLabel(me) + ', what\u2019s your answer?');
-      doIt('Read the question again');
-    } else sayIt(teamLabel(me) + ', what\u2019s your answer?');
+    } else if(said && /^Same question/.test(said.t || '')) sayIt('Nobody\u2019s on the board. Same question!');
+    doIt('Read the question');
     clock();
     doIt('Tap or Type the answer, or tap Wrong');
     return out;
@@ -1785,12 +1784,14 @@ function hostLine(){
     if(!strikes && revealed.length <= playFrom) sayIt(t + ', you\u2019re playing! Give me an answer.');
     else if(!strikes) sayIt(t + ', give me another answer!');
     else sayIt(t + ' \u2013 ' + left + (left === 1 ? ' strike' : ' strikes') + ' left.');
+    doIt('Read the question');
     clock();
     doIt('Tap or Type each answer, or tap Wrong');
     return out;
   }
   if(phase === 'steal'){
     sayIt(teamLabel(guessing) + ' \u2013 chance to steal! Put your heads together: one answer for ' + pot + ' points.');
+    doIt('Read the question');
     clock();
     doIt('Tap or Type their answer, or tap Wrong');
     return out;
