@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question shortlist</title>
+<meta name="claude:search" content="A tapping checklist of 100 draft party-game questions in Filipino, fifty full board rounds and fifty fast-money prompts, every one ticked to begin with. Tap a question to drop it and the counts at the top follow. A copy button hands back only the ones still kept. Also called a question shortlist, a question picker or a round list.">
+<style>
+  /* one accent, one ink, everything else quiet; sticky bar over a plain list */
+  :root{
+    --bg:#ffffff; --card:#f4f6fb; --ink:#141b2e; --soft:#69718c; --line:#e2e6f0;
+    --violet:#6d3aed; --drop:#d64550; --ok:#1f9d5c; --rose:#c2256f;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#10131c; --card:#191e2b; --ink:#eef1f8; --soft:#99a1bb; --line:#2a3145;
+    --violet:#a98bff; --drop:#ff7b85; --ok:#4bd48b; --rose:#ff86bd; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#10131c; --card:#191e2b; --ink:#eef1f8; --soft:#99a1bb; --line:#2a3145;
+    --violet:#a98bff; --drop:#ff7b85; --ok:#4bd48b; --rose:#ff86bd; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+  header{padding-block:26px 14px}
+  h1{margin:0 0 6px;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+  .sub{margin:0;color:var(--soft);font-size:14px}
+  .bar{position:sticky;top:0;z-index:5;background:var(--bg);
+    padding-block:10px 12px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tally{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;margin-right:auto}
+  .tally b{color:var(--violet)}
+  .bar button{font:inherit;font-size:13px;font-weight:700;padding:9px 13px;cursor:pointer;
+    border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+  .bar button.main{background:var(--violet);border-color:var(--violet);color:#fff}
+  .bar button:active{transform:translateY(1px)}
+  /* on a phone the count gets its own line so the three buttons stay in a row */
+  @media (max-width:560px){.tally{flex:1 0 100%;margin-right:0}
+    .bar button{flex:1}}
+</style>
+<header>
+  <h1>Question shortlist</h1>
+  <p class="sub">All 100 are ticked. Tap a tick to drop one, tap the words to reword it,
+    then copy what's left.</p>
+</header>
+
+<div class="bar">
+  <span class="tally" id="tally">&nbsp;</span>
+  <button type="button" id="all">Tick all</button>
+  <button type="button" id="none">Untick all</button>
+  <button type="button" class="main" id="copy">Copy kept</button>
+</div>
+
+<style>
+  h2{margin:30px 0 4px;font-size:13px;font-weight:800;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--violet)}
+  h2 span{color:var(--soft);font-weight:700;letter-spacing:.04em;text-transform:none}
+  h3{margin:22px 0 8px;font-size:13px;font-weight:700;color:var(--soft)}
+  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  li{display:flex;align-items:flex-start;gap:5px;background:var(--card);
+    border:1px solid transparent;border-radius:11px;padding:6px 8px 6px 2px}
+  li.out{background:transparent;border-color:var(--line);opacity:.5}
+  li.out .t{text-decoration:line-through;text-decoration-color:var(--drop)}
+  /* the tick carries its own padding so it is a comfortable target without
+     making the row taller than the text in it */
+  .box{flex:none;appearance:none;border:0;background:none;cursor:pointer;
+    padding:11px;display:grid;place-items:center}
+  .box i{display:grid;place-items:center;width:21px;height:21px;border-radius:6px;
+    border:2px solid var(--violet);background:var(--violet)}
+  li.out .box i{background:transparent;border-color:var(--line)}
+  .box svg{width:13px;height:13px;stroke:#fff;stroke-width:3;fill:none;
+    stroke-linecap:round;stroke-linejoin:round}
+  li.out .box svg{display:none}
+  .box:focus-visible{outline:2px solid var(--violet);outline-offset:-3px;border-radius:10px}
+  .q{flex:1;min-width:0;padding:5px 0}
+  .t{display:inline;outline:none;border-radius:5px;
+    text-decoration-color:var(--drop);cursor:text}
+  .t:focus{box-shadow:0 0 0 2px var(--violet);background:var(--bg)}
+  .t:empty::before{content:'Write the question';color:var(--soft)}
+  li.edited{border-color:var(--violet)}
+  .undo{appearance:none;border:0;background:none;cursor:pointer;color:var(--violet);
+    font:inherit;font-size:12px;font-weight:700;padding:2px 6px;margin-left:6px;
+    border-radius:6px;vertical-align:1px}
+  .undo[hidden]{display:none}
+  .n{color:var(--soft);font-size:12px;font-weight:700;margin-right:7px;
+    font-variant-numeric:tabular-nums}
+  .ph{display:inline-block;margin-left:7px;font-size:10px;font-weight:800;letter-spacing:.08em;
+    color:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+    vertical-align:2px}
+  h2.spicy{color:var(--rose)}
+  .spicy-note{margin:8px 0 0;color:var(--soft);font-size:13px}
+  .note{margin:10px 0 0;color:var(--soft);font-size:13px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:var(--ok);color:#fff;font-size:14px;font-weight:700;
+    padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .18s}
+  .toast.on{opacity:1}
+</style>
+
+<main id="list"></main>
+<p class="note">PH marks the ones that only land with a Filipino crowd. The rest
+travel to another pack with a word swapped.</p>
+
+<div class="toast" id="toast">Copied</div>
+</div>
+
+<script>
+/* The two sets, grouped. Order here is the order on the page and in the copy. */
+const DATA = [
+  ['Board rounds', 'played as a full board', [
+    ['Around the house', [
+      "Ano ang pinag-aawayan ng magkakapatid sa bahay?",
+      "Ano ang hinihiram ng kapitbahay na hindi na ibinabalik?",
+      ["Ano ang tinatanim ng Pinoy sa bakuran?", 1],
+      ["Ano ang ginagawa mo kapag baha?", 1],
+      "Ano ang ginagawa mo kapag sobrang init at sirang aircon?",
+      "Ano ang iniingay ng kapitbahay sa gabi?",
+      "Ano ang ginagawa ng aso mo pagdating mo sa bahay?",
+      "Ano ang dahilan kung bakit hindi ka makatulog?",
+      "Anong gamit sa bahay ang ayaw mong hawakan ng bisita?",
+      "Ano ang unang nilinis mo kapag may paparating na bisita?"
+    ]],
+    ['Pera at trabaho', [
+      "Ano ang unang binili mo noong unang sweldo mo?",
+      "Saan napupunta ang sweldo mo bago pa matapos ang buwan?",
+      "Ano ang palusot ng taong may utang sa'yo?",
+      "Ano ang tanong sa job interview na kinakabahan ka?",
+      ["Ano ang ginagawa mo habang pumipila sa gobyerno?", 1],
+      "Ano ang ginagawa mo sa opisina kapag wala ang boss?",
+      "Ano ang ipinapangako mo sa sarili mo tuwing katapusan?",
+      ["Ano ang binebenta ng katrabaho mo sa office?", 1]
+    ]],
+    ['Pagkain at tindahan', [
+      ["Ano ang binibili mo sa sari-sari store kapag barya lang ang dala mo?", 1],
+      ["Paano ka tumatawad sa palengke?", 1],
+      ["Ano ang sinasabi ng tindera kapag tumatawad ka?", 1],
+      ["Ano ang kinakain mo sa kanto pag-uwi galing trabaho?", 1],
+      ["Ano ang inuuwi mong pagkain galing sa handaan?", 1],
+      "Ano ang pagkaing mas masarap kinabukasan?",
+      "Ano ang laging sobra kapag nag-order kayo ng marami?",
+      "Ano ang hinahanap mo sa ref pero wala na?"
+    ]],
+    ['Pista, pasko at handaan', [
+      ["Ano ang ginagawa ng mga tao sa fiesta?", 1],
+      ["Ano ang laman ng balikbayan box?", 1],
+      ["Ano ang ginagawa mo sa Simbang Gabi?", 1],
+      "Ano ang pinaka-ayaw mong matanggap na exchange gift?",
+      ["Ano ang hinihingi ng inaanak sa ninong at ninang?", 1],
+      "Ano ang laging nasa children's party?",
+      "Ano ang ginagawa sa kasal na dapat na tigilan na?",
+      ["Ano ang ginagawa ng pamilya tuwing Undas?", 1]
+    ]],
+    ['Biyahe', [
+      ["Ano ang sinasabi ng kondoktor sa bus?", 1],
+      ["Ano ang ginagawa ng Pinoy sa mahabang biyahe pauwi sa probinsya?", 1],
+      ["Ano ang dala mo kapag umuuwi sa probinsya?", 1],
+      "Ano ang ginagawa mo kapag may checkpoint?",
+      "Bakit ka pumupunta sa mall kahit walang bibilhin?",
+      "Paano ka umuuwi kapag walang masakyan?"
+    ]],
+    ['Pamilya at barkada', [
+      "Ano ang ginagawa ng barkada mo kapag walang pera?",
+      "Ano ang laging sinasabi ng lola mo?",
+      ["Anong pamahiin ang sinusunod pa rin ng pamilya mo?", 1],
+      ["Ano ang ginagawa ng pamilyang Pinoy tuwing Linggo?", 1],
+      "Ano ang sinasabi ng magulang mo tuwing graduation?"
+    ]],
+    ['Ngayon lang', [
+      "Ano ang ginagawa mo kapag mabagal ang wifi?",
+      "Ano ang hinihintay mo buong araw kapag may parcel ka?",
+      "Bakit mo binubura ang picture mo?",
+      ["Kanino ka humihingi ng load?", 1],
+      ["Ano ang laging nangyayari sa teleserye?", 1]
+    ]]
+  ]],
+  ['Fast money', 'short enough to answer in three seconds', [
+    ['Pagkain', [
+      "Magbigay ng pagkain na kinakain gamit ang kamay",
+      "Magbigay ng ulam na laging may sabaw",
+      "Magbigay ng pagkaing pang-almusal",
+      ["Magbigay ng street food", 1],
+      "Magbigay ng pagkaing panghimagas",
+      "Magbigay ng pagkaing kinakain tuwing Pasko",
+      ["Magbigay ng pagkaing nilalagyan ng suka", 1],
+      "Magbigay ng pagkaing mabilis maubos sa handaan",
+      ["Magbigay ng prutas na mabaho pero masarap", 1],
+      ["Magbigay ng inumin tuwing fiesta", 1],
+      "Magbigay ng paraan ng pagluluto"
+    ]],
+    ['Sa bahay', [
+      "Magbigay ng gamit sa kusina ng lola mo",
+      "Magbigay ng bagay na nasa bulsa ng tatay mo",
+      "Magbigay ng bagay na hinahanap sa bag ng nanay",
+      ["Magbigay ng bagay na nasa sala ng Pinoy", 1],
+      ["Magbigay ng bagay na nasa altar", 1],
+      "Magbigay ng gamit sa banyo",
+      "Magbigay ng gamit sa paglilinis ng bahay",
+      "Magbigay ng bagay na laging kulang sa bahay",
+      "Magbigay ng bagay na mahirap buksan",
+      "Magbigay ng bagay na nasa mesa habang kumakain"
+    ]],
+    ['Labas ng bahay', [
+      ["Magbigay ng bagay na nasa loob ng tricycle", 1],
+      ["Magbigay ng kulay ng jeep", 1],
+      "Magbigay ng paraan ng pag-uwi kapag gabing-gabi na",
+      ["Magbigay ng bagay na dala kapag may bagyo", 1],
+      "Magbigay ng bagay na dala sa beach",
+      "Magbigay ng bagay na dala ng estudyante sa field trip",
+      ["Magbigay ng kulay ng uniform sa eskwela", 1],
+      "Magbigay ng dahilan ng pag-absent",
+      "Magbigay ng regalo sa teacher"
+    ]],
+    ['Tao at hayop', [
+      "Magbigay ng trabahong gising buong gabi",
+      ["Magbigay ng sport na sikat sa Pilipinas", 1],
+      "Magbigay ng hayop sa bukid",
+      "Magbigay ng hayop na alaga sa bahay",
+      ["Magbigay ng isla sa Pilipinas", 1],
+      ["Magbigay ng lungsod na sobrang init", 1],
+      "Magbigay ng bahagi ng katawan na madalas masaktan",
+      "Magbigay ng sakit na madalas sa bata"
+    ]],
+    ['Salita at pakiramdam', [
+      "Magbigay ng bagay na nakakaantok",
+      "Magbigay ng dahilan ng pag-iyak",
+      ["Magbigay ng salitang sinasabi kapag nagulat", 1],
+      ["Magbigay ng salitang ginagamit ng mga bata ngayon", 1],
+      ["Magbigay ng palayaw na doble ang pantig", 1],
+      "Magbigay ng bagay na nakakatakot sa gabi"
+    ]],
+    ['Okasyon', [
+      "Magbigay ng bagay na nasa simbahan",
+      "Magbigay ng bagay na nasa birthday table",
+      ["Magbigay ng bagay na ginagamit sa videoke", 1],
+      ["Magbigay ng laro ng mga bata noon", 1],
+      ["Magbigay ng bagay na binibili sa sari-sari store tuwing umaga", 1],
+      "Magbigay ng bagay na laging nasa cellphone mo"
+    ]]
+  ]],
+  ['Cheeky', 'for the late rounds, once the kids are in bed', [
+    ['Board rounds', [
+      "Ano ang palusot mo kapag alas-dos ka na ng umaga nakauwi?",
+      "Ano ang hinuhubad mo pagdating na pagdating mo sa bahay?",
+      "Ano ang ginagawa ng mag-asawa kapag tulog na ang mga bata?",
+      "Ano ang unang napapansin mo sa taong nagugustuhan mo?",
+      "Ano ang tinatago ng tao sa cellphone niya?",
+      "Ano ang pinakamalaking kasinungalingan sa unang date?",
+      "Ano ang ginagawa sa banyo na walang aamin?",
+      "Ano ang ayaw mong makita sa katabi mo pagkagising?",
+      "Ano ang ginagawa ng lasing na pinagsisisihan kinabukasan?",
+      "Ano ang iniisip mo bago mag-text sa ex mo?",
+      "Ano ang pinakamabilis na paraan para masira ang date mo?",
+      "Ano ang tinatago sa bag na ayaw ipakita?",
+      "Ano ang palusot kapag masyado kang pagod sa gabi?",
+      "Ano ang pinakanakakahiyang nangyari sa'yo sa harap ng pamilya ng jowa mo?",
+      "Ano ang dahilan kung bakit ka biglang nag-diet?"
+    ]],
+    ['Fast money', [
+      "Magbigay ng bagay na tinatago sa ilalim ng kama",
+      "Magbigay ng dahilan ng away ng mag-asawa",
+      "Magbigay ng bagay na nakakawala ng gana sa date",
+      "Magbigay ng parte ng katawan na tinitingnan sa salamin",
+      "Magbigay ng bagay na ginagawa kapag mag-isa sa bahay",
+      "Magbigay ng palusot kapag na-late ka ng uwi",
+      "Magbigay ng bagay na hindi dapat makita ng nanay mo",
+      "Magbigay ng sinasabi ng lasing sa ex niya",
+      "Magbigay ng bagay sa search history na dinedelete",
+      "Magbigay ng inumin na mabilis makalasing",
+      "Magbigay ng bagay na nakakahiya sa lumang picture mo",
+      "Magbigay ng sinusuot kapag walang labada",
+      "Magbigay ng dahilan kung bakit ayaw mong lumabas ng kwarto",
+      "Magbigay ng ingay na nakakahiya kapag narinig ng iba",
+      "Magbigay ng bagay na ipinapahiram pero ayaw mong ibalik pa"
+    ]]
+  ]]
+];
+
+const KEY = 'sfg-shortlist-v1';        // which ones were dropped
+const EDITS = 'sfg-shortlist-edits-v1'; // and how any were reworded
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg>';
+let dropped = new Set(), edits = {};
+
+try { dropped = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }
+catch (err) { dropped = new Set(); }
+try { edits = JSON.parse(localStorage.getItem(EDITS) || '{}') || {}; }
+catch (err) { edits = {}; }
+
+const rows = [];          // {id, set, text, ph, li}
+const list = document.getElementById('list');
+
+DATA.forEach(([setName, blurb, groups]) => {
+  const h2 = document.createElement('h2');
+  h2.className = setName === 'Cheeky' ? 'spicy' : '';
+  h2.innerHTML = setName + ' <span>— ' + blurb + '</span>';
+  list.appendChild(h2);
+  if(setName === 'Cheeky'){
+    const p = document.createElement('p');
+    p.className = 'spicy-note';
+    p.textContent = 'These get marked adult in the bank, so the browse screen ' +
+      'can hide them with one switch.';
+    list.appendChild(p);
+  }
+
+  groups.forEach(([groupName, items]) => {
+    const h3 = document.createElement('h3');
+    h3.textContent = groupName;
+    list.appendChild(h3);
+
+    const ul = document.createElement('ul');
+    items.forEach(entry => {
+      const text = Array.isArray(entry) ? entry[0] : entry;
+      const ph = Array.isArray(entry) && entry[1];
+      const id = setName[0] + rows.length;
+      // the cheeky section holds both kinds, so the kind comes from its group
+      const cheeky = setName === 'Cheeky';
+      const kind = cheeky ? groupName : setName;
+
+      const li = document.createElement('li');
+
+      const box = document.createElement('button');
+      box.type = 'button';
+      box.className = 'box';
+      box.setAttribute('role', 'checkbox');
+      box.innerHTML = '<i>' + TICK + '</i>';
+
+      const q = document.createElement('span');
+      q.className = 'q';
+
+      const num = document.createElement('span');
+      num.className = 'n';
+
+      const t = document.createElement('span');
+      t.className = 't';
+      t.setAttribute('contenteditable', 'plaintext-only');
+      // Firefox has no plaintext-only; fall back and clean the paste by hand
+      if(t.contentEditable !== 'plaintext-only') t.setAttribute('contenteditable', 'true');
+      t.textContent = edits[id] ?? text;
+
+      const undo = document.createElement('button');
+      undo.type = 'button';
+      undo.className = 'undo';
+      undo.textContent = 'undo';
+      undo.title = 'Put the original wording back';
+
+      q.append(num, t);
+      if(ph){
+        const tag = document.createElement('span');
+        tag.className = 'ph';
+        tag.textContent = 'PH';
+        q.appendChild(tag);
+      }
+      q.appendChild(undo);
+
+      li.append(box, q);
+      ul.appendChild(li);
+
+      const row = { id, set: setName, kind, cheeky, ph: !!ph, li, num, t,
+                    original: text, now: ()=> t.textContent.trim() || text };
+      rows.push(row);
+
+      function paint(){
+        li.classList.toggle('out', dropped.has(id));
+        const changed = row.now() !== text;
+        li.classList.toggle('edited', changed);
+        undo.hidden = !changed;
+        box.setAttribute('aria-checked', String(!dropped.has(id)));
+      }
+      row.paint = paint;
+
+      box.addEventListener('click', ()=>{
+        if(dropped.has(id)) dropped.delete(id); else dropped.add(id);
+        paint(); save(); tally();
+      });
+
+      t.addEventListener('input', ()=>{
+        const v = row.now();
+        if(v === text) delete edits[id]; else edits[id] = v;
+        paint(); save();
+      });
+      // Enter finishes the edit instead of opening a second line
+      t.addEventListener('keydown', e => {
+        if(e.key === 'Enter'){ e.preventDefault(); t.blur(); }
+      });
+      t.addEventListener('paste', e => {
+        e.preventDefault();
+        const plain = (e.clipboardData || window.clipboardData).getData('text')
+          .replace(/\s+/g, ' ').trim();
+        document.execCommand('insertText', false, plain);
+      });
+
+      undo.addEventListener('click', ()=>{
+        t.textContent = text;
+        delete edits[id];
+        paint(); save();
+      });
+
+      paint();
+    });
+    list.appendChild(ul);
+  });
+});
+
+/* Numbers follow what is kept, so the copied list and the page agree. */
+function tally(){
+  let a = 0, b = 0;
+  rows.forEach(r => {
+    const kept = !dropped.has(r.id);
+    r.num.textContent = kept ? (r.kind === 'Fast money' ? ++b : ++a) + '.' : '';
+  });
+  document.getElementById('tally').innerHTML =
+    '<b>' + (a + b) + '</b> of ' + rows.length + ' kept &nbsp;·&nbsp; ' +
+    a + ' board, ' + b + ' fast money';
+}
+
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...dropped]));
+    localStorage.setItem(EDITS, JSON.stringify(edits));
+  } catch (err) {}
+  window.claude?.hot?.snapshot(()=>({ dropped: [...dropped], edits }));
+}
+
+document.getElementById('all').addEventListener('click', ()=>{
+  dropped.clear();
+  rows.forEach(r => r.paint());
+  save(); tally();
+});
+
+document.getElementById('none').addEventListener('click', ()=>{
+  rows.forEach(r => { dropped.add(r.id); r.paint(); });
+  save(); tally();
+});
+
+document.getElementById('copy').addEventListener('click', async ()=>{
+  const out = [];
+  ['Board rounds', 'Fast money'].forEach(kind => {
+    const kept = rows.filter(r => r.kind === kind && !dropped.has(r.id));
+    if(!kept.length) return;
+    out.push(kind.toUpperCase() + ' (' + kept.length + ')', '');
+    kept.forEach((r, i) => out.push((i + 1) + '. ' + r.now() +
+      (r.ph ? '  [PH]' : '') + (r.cheeky ? '  [CHEEKY]' : '')));
+    out.push('');
+  });
+  const text = out.join('\n').trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    const t = document.getElementById('toast');
+    t.classList.add('on');
+    setTimeout(()=> t.classList.remove('on'), 1400);
+  } catch (err) {
+    // some viewers refuse the clipboard; select it so the viewer can copy
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;inset:10% 6%;width:88%;height:70%;z-index:9;font:13px monospace';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.addEventListener('blur', ()=> ta.remove());
+  }
+});
+
+// a Markdown export hands over the whole list with its ticks, not just what shows
+addEventListener('claude:export', e => e.detail.setRows('#list',
+  rows.map(r => ({ Kind: r.kind, Question: r.now(), PH: r.ph ? 'yes' : '',
+                   Cheeky: r.cheeky ? 'yes' : '',
+                   Kept: dropped.has(r.id) ? 'no' : 'yes',
+                   Reworded: r.now() === r.original ? '' : 'yes' }))));
+
+const boot = d => {
+  if(d && Array.isArray(d.dropped)) dropped = new Set(d.dropped);
+  if(d && d.edits){
+    edits = d.edits;
+    rows.forEach(r => { if(edits[r.id]) r.t.textContent = edits[r.id]; });
+  }
+  rows.forEach(r => r.paint());
+  tally();
+};
+if(window.claude?.hot?.ready) window.claude.hot.ready(boot);
+else boot(null);
+</script>
+</body>
+</html>
