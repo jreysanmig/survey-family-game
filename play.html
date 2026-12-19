@@ -259,8 +259,8 @@ button:disabled{opacity:.4;cursor:default}
 .gcbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcbtn svg{width:19px;height:19px;flex:none;margin-right:10px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gcbtn:hover svg{stroke:var(--violet)}
-.gctm{flex:1;min-width:0;display:flex;align-items:center;background:var(--paper);border:2px solid var(--line)}
-.gctm .gcbtn{padding:8px 10px}
+.gctm{flex:1;min-width:0;display:flex;align-items:center;border:2px solid transparent}
+.gctm .gcbtn{padding:8px 6px}
 .gctm .gcbtn svg{width:17px;height:17px;margin-right:0}
 #gcSwap{flex:none;width:40px;height:40px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
 #gcSwap svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -270,7 +270,7 @@ button:disabled{opacity:.4;cursor:default}
 .gcstr button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 /* a field being typed in: its box turns violet, a check confirms, tapping away keeps it too */
 .gcrow.editing{background:var(--paper);box-shadow:inset 0 0 0 2px var(--violet)}
-.gctm.editing{border-color:var(--violet)}
+.gctm.editing{border-color:var(--violet);background:var(--paper)}
 .gcin{flex:1;min-width:0;width:auto;border:0;border-radius:0;border-bottom:2px solid var(--violet);margin:0;background:none;padding:8px 2px;
   font-family:var(--font-body);font-size:16px;font-weight:700;outline:0}
 .gctm .gcin{border-bottom:0;padding:8px 10px}
