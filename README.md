@@ -324,3 +324,7 @@ Hide the cheeky ones in the browser filters them out.
 - Questions generated on the fly rather than picked from the bank
 - A simultaneous mode where everyone answers at once against a timer, instead
   of one master typing for the room
+
+## Boards from a lesson
+
+In the game maker, a pack's **Make boards from a lesson** button takes a topic, pasted notes or a lesson PDF (under 3 MB), who is playing and the language, and writes survey-style boards about it ("Name a stage of the water cycle"), so a class can play the game to go over what it learnt. The points are invented to look like a survey. The boards are filed under School and saved into the pack like any other, ready to check and change. `api/topic.js` makes the boards on the server and needs `ANTHROPIC_API_KEY` set in the Vercel project; the PDF goes with the one request and is not stored.

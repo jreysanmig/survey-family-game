@@ -114,6 +114,9 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;
   background:var(--paper);border:2px solid var(--line);color:var(--ink);margin-top:10px}
 .gbtn svg{width:18px;height:18px;flex:none}
+.filepick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.filepick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+button:disabled{opacity:.55;cursor:wait}
 .danger{margin-top:28px;padding-top:18px;border-top:2px solid var(--line)}
 
 @media print{
@@ -196,6 +199,7 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
   <ul class="cards" id="boardList"></ul>
   <div class="btns">
     <button class="go" id="newBoard">New board</button>
+    <button class="key" id="lessonBtn">Make boards from a lesson</button>
     <button class="ghost" id="copyBtn">Copy an existing board</button>
     <button class="ghost" id="exportBtn">Export this pack</button>
     <button class="ghost" id="printBtn">Print the host sheet</button>
@@ -217,6 +221,72 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
   <input id="copySearch" placeholder="Search…" aria-label="Search boards" autocomplete="off"
     style="margin-top:14px">
   <ul class="cards" id="copyList"></ul>
+</section>
+
+<!-- making boards from a lesson -->
+<section id="lesson" hidden>
+  <div class="bar">
+    <button class="small ghost tight" id="backFromLesson">← Boards</button>
+  </div>
+  <h2>Make boards from a lesson</h2>
+  <p class="lead">Give it a topic, your notes or a PDF of the lesson. It writes survey
+    questions about it, as if your class had been asked, so playing the game goes over
+    what they learnt. The boards go into this pack for you to check and change.</p>
+
+  <label for="lsTopic">Topic</label>
+  <input id="lsTopic" maxlength="200" placeholder="The water cycle, Year 6 science">
+
+  <label for="lsFile">Lesson PDF (optional)</label>
+  <div class="filepick">
+    <button class="ghost small tight" id="lsPick" type="button">Choose a PDF</button>
+    <span id="lsFileName">None chosen</span>
+    <button class="ghost small tight" id="lsClear" type="button" hidden>Remove</button>
+  </div>
+  <input type="file" id="lsFile" accept="application/pdf,.pdf" hidden>
+
+  <label for="lsNotes">Or paste your notes (optional)</label>
+  <textarea id="lsNotes" maxlength="40000" rows="5"
+    placeholder="Paste a page of notes, a reading or the key points you covered"></textarea>
+
+  <div class="row" style="margin-top:14px">
+    <div>
+      <label for="lsAudience" style="margin-top:0">Who is playing</label>
+      <select id="lsAudience">
+        <option value="primary">Primary school</option>
+        <option value="high" selected>High school</option>
+        <option value="uni">University</option>
+        <option value="adults">Adults, training</option>
+      </select>
+    </div>
+    <div>
+      <label for="lsLang" style="margin-top:0">Language</label>
+      <select id="lsLang">
+        <option value="en">English</option>
+        <option value="fil">Filipino</option>
+      </select>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div>
+      <label for="lsCount" style="margin-top:0">Boards</label>
+      <select id="lsCount">
+        <option>3</option><option selected>5</option><option>8</option><option>10</option>
+      </select>
+    </div>
+    <div>
+      <label for="lsPer" style="margin-top:0">Answers on each</label>
+      <select id="lsPer">
+        <option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="go" id="lsGo">Make the boards</button>
+  </div>
+  <p class="note" id="lsNote"></p>
+  <p class="fineprint">The points are made up to look like a survey. Nobody was asked.
+    Your notes and PDF are sent to the AI model to write the boards and are not kept.</p>
 </section>
 
 <!-- one board -->
@@ -298,6 +368,7 @@ let packId = null, boardIx = null;
 function showPacks(){
   packId = null; boardIx = null;
   $('packs').hidden = false; $('pack').hidden = true; $('editor').hidden = true;
+  $('copy').hidden = true; $('lesson').hidden = true;
   const ul = $('packList');
   ul.innerHTML = '';
   if(!data.packs.length){
@@ -331,6 +402,7 @@ function openPack(id){
   const p = pack();
   if(!p) return showPacks();
   $('packs').hidden = true; $('pack').hidden = false; $('editor').hidden = true;
+  $('copy').hidden = true; $('lesson').hidden = true;
   $('packName').value = p.name || '';
   paintBoards();
 }
@@ -412,6 +484,7 @@ function openBoard(i){
   boardIx = i;
   const b = pack().boards[i];
   $('packs').hidden = true; $('pack').hidden = true; $('editor').hidden = false;
+  $('copy').hidden = true; $('lesson').hidden = true;
   $('qText').value = b.q || '';
   $('qCat').value = b.c || 'everyday';
   $('qAdult').value = b.adult ? '1' : '';
@@ -624,6 +697,91 @@ $('copyBtn').addEventListener('click', showCopy);
 $('backFromCopy').addEventListener('click', ()=> openPack(packId));
 $('copySearch').addEventListener('input', paintCopyList);
 
+/* ---- boards from a lesson ---- */
+/* The PDF never touches storage: it is read here, sent once with the request
+   and dropped. What comes back is plain boards, saved like any other. */
+let lessonPdf = null;
+const LESSON_PDF_MAX = 3 * 1024 * 1024;
+
+function showLesson(){
+  $('packs').hidden = true; $('pack').hidden = true;
+  $('editor').hidden = true; $('copy').hidden = true; $('lesson').hidden = false;
+  $('lsNote').textContent = '';
+  $('lsTopic').focus();
+}
+
+function paintLessonFile(){
+  $('lsFileName').textContent = lessonPdf ? lessonPdf.name : 'None chosen';
+  $('lsClear').hidden = !lessonPdf;
+}
+
+$('lessonBtn').addEventListener('click', showLesson);
+$('backFromLesson').addEventListener('click', ()=> openPack(packId));
+$('lsPick').addEventListener('click', ()=> $('lsFile').click());
+$('lsClear').addEventListener('click', ()=>{ lessonPdf = null; paintLessonFile(); });
+$('lsFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  if(file.size > LESSON_PDF_MAX){
+    $('lsNote').textContent = 'That PDF is ' + (file.size / 1048576).toFixed(1) +
+      ' MB. Keep it under 3 MB, or paste the pages you need into the notes box.';
+    return;
+  }
+  const fr = new FileReader();
+  fr.onload = ()=>{
+    lessonPdf = { name: file.name, data: String(fr.result).replace(/^data:[^,]*,/, '') };
+    $('lsNote').textContent = '';
+    paintLessonFile();
+  };
+  fr.readAsDataURL(file);
+});
+
+$('lsGo').addEventListener('click', async ()=>{
+  const p = pack(); if(!p) return;
+  const topic = $('lsTopic').value.trim();
+  const notes = $('lsNotes').value.trim();
+  if(!topic && !notes && !lessonPdf){
+    $('lsNote').textContent = 'Give it a topic, some notes or a PDF first.';
+    return;
+  }
+  const go = $('lsGo');
+  go.disabled = true; go.textContent = 'Writing the boards…';
+  $('lsNote').textContent = 'This can take up to a minute.';
+  try {
+    const r = await fetch('api/topic', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        topic, notes, pdf: lessonPdf ? lessonPdf.data : '',
+        audience: $('lsAudience').value, lang: $('lsLang').value,
+        count: $('lsCount').value, answers: $('lsPer').value
+      })
+    });
+    const out = await r.json().catch(()=> ({}));
+    if(!r.ok || !Array.isArray(out.boards)){
+      $('lsNote').textContent = out.error || 'Could not make the boards. Try again.';
+      return;
+    }
+    out.boards.forEach(b => p.boards.push({
+      q: b.q, c: 'school', adult: false,
+      answers: b.answers.map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() }))
+    }));
+    if(p.boards.length === out.boards.length && (!p.name || p.name === 'New pack') && topic)
+      p.name = topic.slice(0, 60);
+    write(data);
+    lessonPdf = null; paintLessonFile();
+    $('lsNotes').value = '';
+    openPack(packId);
+    $('packLead').textContent = 'Added ' + out.boards.length + ' board' +
+      (out.boards.length === 1 ? '' : 's') + ' from the lesson. Tap one to check it.';
+  } catch (err) {
+    $('lsNote').textContent = 'Could not reach the server. Check the connection and try again.';
+  } finally {
+    go.disabled = false; go.textContent = 'Make the boards';
+  }
+});
+
 /* ---- the checker ---- */
 /* It runs the game's own matcher over the board, so what it reports is what
    will actually happen in the room, not an approximation of it. */
@@ -733,6 +891,7 @@ function paintAccount(u){
   $('signin').hidden = !!u;
   $('mine').hidden = !u;                 // making boards is for account holders
   if(!u){ $('pack').hidden = true; $('editor').hidden = true; $('copy').hidden = true;
+          $('lesson').hidden = true;
           $('packs').hidden = false; }
   if(u){
     $('acctWho').textContent = u.email || 'Signed in';

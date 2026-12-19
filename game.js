@@ -50,6 +50,7 @@ const CATEGORIES = [
   { id: 'outdoors', label: 'Out & about' },
   { id: 'work',     label: 'Work' },
   { id: 'money',    label: 'Money' },
+  { id: 'school',   label: 'School' },
   { id: 'cheeky',   label: 'Cheeky' }
 ];
 
