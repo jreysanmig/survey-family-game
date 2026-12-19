@@ -259,7 +259,8 @@ button:disabled{opacity:.4;cursor:default}
 .gcbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcbtn svg{width:19px;height:19px;flex:none;margin-right:10px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gcbtn:hover svg{stroke:var(--violet)}
-.gctm{flex:1;min-width:0;display:flex;align-items:center;border:2px solid transparent}
+.gctm{flex:0 1 auto;min-width:0;display:flex;align-items:center;border:2px solid transparent}
+.gctm.editing{flex:1 1 auto}
 .gctm .gcbtn{padding:8px 6px}
 .gctm .gcbtn svg{width:17px;height:17px;margin-right:0}
 .gctm .gcbtn span{flex:0 1 auto}
