@@ -332,7 +332,7 @@ button:disabled{opacity:.4;cursor:default}
 .teamset>div{flex:1;min-width:0}
 .teamset .tsw{flex:none;align-self:flex-end;width:50px;height:50px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
 .teamset .tsw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#wizRoundsN{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--ink-soft)}
+#wizRoundsN,#fmN{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--ink-soft)}
 .rdhead{margin-top:20px;border-top:0;padding-top:0}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
@@ -839,7 +839,12 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
         <button type="button" id="fmClock0" aria-label="Player 1's clock, tap to change"><small>Player 1</small><b></b></button>
         <button type="button" id="fmClock1" aria-label="Player 2's clock, tap to change"><small>Player 2</small><b></b></button>
       </div>
-      <label>The questions <span id="fmN"></span></label>
+      <div class="fmhead rdhead">
+        <div class="fmt">
+          <div><b>Questions</b><span id="fmN"></span></div>
+          <p>Tap a question to edit.</p>
+        </div>
+      </div>
       <ol class="review" id="fmReview"></ol>
     </div>
     <p class="wiznote warn" id="homeNote"></p>
