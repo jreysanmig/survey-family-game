@@ -247,17 +247,41 @@ button:disabled{opacity:.4;cursor:default}
   color:var(--ink-soft);font-weight:600;font-size:15px;padding:18px;text-align:center}
 
 /* the wizard */
-.gamecard{position:relative;margin-top:12px;background:var(--slot);padding:12px 62px 12px 14px}
-.gamecard dl{margin:0;display:flex;flex-direction:column;gap:7px}
-.gamecard dl div{display:flex;gap:10px;align-items:center;min-width:0}
-.gamecard dt{flex:none;width:64px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
-.gamecard dd{margin:0;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gamecard .gcteams{display:flex;align-items:center;gap:6px}
-.gamecard .gcteams span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.gamecard .gcteams button{flex:none;width:34px;height:34px;padding:0;background:var(--paper);display:grid;place-items:center}
-.gamecard .gcteams svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.gamecard .gcedit{position:absolute;top:8px;right:8px;width:46px;height:46px;padding:0;background:var(--paper);display:grid;place-items:center}
-.gamecard .gcedit svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the game card: every value is edited where it is */
+.gamecard{margin-top:12px;background:var(--slot);display:flex;flex-direction:column;gap:2px;background-clip:padding-box}
+.gcrow{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 8px 6px 14px;background:var(--slot);
+  box-shadow:0 2px 0 var(--paper)}
+.gcrow:last-child{box-shadow:none}
+.gcl{flex:none;width:64px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.gcv{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.gcbtn{flex:1;min-width:0;width:auto;display:flex;align-items:center;gap:8px;background:none;padding:10px 6px;margin:0;
+  text-align:left;font-family:var(--font-body);font-size:15px;font-weight:700;color:var(--ink)}
+.gcbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcbtn svg{width:19px;height:19px;flex:none;margin-right:10px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gcbtn:hover svg{stroke:var(--violet)}
+.gctm{flex:1 1 0;min-width:0;display:flex;align-items:center;border:2px solid transparent}
+.gctm .gcbtn{padding:8px 6px}
+.gctm .gcbtn svg{width:17px;height:17px;margin-right:0}
+.gctm .gcbtn span{flex:0 1 auto}
+.gctm .gcbtn{justify-content:center}
+.gcsep{flex:none;width:2px;height:26px;background:var(--line)}
+#gcSwap{flex:none;margin-left:4px;width:40px;height:40px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
+#gcSwap svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gcstr{display:flex;gap:6px}
+.gcstr button{width:42px;height:42px;padding:0;background:var(--paper);border:2px solid var(--line);
+  font-family:var(--font-body);font-size:15px;font-weight:800;color:var(--ink)}
+.gcstr button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* a field being typed in: its box turns violet, a check confirms, tapping away keeps it too */
+.gcrow.editing{background:var(--paper);box-shadow:inset 0 0 0 2px var(--violet)}
+.gctm.editing{border-color:var(--violet);background:var(--paper)}
+.gcin{flex:1;min-width:0;width:auto;border:0;border-radius:0;border-bottom:2px solid var(--violet);margin:0;background:none;padding:8px 2px;
+  font-family:var(--font-body);font-size:16px;font-weight:700;outline:0}
+.gctm .gcin{border-bottom:0;padding:8px 10px;text-align:center}
+.gamecard .gcin:focus{outline:0;border-color:var(--violet)}
+.gamecard .gctm .gcin:focus{border-color:transparent}
+.gcok{flex:none;width:40px;height:40px;padding:0;background:none;display:grid;place-items:center}
+.gcok svg{width:24px;height:24px;fill:none;stroke:var(--violet);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gctm .gcok{width:34px;height:34px}
 .steps{display:flex;gap:5px;margin-top:18px}
 .steps i{flex:1;height:5px;background:var(--line)}
 .steps i.on{background:var(--violet)}
@@ -332,7 +356,20 @@ button:disabled{opacity:.4;cursor:default}
 .teamset>div{flex:1;min-width:0}
 .teamset .tsw{flex:none;align-self:flex-end;width:50px;height:50px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
 .teamset .tsw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#wizRoundsN{letter-spacing:0}
+#wizRoundsN,#fmN{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--ink-soft)}
+.rdhead{margin-top:20px;border-top:0;padding-top:0}
+/* Reorder / Done: the arrows show only while a list is being reordered */
+.reord{flex:none;width:auto;background:none;color:var(--violet);font-family:var(--font-body);font-size:12px;
+  font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border:2px solid transparent}
+.reordrow{display:flex;justify-content:flex-end;margin-top:8px}
+.reordrow+.review{margin-top:4px}
+.review li.rrow .edt{width:44px;height:44px;flex:none;padding:0;background:none;display:grid;place-items:center}
+.review li.rrow .edt svg{width:19px;height:19px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.review li.rrow:hover .edt svg{stroke:var(--violet)}
+.review:not(.reordering) li.rrow .arw{display:none}
+.review.reordering li.rrow .edt{display:none}
+.review.reordering li.rrow{background:var(--paper);outline:2px dashed var(--line);outline-offset:-2px}
+.review.reordering li.rrow .qbtn{pointer-events:none}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
@@ -804,26 +841,31 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
   <div id="wizDone" hidden>
     <div class="wizhead"><h2 id="homeHead">New game</h2></div>
     <div class="gamecard">
-      <dl>
-        <div><dt>Game</dt><dd id="gcName"></dd></div>
-        <div><dt>Title</dt><dd id="gcTitle"></dd></div>
-        <div><dt>Teams</dt><dd class="gcteams"><span id="gcA"></span>
-          <button type="button" id="gcSwap" aria-label="Swap team sides">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
-          <span id="gcB"></span></dd></div>
-        <div><dt>Strikes</dt><dd id="gcStrikes"></dd></div>
-      </dl>
-      <button type="button" id="gcEdit" class="gcedit" aria-label="Edit the game details"></button>
+      <div class="gcrow"><span class="gcl">Game</span><div class="gcv" id="gcNameV">
+        <button type="button" class="gcbtn" id="gcName"><span></span></button></div></div>
+      <div class="gcrow"><span class="gcl">Title</span><div class="gcv" id="gcTitleV">
+        <button type="button" class="gcbtn" id="gcTitle"><span></span></button></div></div>
+      <div class="gcrow"><span class="gcl">Teams</span><div class="gcv">
+        <div class="gctm" id="gcAV"><button type="button" class="gcbtn" id="gcA"><span></span></button></div>
+        <i class="gcsep" aria-hidden="true"></i>
+        <div class="gctm" id="gcBV"><button type="button" class="gcbtn" id="gcB"><span></span></button></div>
+        <button type="button" id="gcSwap" aria-label="Swap team sides">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button></div></div>
+      <div class="gcrow"><span class="gcl">Strikes</span><div class="gcv"><div class="gcstr" id="gcStrikes"></div></div></div>
     </div>
-    <label>The rounds <span id="wizRoundsN"></span></label>
-    <p class="wiznote">Tap a question to edit.</p>
+    <div class="fmhead rdhead">
+      <div class="fmt">
+        <div><b>Rounds</b><span id="wizRoundsN"></span></div>
+      </div>
+      <button type="button" class="reord" data-list="wizReview" aria-pressed="false">Reorder</button>
+    </div>
     <ol class="review" id="wizReview"></ol>
     <div class="swap">
       <button type="button" id="wizMore">Add a round</button>
     </div>
     <div class="fmhead">
       <div class="fmt">
-        <div><span class="bonus">BONUS</span><b>Fast Money</b></div>
+        <div><b>Fast Money</b><span class="bonus">BONUS</span></div>
         <p>Plays after the winner card. Turn off to end there.</p>
       </div>
       <label class="tgl"><input type="checkbox" id="fmOn" aria-label="Play Fast Money"><span aria-hidden="true"></span></label>
@@ -834,7 +876,12 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
         <button type="button" id="fmClock0" aria-label="Player 1's clock, tap to change"><small>Player 1</small><b></b></button>
         <button type="button" id="fmClock1" aria-label="Player 2's clock, tap to change"><small>Player 2</small><b></b></button>
       </div>
-      <label>The questions <span id="fmN"></span></label>
+      <div class="fmhead rdhead">
+        <div class="fmt">
+          <div><b>Questions</b><span id="fmN"></span></div>
+        </div>
+        <button type="button" class="reord" data-list="fmReview" aria-pressed="false">Reorder</button>
+      </div>
       <ol class="review" id="fmReview"></ol>
     </div>
     <p class="wiznote warn" id="homeNote"></p>
@@ -3210,10 +3257,7 @@ function paintHome(){
   const n = draft.rounds.length, t = teamsOf(draft);
   const known = games.some(g => g.id === draft.id);
   $('homeHead').textContent = known ? 'Edit game' : 'New game';
-  $('gcName').textContent = draft.name || defaultName();
-  $('gcTitle').textContent = gameTitle(draft);
-  $('gcA').textContent = t[0]; $('gcB').textContent = t[1];
-  $('gcStrikes').textContent = draft.strikes || STRIKE_LIMIT;
+  paintCard();
   $('homeNote').textContent = '';
   $('wizDelete').hidden = !known;
   paintReviewList();
@@ -3234,6 +3278,7 @@ function paintFmHome(flash){
     const li = document.createElement('li');
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
+      '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
     li.querySelector('.no').textContent = i + 1;
@@ -3241,6 +3286,9 @@ function paintFmHome(flash){
     q.textContent = r.q || '(no question yet)';
     q.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1) + ': ' + (r.q || 'no question'));
     q.addEventListener('click', ()=> openFm(i));
+    const ed = li.querySelector('.edt');
+    ed.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1));
+    ed.addEventListener('click', ()=> openFm(i));
     const up = li.querySelector('.up'), down = li.querySelector('.down');
     up.disabled = i === 0;
     down.disabled = i === f.questions.length - 1;
@@ -3315,6 +3363,7 @@ function paintReviewList(flash){
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
       '<span class="worth"></span>' +
+      '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
     li.querySelector('.no').textContent = i + 1;
@@ -3322,6 +3371,9 @@ function paintReviewList(flash){
     q.textContent = r.q || '(no question yet)';
     q.setAttribute('aria-label', 'Edit round ' + (i + 1) + ': ' + (r.q || 'no question'));
     q.addEventListener('click', ()=> openEdit(i + 1));
+    const ed = li.querySelector('.edt');
+    ed.setAttribute('aria-label', 'Edit round ' + (i + 1));
+    ed.addEventListener('click', ()=> openEdit(i + 1));
     const m = r.mult;
     li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
     const up = li.querySelector('.up'), down = li.querySelector('.down');
@@ -3343,12 +3395,79 @@ $('wizGo').addEventListener('click', ()=>{
   closeEdit(true);
 });
 $('wizQuit').addEventListener('click', ()=> closeEdit(false));
-$('gcEdit').innerHTML = PENCIL;
-$('gcEdit').addEventListener('click', ()=> openEdit(0));
+/* The game card: tap a value to type over it. The check, Enter, or tapping
+   anywhere else keeps what was typed; Escape puts the old value back. */
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const CARD = {
+  gcName:  { label: 'game name', max: 60, get: ()=> draft.name || defaultName(), raw: ()=> draft.name || '',
+             set: v => { draft.name = v || defaultName(); }, chev: true },
+  gcTitle: { label: 'title shown on the TV', max: 40, get: ()=> gameTitle(draft), raw: ()=> draft.title || '',
+             ph: 'The Survey Family', set: v => { draft.title = v; }, chev: true },
+  gcA:     { label: 'left team', max: 24, get: ()=> teamsOf(draft)[0], raw: ()=> teamsOf(draft)[0],
+             ph: DEFAULT_TEAMS[0], set: v => { const t = teamsOf(draft); t[0] = v || DEFAULT_TEAMS[0]; draft.teams = t; }, chev: true },
+  gcB:     { label: 'right team', max: 24, get: ()=> teamsOf(draft)[1], raw: ()=> teamsOf(draft)[1],
+             ph: DEFAULT_TEAMS[1], set: v => { const t = teamsOf(draft); t[1] = v || DEFAULT_TEAMS[1]; draft.teams = t; }, chev: true },
+};
+function paintCard(){
+  Object.keys(CARD).forEach(id => {
+    const f = CARD[id], b = f.btn;
+    if(!b.isConnected) return;                       // being typed in right now
+    b.firstElementChild.textContent = f.get();
+    b.setAttribute('aria-label', 'Change the ' + f.label + ': ' + f.get());
+  });
+  const box = $('gcStrikes'), cur = draft.strikes || STRIKE_LIMIT;
+  box.innerHTML = '';
+  [2, 3, 4, 5].forEach(v => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = v;
+    b.className = v === cur ? 'on' : '';
+    b.setAttribute('aria-label', v + ' strikes');
+    b.setAttribute('aria-pressed', v === cur);
+    b.addEventListener('click', ()=>{ draft.strikes = v; paintCard(); });
+    box.appendChild(b);
+  });
+}
+Object.keys(CARD).forEach(id => {
+  const f = CARD[id], btn = f.btn = $(id);
+  if(f.chev) btn.insertAdjacentHTML('beforeend', PENCIL);
+  btn.addEventListener('click', ()=>{
+    const host = btn.parentElement, row = host.closest('.gctm') || host.closest('.gcrow');
+    const inp = document.createElement('input');
+    inp.className = 'gcin'; inp.maxLength = f.max; inp.value = f.raw();
+    inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'The ' + f.label);
+    if(f.ph) inp.placeholder = f.ph;
+    const ok = document.createElement('button');
+    ok.type = 'button'; ok.className = 'gcok'; ok.innerHTML = CHECK;
+    ok.setAttribute('aria-label', 'Keep this ' + f.label);
+    let done = false;
+    const end = keep => {
+      if(done) return; done = true;
+      if(keep) f.set(inp.value.trim());
+      row.classList.remove('editing');
+      host.replaceChildren(btn);
+      paintCard();
+    };
+    ok.addEventListener('pointerdown', e => e.preventDefault());   // keep the focus, so the tap is the check's
+    ok.addEventListener('click', ()=> end(true));
+    inp.addEventListener('blur', ()=> end(true));
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'Enter'){ e.preventDefault(); end(true); }
+      else if(e.key === 'Escape'){ e.preventDefault(); end(false); }
+    });
+    row.classList.add('editing');
+    host.replaceChildren(inp, ok);
+    inp.focus(); inp.select();
+  });
+});
+document.querySelectorAll('.reord').forEach(b => b.addEventListener('click', ()=>{
+  const on = $(b.dataset.list).classList.toggle('reordering');
+  b.setAttribute('aria-pressed', on);
+  b.textContent = on ? 'Edit questions' : 'Reorder';
+}));
 function swapTeams(){
   draft.teams = teamsOf(draft).reverse();
 }
-$('gcSwap').addEventListener('click', ()=>{ swapTeams(); paintHome(); });
+$('gcSwap').addEventListener('click', ()=>{ swapTeams(); paintCard(); });
 $('wizSwapTeams').addEventListener('click', ()=>{ swapTeams(); paintSetup(); });
 
 /* Empty lines go, and the points are shared out to 100 so nobody has to do the
