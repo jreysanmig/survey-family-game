@@ -264,7 +264,8 @@ button:disabled{opacity:.4;cursor:default}
 .gctm .gcbtn svg{width:17px;height:17px;margin-right:0}
 .gctm .gcbtn span{flex:0 1 auto}
 .gctm .gcbtn{justify-content:center}
-#gcSwap{flex:none;width:40px;height:40px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
+.gcsep{flex:none;width:2px;height:26px;background:var(--line)}
+#gcSwap{flex:none;margin-left:4px;width:40px;height:40px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
 #gcSwap svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .gcstr{display:flex;gap:6px}
 .gcstr button{width:42px;height:42px;padding:0;background:var(--paper);border:2px solid var(--line);
@@ -846,9 +847,10 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
         <button type="button" class="gcbtn" id="gcTitle"><span></span></button></div></div>
       <div class="gcrow"><span class="gcl">Teams</span><div class="gcv">
         <div class="gctm" id="gcAV"><button type="button" class="gcbtn" id="gcA"><span></span></button></div>
+        <i class="gcsep" aria-hidden="true"></i>
+        <div class="gctm" id="gcBV"><button type="button" class="gcbtn" id="gcB"><span></span></button></div>
         <button type="button" id="gcSwap" aria-label="Swap team sides">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
-        <div class="gctm" id="gcBV"><button type="button" class="gcbtn" id="gcB"><span></span></button></div></div></div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button></div></div>
       <div class="gcrow"><span class="gcl">Strikes</span><div class="gcv"><div class="gcstr" id="gcStrikes"></div></div></div>
     </div>
     <div class="fmhead rdhead">
