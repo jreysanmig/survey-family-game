@@ -257,7 +257,7 @@ button:disabled{opacity:.4;cursor:default}
 .gcbtn{flex:1;min-width:0;width:auto;display:flex;align-items:center;gap:8px;background:none;padding:10px 6px;margin:0;
   text-align:left;font-family:var(--font-body);font-size:15px;font-weight:700;color:var(--ink)}
 .gcbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gcbtn svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ink-soft);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gcbtn svg{width:19px;height:19px;flex:none;margin-right:10px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gcbtn:hover svg{stroke:var(--violet)}
 .gctm{flex:1;min-width:0;display:flex;align-items:center;background:var(--paper);border:2px solid var(--line)}
 .gctm .gcbtn{padding:8px 10px}
@@ -3387,7 +3387,6 @@ $('wizGo').addEventListener('click', ()=>{
 $('wizQuit').addEventListener('click', ()=> closeEdit(false));
 /* The game card: tap a value to type over it. The check, Enter, or tapping
    anywhere else keeps what was typed; Escape puts the old value back. */
-const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const CARD = {
   gcName:  { label: 'game name', max: 60, get: ()=> draft.name || defaultName(), raw: ()=> draft.name || '',
@@ -3420,7 +3419,7 @@ function paintCard(){
 }
 Object.keys(CARD).forEach(id => {
   const f = CARD[id], btn = f.btn = $(id);
-  if(f.chev) btn.insertAdjacentHTML('beforeend', CHEV);
+  if(f.chev) btn.insertAdjacentHTML('beforeend', PENCIL);
   btn.addEventListener('click', ()=>{
     const host = btn.parentElement, row = host.closest('.gctm') || host.closest('.gcrow');
     const inp = document.createElement('input');
@@ -3453,7 +3452,7 @@ Object.keys(CARD).forEach(id => {
 document.querySelectorAll('.reord').forEach(b => b.addEventListener('click', ()=>{
   const on = $(b.dataset.list).classList.toggle('reordering');
   b.setAttribute('aria-pressed', on);
-  b.textContent = on ? 'Done' : 'Reorder';
+  b.textContent = on ? 'Edit questions' : 'Reorder';
 }));
 function swapTeams(){
   draft.teams = teamsOf(draft).reverse();
