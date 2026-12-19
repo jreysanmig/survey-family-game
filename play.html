@@ -839,7 +839,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
         <button type="button" id="fmClock0" aria-label="Player 1's clock, tap to change"><small>Player 1</small><b></b></button>
         <button type="button" id="fmClock1" aria-label="Player 2's clock, tap to change"><small>Player 2</small><b></b></button>
       </div>
-      <label>The questions <span id="fmN"></span></label>
+      <p class="wiznote">Tap a question to edit.</p>
       <ol class="review" id="fmReview"></ol>
     </div>
     <p class="wiznote warn" id="homeNote"></p>
@@ -3232,7 +3232,6 @@ function paintFmHome(flash){
   $('fmTarget').lastElementChild.textContent = f.target;
   $('fmClock0').lastElementChild.textContent = f.clocks[0] + ' s';
   $('fmClock1').lastElementChild.textContent = f.clocks[1] + ' s';
-  $('fmN').textContent = '(' + f.questions.length + ')';
   const ol = $('fmReview');
   ol.innerHTML = '';
   f.questions.forEach((r, i) => {
