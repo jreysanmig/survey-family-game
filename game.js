@@ -66,7 +66,7 @@ const CATEGORIES = [
    regions are the country on any of its language settings ('en-PH'), and
    zones its clock. A pack with no where is only ever picked by hand. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 137,
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 138,
     where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
   { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 159 }
 ];

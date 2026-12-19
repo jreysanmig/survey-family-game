@@ -1497,5 +1497,15 @@ registerBank('fil', [
       {t:"Maglilinis ng bahay", p:18, a:["linis","maglinis","maglilinis","general cleaning","naglilinis","walis","nagwawalis","bunot","mop","lampaso","ayusin ang bahay","ligpit","magliligpit","cleaning day"]},
       {t:"Bibisita sa pamilya", p:14, a:["bisita","bibisita","pamilya","family","magulang","parents","lola","lolo","uuwi","uwi sa probinsya","family day","salo salo","kain sa labas","date","gimik","lakad","barkada","inuman","basketball","ehersisyo","exercise","gym","sport"]}
     ]
+  },
+  {
+    q: "Magbigay ng prutas na nagtatapos sa berry", c: "food",
+    answers: [
+      {t:"Strawberry", p:42, a:["strawberry","strawberries","straw berry","strawbery","strawberi","istrawberi","istroberi","straw"]},
+      {t:"Blueberry", p:22, a:["blueberry","blueberries","blue berry","bluberry","bluberi","blueberi"]},
+      {t:"Blackberry", p:15, a:["blackberry","blackberries","black berry","blakberry","blackberi"]},
+      {t:"Raspberry", p:12, a:["raspberry","raspberries","rasberry","rasp berry","raspberi","rasberi"]},
+      {t:"Cranberry", p:9, a:["cranberry","cranberries","cran berry","cranberi","kranberi"]}
+    ]
   }
 ]);
