@@ -334,6 +334,19 @@ button:disabled{opacity:.4;cursor:default}
 .teamset .tsw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #wizRoundsN{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--ink-soft)}
 .rdhead{margin-top:20px;border-top:0;padding-top:0}
+/* Reorder / Done: the arrows show only while a list is being reordered */
+.reord{flex:none;width:auto;background:none;color:var(--violet);font-family:var(--font-body);font-size:12px;
+  font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border:2px solid transparent}
+.reord[aria-pressed="true"]{background:var(--violet);color:#fff}
+.reordrow{display:flex;justify-content:flex-end;margin-top:8px}
+.reordrow+.review{margin-top:4px}
+.review li.rrow .edt{width:44px;height:44px;flex:none;padding:0;background:none;display:grid;place-items:center}
+.review li.rrow .edt svg{width:19px;height:19px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.review li.rrow:hover .edt svg{stroke:var(--violet)}
+.review:not(.reordering) li.rrow .arw{display:none}
+.review.reordering li.rrow .edt{display:none}
+.review.reordering li.rrow{background:var(--paper);outline:2px dashed var(--line);outline-offset:-2px}
+.review.reordering li.rrow .qbtn{pointer-events:none}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
@@ -819,8 +832,8 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
     <div class="fmhead rdhead">
       <div class="fmt">
         <div><b>Rounds</b><span id="wizRoundsN"></span></div>
-        <p>Tap a question to edit.</p>
       </div>
+      <button type="button" class="reord" data-list="wizReview" aria-pressed="false">Reorder</button>
     </div>
     <ol class="review" id="wizReview"></ol>
     <div class="swap">
@@ -839,7 +852,7 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
         <button type="button" id="fmClock0" aria-label="Player 1's clock, tap to change"><small>Player 1</small><b></b></button>
         <button type="button" id="fmClock1" aria-label="Player 2's clock, tap to change"><small>Player 2</small><b></b></button>
       </div>
-      <p class="wiznote">Tap a question to edit.</p>
+      <div class="reordrow"><button type="button" class="reord" data-list="fmReview" aria-pressed="false">Reorder</button></div>
       <ol class="review" id="fmReview"></ol>
     </div>
     <p class="wiznote warn" id="homeNote"></p>
@@ -3238,6 +3251,7 @@ function paintFmHome(flash){
     const li = document.createElement('li');
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
+      '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
     li.querySelector('.no').textContent = i + 1;
@@ -3245,6 +3259,9 @@ function paintFmHome(flash){
     q.textContent = r.q || '(no question yet)';
     q.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1) + ': ' + (r.q || 'no question'));
     q.addEventListener('click', ()=> openFm(i));
+    const ed = li.querySelector('.edt');
+    ed.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1));
+    ed.addEventListener('click', ()=> openFm(i));
     const up = li.querySelector('.up'), down = li.querySelector('.down');
     up.disabled = i === 0;
     down.disabled = i === f.questions.length - 1;
@@ -3319,6 +3336,7 @@ function paintReviewList(flash){
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
       '<span class="worth"></span>' +
+      '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
     li.querySelector('.no').textContent = i + 1;
@@ -3326,6 +3344,9 @@ function paintReviewList(flash){
     q.textContent = r.q || '(no question yet)';
     q.setAttribute('aria-label', 'Edit round ' + (i + 1) + ': ' + (r.q || 'no question'));
     q.addEventListener('click', ()=> openEdit(i + 1));
+    const ed = li.querySelector('.edt');
+    ed.setAttribute('aria-label', 'Edit round ' + (i + 1));
+    ed.addEventListener('click', ()=> openEdit(i + 1));
     const m = r.mult;
     li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
     const up = li.querySelector('.up'), down = li.querySelector('.down');
@@ -3348,6 +3369,11 @@ $('wizGo').addEventListener('click', ()=>{
 });
 $('wizQuit').addEventListener('click', ()=> closeEdit(false));
 $('gcEdit').innerHTML = PENCIL;
+document.querySelectorAll('.reord').forEach(b => b.addEventListener('click', ()=>{
+  const on = $(b.dataset.list).classList.toggle('reordering');
+  b.setAttribute('aria-pressed', on);
+  b.textContent = on ? 'Done' : 'Reorder';
+}));
 $('gcEdit').addEventListener('click', ()=> openEdit(0));
 function swapTeams(){
   draft.teams = teamsOf(draft).reverse();
