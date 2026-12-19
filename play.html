@@ -332,7 +332,8 @@ button:disabled{opacity:.4;cursor:default}
 .teamset>div{flex:1;min-width:0}
 .teamset .tsw{flex:none;align-self:flex-end;width:50px;height:50px;padding:0;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
 .teamset .tsw svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#wizRoundsN{letter-spacing:0}
+#wizRoundsN{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--ink-soft)}
+.rdhead{margin-top:20px}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
   font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-soft);padding:12px}
@@ -815,8 +816,12 @@ body.busy #ppModal button, body.busy #typeModal button[type=submit]{pointer-even
       </dl>
       <button type="button" id="gcEdit" class="gcedit" aria-label="Edit the game details"></button>
     </div>
-    <label>The rounds <span id="wizRoundsN"></span></label>
-    <p class="wiznote">Tap a question to edit.</p>
+    <div class="fmhead rdhead">
+      <div class="fmt">
+        <div><b>The rounds</b><span id="wizRoundsN"></span></div>
+        <p>Tap a question to edit.</p>
+      </div>
+    </div>
     <ol class="review" id="wizReview"></ol>
     <div class="swap">
       <button type="button" id="wizMore">Add a round</button>
