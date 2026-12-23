@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Survey Family Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* The owner's page: sign-ups and games played. Who may see it is decided in
+   the database (admin_check / admin_stats), never here: this page only shows
+   what the server hands back. */
+:root{
+  color-scheme: light;
+  --paper:#ffffff; --ink:#141b2e; --ink-soft:#6b7490; --line:#dfe3ee; --slot:#f1f3f9;
+  --red:#ff3b47; --blue:#1f6fe0; --gold:#ffc400; --green:#15b864; --violet:#7c3aed;
+  --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+  padding:22px max(18px,env(safe-area-inset-left,0px));max-width:960px}
+[hidden]{display:none!important}
+h1{font-family:var(--font-display);font-weight:400;font-size:26px;margin:0}
+h2{font-family:var(--font-display);font-weight:400;font-size:19px;margin:30px 0 10px}
+.lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px;font-weight:600}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:14px}
+.who{font-size:13px;color:var(--ink-soft);font-weight:600;text-align:right}
+.who button{margin-left:8px}
+.card{border:2px solid var(--ink);padding:22px;margin-top:26px;max-width:440px}
+.card p{margin:0 0 14px;color:var(--ink-soft);font-weight:600;font-size:15px;line-height:1.45}
+label{display:block;font-size:13px;font-weight:800;margin:0 0 6px}
+input{width:100%;font:600 17px var(--font-body);padding:12px;border:2px solid var(--ink);border-radius:0;margin-bottom:12px}
+input:focus{outline:3px solid var(--gold);outline-offset:0}
+button{font:800 16px var(--font-body);border:0;border-radius:0;padding:12px 18px;cursor:pointer;
+  background:var(--ink);color:#fff}
+button.ghost{background:none;color:var(--ink);border:2px solid var(--ink);padding:6px 12px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.g{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.note{min-height:20px;font-size:14px;font-weight:700;color:var(--red);margin:10px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.tile{border:2px solid var(--ink);padding:14px 16px}
+.tile b{display:block;font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.1}
+.tile span{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.tile small{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--green)}
+.legend{display:flex;gap:16px;font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:2px solid var(--ink);padding-top:8px}
+.day{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:1px;height:100%;position:relative}
+.day i{flex:1;max-width:10px;min-height:0;display:block}
+.day:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:5px 8px;white-space:nowrap;z-index:2}
+.axis{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:6px}
+.hb{background:var(--blue)} .gb{background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:30px}
+.bar h2{margin:0}
+.muted{color:var(--ink-soft);font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Admin</h1>
+    <p class="lead">Sign-ups and games played</p>
+  </div>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="ghost" id="signOut">Sign out</button></div>
+</header>
+
+<p class="muted" id="vLoad" style="margin-top:26px">Loading…</p>
+
+<!-- not signed in -->
+<section class="card" id="vSignin" hidden>
+  <p>Sign in with the owner's Google account. If you're already signed in as a host on this device, this page opens by itself.</p>
+  <button class="g" id="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Sign in with Google</button>
+  <p class="note" id="signinNote"></p>
+</section>
+
+<!-- signed in, but not the owner -->
+<section class="card" id="vNope" hidden>
+  <p>This page is only for the game's owner. You're signed in as someone else.</p>
+  <a href="./" class="muted">Back to the game</a>
+</section>
+
+
+
+<!-- the numbers -->
+<main id="vStats" hidden>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="bar"><h2>Last 30 days</h2><button class="ghost" id="refresh">Refresh</button></div>
+  <div class="legend"><span><i class="hb"></i>New hosts</span><span><i class="gb"></i>Games played</span></div>
+  <div class="chart" id="chart"></div>
+  <div class="axis"><span id="axFrom"></span><span id="axTo"></span></div>
+
+  <h2>Hosts</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Email</th><th>Signed in with</th><th>Joined</th><th>Last sign-in</th><th class="n">Saved games</th></tr></thead>
+    <tbody id="hosts"></tbody>
+  </table></div>
+  <p class="muted" style="margin-top:18px">Games played counts games started on a host phone, from 23 December 2026. Players and quick play aren't counted.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="game.js"></script>
+<script src="host.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const views = ['vLoad','vSignin','vNope','vStats'];
+  const show = v => views.forEach(x => $(x).hidden = x !== v);
+  let checked = null;
+
+  const fmt = d => d ? new Date(d).toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' }) : '—';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  async function rpc(name, args){
+    const c = sbClient();
+    if(!c) return { error: 'offline' };
+    const { data, error } = await c.rpc(name, args || {});
+    return error ? { error: error.message } : (data || {});
+  }
+
+  async function route(user){
+    $('who').hidden = !user;
+    if(!user){ checked = null; show('vSignin'); return; }
+    $('whoEmail').textContent = user.email || '';
+    if(checked === user.id) return;
+    checked = user.id;
+    show('vLoad');
+    const r = await rpc('admin_check');
+    if(!r.admin){ show('vNope'); return; }
+    load();
+  }
+
+  Host.onChange(route);
+
+  $('google').addEventListener('click', async ()=>{
+    const r = await Host.signInGoogle();
+    if(r && r.error) $('signinNote').textContent = 'Google sign-in did not start: ' + (r.error.message || r.error);
+  });
+  $('signOut').addEventListener('click', ()=> Host.signOut());
+
+  async function load(){
+    const r = await rpc('admin_stats');
+    if(r.error){ $('vLoad').textContent = 'Could not load the numbers (' + r.error + ').'; show('vLoad'); return; }
+    paint(r);
+    show('vStats');
+  }
+
+  $('refresh').addEventListener('click', load);
+
+  function paint(r){
+    const t = r.totals;
+    const tile = (n, label, sub) => '<div class="tile"><b>' + n + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    $('tiles').innerHTML =
+      tile(t.hosts, 'Hosts signed up', '+' + t.hosts_7d + ' this week') +
+      tile(t.active_7d, 'Hosts active this week') +
+      tile(t.games_played, 'Games played', '+' + t.games_7d + ' this week') +
+      tile(t.saved_games, 'Games saved by hosts');
+
+    const days = r.daily || [];
+    const max = Math.max(1, ...days.map(d => Math.max(d.new_hosts, d.games_played)));
+    const h = v => (v / max * 100) + '%';
+    $('chart').innerHTML = days.map(d =>
+      '<div class="day" data-tip="' + esc(fmt(d.day)) + ': ' + d.new_hosts + ' hosts, ' + d.games_played + ' games">' +
+      '<i class="hb" style="height:' + h(d.new_hosts) + '"></i>' +
+      '<i class="gb" style="height:' + h(d.games_played) + '"></i>' +
+      '</div>').join('');
+    $('axFrom').textContent = days.length ? fmt(days[0].day) : '';
+    $('axTo').textContent = days.length ? fmt(days[days.length - 1].day) : '';
+
+    const prov = p => p === 'google' ? 'Google' : p === 'email' ? 'Email link' : p;
+    $('hosts').innerHTML = (r.hosts || []).map(u =>
+      '<tr><td>' + esc(u.email) + '</td><td>' + esc(prov(u.provider)) + '</td><td>' + fmt(u.created_at) +
+      '</td><td>' + fmt(u.last_sign_in_at) + '</td><td class="n">' + u.saved_games + '</td></tr>').join('')
+      || '<tr><td colspan="5" class="muted">No hosts yet.</td></tr>';
+  }
+})();
+</script>
+</body>
+</html>

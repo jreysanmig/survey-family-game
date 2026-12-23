@@ -2986,6 +2986,7 @@ function playGame(g){
   showRound();
   titleUp = true;                       // the opening title holds on the TV until Start Round 1
   room.send('gameintro', { title: gameTitle(g) });
+  Host.countPlay('game', g.rounds.length);
   clearTimeout(boardTimer);
   startReady(true);
 }

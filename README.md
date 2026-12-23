@@ -301,6 +301,23 @@ An alias belongs to one tile per board. When the same word fits two tiles —
 `fan` for both the electric fan and the hand fan — it goes on the one players
 mean and comes off the other, so a guess is never routed somewhere surprising.
 
+## Counting sign-ups and games
+
+Sign-ups are Supabase Auth users. Games played are counted in `public.plays`:
+`Host.countPlay()` adds one anonymous row when a host starts a saved game
+(`kind` = `game`, with its round count). A row holds only the time, the kind,
+the rounds and whether the host was signed in. The app may insert rows but never read them (RLS has no
+select policy). The project owner reads them in the Supabase dashboard, or
+through `public.stats_daily`: new hosts and games played for each of the last
+30 days. The privacy page says what is counted.
+
+`/admin` (`admin.html`, routed in `vercel.json`) shows them to the owner. Sign
+in once, on the host page or on `/admin` itself, and it opens: the session is
+shared by every page on the site. The page asks the database, never itself:
+`admin_check()` says whether the signed-in account is the owner (the address
+lives in `private.admin`, not in the page) and `admin_stats()` returns the
+numbers only to that account. Both are refused to visitors who aren't signed in.
+
 ## Deploying
 
 Static files, no build step. Vercel detects no framework; leave the build and
