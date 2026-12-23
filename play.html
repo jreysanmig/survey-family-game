@@ -2485,7 +2485,6 @@ function finishGame(){
     if(!shown) room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
     game.fastMoney = f;
     fmBegin(w, f);
-    Host.countPlay('fastmoney', 0);
     return;
   }
   endGame();

@@ -305,12 +305,11 @@ mean and comes off the other, so a guess is never routed somewhere surprising.
 
 Sign-ups are Supabase Auth users. Games played are counted in `public.plays`:
 `Host.countPlay()` adds one anonymous row when a host starts a saved game
-(`kind` = `game`, with its round count) and when Fast Money begins
-(`fastmoney`). A row holds only the time, the kind, the rounds and whether the
-host was signed in. The app may insert rows but never read them (RLS has no
+(`kind` = `game`, with its round count). A row holds only the time, the kind,
+the rounds and whether the host was signed in. The app may insert rows but never read them (RLS has no
 select policy). The project owner reads them in the Supabase dashboard, or
-through `public.stats_daily`: new hosts, games played and Fast Money rounds for
-each of the last 30 days. The privacy page says what is counted.
+through `public.stats_daily`: new hosts and games played for each of the last
+30 days. The privacy page says what is counted.
 
 `/admin` (`admin.html`, routed in `vercel.json`) shows them to the owner. Sign
 in once, on the host page or on `/admin` itself, and it opens: the session is
