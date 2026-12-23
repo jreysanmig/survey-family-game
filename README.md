@@ -8,6 +8,11 @@ the round from their phone.
 1. Open the site on a TV browser. It shows a QR code and a four-character room
    code. The host scans it and runs the game from their phone. Buzzer phones
    are optional: they scan the same QR, choose "I am playing" and pick a team.
+   Opened on a phone, or on any screen held upright, the site shows a guide
+   instead: pick a big screen (a smart TV's browser, a laptop, a tablet turned
+   sideways), go to this address (with Share link / Copy link), then scan its
+   QR with the phone. A tablet turned sideways loses the guide by itself, and
+   **Use this screen anyway** hides it for the visit.
 2. Each round opens with its card on the TV (Round 1 also names the teams).
    A few seconds later the board goes up by itself with the question hidden
    (FACE-OFF), and the host's Start Face-off button, greyed out until then, wakes up.

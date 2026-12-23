@@ -521,9 +521,102 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 @media (prefers-reduced-motion:reduce){
   .fmbig,.fmt .who2,.fmt .facts,.fmt .sc,.fmt .fmpill,.fmover *,.fmtry *,.fmbadge.hurry,.fmgrid li.pt.wait::after{animation:none!important}
 }
+
+/* Opened on a phone, or any screen held upright: this page is the board the
+   room watches, so a card shows how to open it on a big screen instead. A
+   tablet turned sideways loses the card by itself; "Use this screen anyway"
+   keeps it away for the visit. */
+.bigs{display:none}
+@media (orientation:portrait), (pointer:coarse) and (max-height:520px){
+  body:not(.bigs-ok) .bigs{display:flex}
+}
+.bigs{position:fixed;inset:0;z-index:50;overflow-y:auto;flex-direction:column;align-items:center;
+  padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));
+  background:radial-gradient(90% 60% at 50% 22%, var(--ground-lift) 0%, var(--ground) 60%, #1D1142 100%);
+  color:var(--cream);font-family:var(--font-body);text-align:center}
+.bigs .in{width:100%;max-width:460px;margin:auto 0;display:flex;flex-direction:column;gap:14px}
+.bigs .pill{align-self:center;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:999px;
+  padding:4px 14px;font-family:var(--font-display);font-size:12px;letter-spacing:.08em;transform:rotate(-2deg)}
+.bigs h2{margin:2px 0 0;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.05;
+  text-shadow:0 3px 0 var(--ink)}
+.bigs .lede{margin:0;font-size:15px;line-height:1.4;color:rgba(255,246,230,.82)}
+.bigs .step{position:relative;background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:18px;
+  padding:16px 14px 14px;text-align:left;box-shadow:0 5px 0 rgba(10,6,26,.45)}
+.bigs .n{position:absolute;top:-14px;left:14px;width:28px;height:28px;border-radius:50%;background:var(--sun);
+  border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--font-display);font-size:14px}
+.bigs .step h3{margin:0 0 10px;font-family:var(--font-display);font-weight:400;font-size:17px;line-height:1.15}
+.bigs .devs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bigs .dev{display:flex;flex-direction:column;align-items:center;gap:6px;background:#F1E6CF;border-radius:12px;padding:10px 4px 9px}
+.bigs .dev svg{width:100%;max-width:84px;height:54px}
+.bigs .dev b{font-size:12px;line-height:1.2;font-weight:800;text-align:center}
+.bigs .dev small{font-size:11px;line-height:1.25;color:#5b5170;text-align:center}
+.bigs .url{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--cream);border-radius:12px;padding:12px 14px;
+  font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:16px;font-weight:700;word-break:break-all}
+.bigs .url svg{flex:none;width:20px;height:20px}
+.bigs .row{display:flex;gap:8px;margin-top:10px}
+.bigs .row button{flex:1;height:44px;border:3px solid var(--ink);border-radius:12px;background:var(--sun);color:var(--ink);
+  font-family:var(--font-display);font-size:14px;cursor:pointer}
+.bigs .row button.ok{background:var(--mint)}
+.bigs .scan{display:flex;align-items:center;gap:12px}
+.bigs .scan svg{flex:none;width:74px;height:64px}
+.bigs .scan p{margin:0;font-size:14px;line-height:1.4}
+.bigs .turn{display:none;align-items:center;gap:10px;justify-content:center;font-size:14px;font-weight:700;color:var(--sun)}
+.bigs .turn svg{width:30px;height:30px;flex:none}
+@media (orientation:portrait) and (min-width:600px){ .bigs .turn{display:flex} }
+.bigs .anyway{align-self:center;margin-top:2px;background:none;border:0;color:rgba(255,246,230,.7);font:inherit;font-size:14px;
+  text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .bigs .turn svg{animation:bigsturn 2.4s ease-in-out infinite}
+  @keyframes bigsturn{0%,30%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+}
 </style>
 </head>
 <body>
+
+
+<!-- shown on a phone or an upright screen: how to open the board on a big screen -->
+<div class="bigs" id="bigs" role="dialog" aria-modal="true" aria-labelledby="bigsT">
+  <div class="in">
+    <span class="pill">THE GAME BOARD</span>
+    <h2 id="bigsT">Open this on a big screen</h2>
+    <p class="lede">This page is the board the whole room watches. Your phone is for hosting and buzzing.</p>
+
+    <div class="step"><span class="n">1</span>
+      <h3>Pick a big screen</h3>
+      <div class="devs">
+        <div class="dev">
+          <svg viewBox="0 0 84 54" aria-hidden="true"><rect x="4" y="4" width="76" height="40" rx="5" fill="#2E1C63" stroke="#1A1033" stroke-width="4"/><path d="M12 36l14-14 9 9 9-12 16 17" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linejoin="round"/><path d="M30 50h24M42 44v6" stroke="#1A1033" stroke-width="4" stroke-linecap="round"/></svg>
+          <b>Smart TV</b><small>its web browser</small>
+        </div>
+        <div class="dev">
+          <svg viewBox="0 0 84 54" aria-hidden="true"><rect x="14" y="5" width="56" height="36" rx="4" fill="#2E1C63" stroke="#1A1033" stroke-width="4"/><path d="M4 44h76l-5 6H9z" fill="#1A1033"/><path d="M22 33l10-10 7 7 7-9 14 12" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linejoin="round"/></svg>
+          <b>Laptop</b><small>or a computer on the TV</small>
+        </div>
+        <div class="dev">
+          <svg viewBox="0 0 84 54" aria-hidden="true"><rect x="6" y="7" width="72" height="42" rx="7" fill="#1A1033"/><rect x="12" y="12" width="60" height="32" rx="3" fill="#2E1C63"/><path d="M18 38l10-10 7 7 7-9 14 12" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linejoin="round"/></svg>
+          <b>Tablet</b><small>turned sideways</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="step"><span class="n">2</span>
+      <h3>Go to this address in its browser</h3>
+      <div class="url"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span id="bigsUrl"></span></div>
+      <div class="row"><button type="button" id="bigsShare">Share link</button><button type="button" id="bigsCopy">Copy link</button></div>
+    </div>
+
+    <div class="step"><span class="n">3</span>
+      <h3>Scan its QR code with this phone</h3>
+      <div class="scan">
+        <svg viewBox="0 0 74 64" aria-hidden="true"><rect x="40" y="6" width="30" height="52" rx="6" fill="#1A1033"/><rect x="44" y="12" width="22" height="38" rx="2" fill="#2FD6A4"/><rect x="4" y="14" width="26" height="26" rx="2" fill="#fff" stroke="#1A1033" stroke-width="3"/><path d="M9 19h6v6H9zM19 19h6v6h-6zM9 29h6v6H9zM20 30h4v4h-4z" fill="#1A1033"/><path d="M32 27h7" stroke="#FFC93C" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3"/></svg>
+        <p>The big screen shows a QR code. Scan it to become the game master, then hand out the buzzers.</p>
+      </div>
+    </div>
+
+    <p class="turn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>On a tablet? Turn it sideways to use it as the board.</p>
+    <button type="button" class="anyway" id="bigsAnyway">Use this screen anyway</button>
+  </div>
+</div>
 
 <div class="dots" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
@@ -659,6 +752,30 @@ body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--font-body);
 <script src="confetti.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+
+/* ---- opened on a phone or upright screen: the big-screen guide ---- */
+(function(){
+  const url = location.origin + location.pathname.replace(/index\.html$/, '');
+  $('bigsUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  try { if(sessionStorage.getItem('bigsOk')) document.body.classList.add('bigs-ok'); } catch(e){}
+  const share = $('bigsShare'), copy = $('bigsCopy');
+  if(!navigator.share) share.hidden = true;
+  share.addEventListener('click', ()=>{ navigator.share({ title: document.title, url }).catch(()=>{}); });
+  copy.addEventListener('click', async ()=>{
+    try { await navigator.clipboard.writeText(url); }
+    catch(e){
+      const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch(_){}
+      t.remove();
+    }
+    copy.textContent = 'Copied!'; copy.classList.add('ok');
+    setTimeout(()=>{ copy.textContent = 'Copy link'; copy.classList.remove('ok'); }, 1800);
+  });
+  $('bigsAnyway').addEventListener('click', ()=>{
+    document.body.classList.add('bigs-ok');
+    try { sessionStorage.setItem('bigsOk', '1'); } catch(e){}
+  });
+})();
 // the title's stamp lands on the same beat as the beams and the music
 document.documentElement.style.setProperty('--ghit', ANIM.GAMEHIT / 1000 + 's');
 
