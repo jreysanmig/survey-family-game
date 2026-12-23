@@ -2485,6 +2485,7 @@ function finishGame(){
     if(!shown) room.send('winner', { winner: w, teams: teamNames.slice(), scores: teamScore.slice(), title: game ? gameTitle(game) : '' });
     game.fastMoney = f;
     fmBegin(w, f);
+    Host.countPlay('fastmoney', 0);
     return;
   }
   endGame();
@@ -2986,6 +2987,7 @@ function playGame(g){
   showRound();
   titleUp = true;                       // the opening title holds on the TV until Start Round 1
   room.send('gameintro', { title: gameTitle(g) });
+  Host.countPlay('game', g.rounds.length);
   clearTimeout(boardTimer);
   startReady(true);
 }

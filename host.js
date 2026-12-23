@@ -307,6 +307,16 @@ const Host = (() => {
     signedIn(){ return !!user; },
     providers,
 
+    /* One anonymous tally per game started: what kind, how many rounds, and
+       whether the host was signed in. No names, ids or room codes. The table
+       takes rows but never gives them back; only the project owner reads it. */
+    countPlay(kind, rounds){
+      const c = db();
+      if(!c) return;
+      c.from('plays').insert({ kind, rounds: rounds || 0, signed_in: !!user })
+        .then(()=>{}, ()=>{});
+    },
+
     /* Where the sign-in link comes back to. The auth server fills the hash
        with the session, so anything this page needs to remember has to ride
        in the query string instead — the room code, so a host who signs in

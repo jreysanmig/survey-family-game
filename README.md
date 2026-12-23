@@ -301,6 +301,17 @@ An alias belongs to one tile per board. When the same word fits two tiles —
 `fan` for both the electric fan and the hand fan — it goes on the one players
 mean and comes off the other, so a guess is never routed somewhere surprising.
 
+## Counting sign-ups and games
+
+Sign-ups are Supabase Auth users. Games played are counted in `public.plays`:
+`Host.countPlay()` adds one anonymous row when a host starts a saved game
+(`kind` = `game`, with its round count) and when Fast Money begins
+(`fastmoney`). A row holds only the time, the kind, the rounds and whether the
+host was signed in. The app may insert rows but never read them (RLS has no
+select policy). The project owner reads them in the Supabase dashboard, or
+through `public.stats_daily`: new hosts, games played and Fast Money rounds for
+each of the last 30 days. The privacy page says what is counted.
+
 ## Deploying
 
 Static files, no build step. Vercel detects no framework; leave the build and
