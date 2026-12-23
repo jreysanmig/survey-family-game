@@ -312,6 +312,13 @@ select policy). The project owner reads them in the Supabase dashboard, or
 through `public.stats_daily`: new hosts, games played and Fast Money rounds for
 each of the last 30 days. The privacy page says what is counted.
 
+`/admin` (`admin.html`, routed in `vercel.json`) shows them to the owner. The
+page asks the database, never itself: `admin_check()` says whether the signed-in
+account is the owner (the address lives in `private.admin`, not in the page),
+`admin_set_password()` sets the page's password once, and `admin_stats(p)`
+returns the numbers only to the owner with the right password. Five wrong tries
+lock it for 15 minutes. All three are refused to visitors who aren't signed in.
+
 ## Deploying
 
 Static files, no build step. Vercel detects no framework; leave the build and
