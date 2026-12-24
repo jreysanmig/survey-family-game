@@ -1,5 +1,5 @@
-/* Run the game's own matcher over the whole question bank:
-     node tools/validate-bank.js
+/* Run the game's own matcher over every board in the database:
+     node tools/validate-bank.js [pack]
    The bug worth catching is an alias that belongs to two tiles, or that
    resolves to a different tile than its own. Either one makes the board
    reject a right answer in front of a room. */
@@ -13,16 +13,25 @@ const game = fs.readFileSync(dir + 'game.js', 'utf8');
 const packs = new Function(game + '\nreturn BANKS;')();
 const only = process.argv[2];
 
-function load(file){
-  return new Function(game + '\n' + fs.readFileSync(dir + file, 'utf8') +
-    '\nreturn {QUESTIONS, norm, bestMatch, matchScore, FM_TOP};')();
+const URL_ = game.match(/SUPABASE_URL\s*=\s*'([^']+)'/)[1];
+const KEY = game.match(/SUPABASE_KEY\s*=\s*'([^']+)'/)[1];
+
+// a pack straight from public.boards, run through game.js's own loader
+async function load(id){
+  const res = await fetch(URL_ + '/rest/v1/boards?select=id,q,c,adult,fm,answers,updated_at&pack=eq.' + id + '&order=pos',
+    { headers: { apikey: KEY } });
+  if (!res.ok) throw new Error(id + ': HTTP ' + res.status);
+  const rows = await res.json();
+  return new Function('ROWS', game + '\nregisterBank(' + JSON.stringify(id) + ', ROWS.map(boardOf));' +
+    '\nreturn {QUESTIONS, norm, bestMatch, matchScore, FM_TOP};')(rows);
 }
 
 let checked = 0, answers = 0, failed = 0;
 
-packs.filter(p => !only || p.id === only).forEach(pack => {
+(async () => {
+for (const pack of packs.filter(p => !only || p.id === only)) {
 
-const api = load(pack.file);
+const api = await load(pack.id);
 const all = api.QUESTIONS.map(b => ['board', b]);
 const problems = [];
 const say = (kind, board, detail) => problems.push({ kind, q: board.q, detail });
@@ -78,16 +87,11 @@ all.forEach(([set, b]) => {
   });
 });
 
-// the language picker shows BANKS' count, so it has to match the file
-if (pack.count !== all.length)
-  problems.push({ kind: 'count', q: 'BANKS in game.js',
-                  detail: pack.id + ' says ' + pack.count + ', the file holds ' + all.length });
-
 const by = {};
 problems.forEach(p => { (by[p.kind] = by[p.kind] || []).push(p); });
 const n = all.reduce((t, [, b]) => t + b.answers.length, 0);
 checked += all.length; answers += n; failed += problems.length;
-console.log('\n--- ' + pack.label + ' (' + pack.file + '): ' +
+console.log('\n--- ' + pack.label + ': ' +
   all.length + ' questions, ' + n + ' answers');
 Object.entries(by).forEach(([kind, list]) => {
   console.log('\n== ' + kind + ' (' + list.length + ')');
@@ -96,9 +100,10 @@ Object.entries(by).forEach(([kind, list]) => {
 });
 if (!problems.length) console.log('    clean');
 
-});
+}
 
 console.log('\n' + checked + ' questions and ' + answers + ' answers across ' +
   packs.length + ' pack' + (packs.length === 1 ? '' : 's') + ': ' +
   (failed ? failed + ' to fix' : 'all clean'));
 process.exit(failed ? 1 : 0);
+})().catch(err => { console.error(err.message); process.exit(1); });

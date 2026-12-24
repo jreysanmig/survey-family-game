@@ -63,6 +63,66 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:30px}
 .bar h2{margin:0}
 .muted{color:var(--ink-soft);font-size:13px;font-weight:600}
+
+/* tabs */
+.tabs{display:flex;gap:0;margin-top:22px;border-bottom:2px solid var(--line)}
+.tabs button{background:none;color:var(--ink-soft);font-size:14px;padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* the board list */
+.bfind{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.bfind input{flex:1 1 220px;margin:0;border:2px solid var(--line);font-size:15px;padding:10px 12px}
+.pk,.flt{display:flex}
+.pk button,.flt button{background:var(--paper);color:var(--ink-soft);border:2px solid var(--line);font-size:13px;padding:8px 12px}
+.pk button+button,.flt button+button{border-left:0}
+.pk button[aria-pressed="true"],.flt button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.blist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.blist button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:var(--slot);color:var(--ink);
+  font-size:15px;font-weight:700;line-height:1.3;padding:13px 14px}
+.blist .tag{flex:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+.blist .tag.fm{background:var(--gold);color:var(--ink);padding:3px 6px;letter-spacing:.06em;font-weight:800}
+.blist .tag.ed{background:var(--violet);color:#fff;padding:3px 6px;letter-spacing:.06em;font-weight:800}
+.blist .q{flex:1}
+
+/* the editor: the host phone's round editor, plus aliases */
+#vEdit{max-width:560px}
+#vEdit .wizhead{display:flex;align-items:baseline;gap:9px;margin-top:22px}
+#vEdit .wizhead h2{margin:0}
+#vEdit .wizhead em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+#vEdit label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:16px 0 6px}
+#vEdit input,#vEdit textarea{width:100%;font-family:var(--font-body);font-size:17px;font-weight:600;padding:14px;
+  border:2px solid var(--line);background:var(--paper);color:var(--ink);margin:0;border-radius:0}
+#vEdit input:focus,#vEdit textarea:focus{outline:3px solid var(--violet);border-color:transparent}
+#vEdit textarea{resize:vertical;min-height:76px}
+.fmline,#vEdit label.fmline{text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px;display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:15px;cursor:pointer}
+#vEdit .fmline input{width:20px;height:20px;padding:0;flex:none}
+.fmline .bonus{background:var(--gold);color:var(--ink);font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 6px}
+.rowline{display:flex;gap:8px;margin-bottom:8px}
+#vEdit .rowline input.t{flex:1;min-width:0}
+#vEdit .rowline input.p{width:76px;flex:none;text-align:center}
+.rowline .al{flex:none;width:64px;justify-content:center;display:flex;align-items:center;gap:5px;background:var(--paper);color:var(--ink-soft);
+  border:2px solid var(--line);padding:0 11px;font-size:13px}
+.rowline .al svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.rowline .al[aria-expanded="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.aliases{background:var(--slot);padding:12px;margin:-2px 0 10px}
+.aliases .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;background:var(--paper);border:2px solid var(--line)}
+.chip button{background:none;color:var(--ink);font-size:14px;font-weight:700;padding:6px 4px 6px 10px}
+.chip button.x{color:var(--ink-soft);padding:6px 9px 6px 6px;font-size:16px;line-height:1}
+.chip button.x:hover{color:var(--red)}
+#vEdit .chip input{width:150px;font-size:14px;padding:6px 8px;border:0}
+.aliases .none{color:var(--ink-soft);font-size:13px;font-weight:600}
+.aadd{display:flex;gap:6px;margin-top:10px}
+#vEdit .aadd input{flex:1;font-size:15px;padding:9px 10px}
+.aadd button{font-size:13px;padding:9px 14px}
+#eAdd{margin-top:4px;width:100%;background:var(--paper);border:2px dashed var(--line);font-size:13px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);padding:12px}
+.wiznote{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft);min-height:18px}
+.wiznote.warn{color:var(--red)}
+.wiznote.ok{color:var(--green)}
+.wizbtns{display:flex;gap:9px;margin-top:18px}
+.wizbtns button{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+.wizbtns .go{flex:2;background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -70,7 +130,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <header>
   <div>
     <h1>Admin</h1>
-    <p class="lead">Sign-ups and games played</p>
+    <p class="lead">Sign-ups, games played and the question packs</p>
   </div>
   <div class="who" id="who" hidden><span id="whoEmail"></span><button class="ghost" id="signOut">Sign out</button></div>
 </header>
@@ -92,6 +152,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 
 
+<nav class="tabs" id="tabs" hidden role="tablist">
+  <button type="button" role="tab" data-v="vStats" aria-selected="true">Numbers</button>
+  <button type="button" role="tab" data-v="vBoards" aria-selected="false">Boards</button>
+</nav>
+
 <!-- the numbers -->
 <main id="vStats" hidden>
   <div class="tiles" id="tiles"></div>
@@ -109,14 +174,48 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   <p class="muted" style="margin-top:18px">Games played counts games started on a host phone, from 23 December 2026. Players and quick play aren't counted.</p>
 </main>
 
+<!-- the question packs -->
+<main id="vBoards" hidden>
+  <div class="bfind">
+    <div class="pk" id="bPack"></div>
+    <input id="bSearch" type="search" placeholder="Find a board or an answer" autocomplete="off">
+    <div class="flt" id="bFilter"></div>
+  </div>
+  <p class="muted" id="bCount" style="margin:10px 0 0"></p>
+  <ol class="blist" id="bList"></ol>
+</main>
+
+<!-- one board -->
+<main id="vEdit" hidden>
+  <div class="wizhead"><h2>Edit board</h2><em id="eOf"></em></div>
+  <label for="eQ">The question</label>
+  <textarea id="eQ" placeholder="Name something…"></textarea>
+  <label class="fmline"><input type="checkbox" id="eFm"> Good for Fast Money <span class="bonus">FM</span></label>
+  <label>Top answers, best first</label>
+  <div id="eAnswers"></div>
+  <button type="button" id="eAdd">Add a line</button>
+  <p class="wiznote" id="eNote"></p>
+  <div class="wizbtns">
+    <button type="button" id="eCancel">Cancel</button>
+    <button type="button" class="go" id="eSave">Save</button>
+  </div>
+  <p class="muted" style="margin-top:18px">Saving changes the board for every host at once: new games, Another board and Browse questions use it. Games already made keep the board they had.</p>
+</main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="game.js"></script>
 <script src="host.js"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
-  const views = ['vLoad','vSignin','vNope','vStats'];
-  const show = v => views.forEach(x => $(x).hidden = x !== v);
+  const views = ['vLoad','vSignin','vNope','vStats','vBoards','vEdit'];
+  const show = v => {
+    views.forEach(x => $(x).hidden = x !== v);
+    const inside = ['vStats','vBoards','vEdit'].includes(v);
+    $('tabs').hidden = !inside;
+    if(inside) $('tabs').querySelectorAll('button').forEach(b =>
+      b.setAttribute('aria-selected', String(b.dataset.v === (v === 'vEdit' ? 'vBoards' : v))));
+  };
   let checked = null;
 
   const fmt = d => d ? new Date(d).toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' }) : '—';
@@ -157,6 +256,216 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   }
 
   $('refresh').addEventListener('click', load);
+
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.v === 'vBoards') openBoards(); else show('vStats');
+  });
+
+  /* ---- boards ----
+     The boards come straight from public.boards, the source every host phone
+     loads; saving writes there through admin_save_board. */
+  const packs = {};
+  let pack = 'fil', filter = 'all', cur = null, work = null;
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  async function loadPack(id){
+    const { data, error } = await sbClient().from('boards')
+      .select('id, pos, q, c, adult, fm, answers, edited_at').eq('pack', id).order('pos');
+    if(error) throw new Error(error.message);
+    packs[id] = data || [];
+  }
+
+  async function openBoards(){
+    show('vLoad'); $('vLoad').textContent = 'Loading the pack…';
+    try { await loadPack(pack); }
+    catch (err) { $('vLoad').textContent = 'Could not load the pack (' + err.message + ').'; return; }
+    paintBoards();
+    show('vBoards');
+  }
+
+  function paintBoards(){
+    $('bPack').innerHTML = BANKS.map(b => '<button type="button" data-id="' + b.id + '" aria-pressed="' + (b.id === pack) + '">' + esc(b.label) + '</button>').join('');
+    const list = packs[pack];
+    const nEd = list.filter(q => q.edited_at).length;
+    $('bFilter').innerHTML = [['all','All'],['fm','Fast Money'],['ed','Edited (' + nEd + ')']].map(([k, l]) =>
+      '<button type="button" data-f="' + k + '" aria-pressed="' + (k === filter) + '">' + l + '</button>').join('');
+    const term = norm($('bSearch').value);
+    const rows = list.map((q, i) => ({ q, i })).filter(({ q }) =>
+      (filter === 'all' || (filter === 'fm' ? q.fm && !q.adult : !!q.edited_at)) &&
+      (!term || norm(q.q).includes(term) || q.answers.some(a => [a.t, ...(a.a || [])].some(w => norm(w).includes(term)))));
+    $('bCount').textContent = rows.length + ' of ' + list.length + ' boards';
+    $('bList').innerHTML = rows.map(({ q, i }) =>
+      '<li><button type="button" data-i="' + i + '">' +
+      (q.edited_at ? '<span class="tag ed">Edited</span>' : '') +
+      (q.fm && !q.adult ? '<span class="tag fm">FM</span>' : '') +
+      '<span class="tag">' + esc(q.c) + '</span><span class="q">' + esc(q.q) + '</span></button></li>').join('')
+      || '<li class="muted">No boards match.</li>';
+  }
+
+  $('bPack').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b || b.dataset.id === pack) return;
+    pack = b.dataset.id; filter = 'all'; $('bSearch').value = ''; openBoards();
+  });
+  $('bFilter').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    filter = b.dataset.f; paintBoards();
+  });
+  $('bSearch').addEventListener('input', paintBoards);
+  $('bList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if(b) openEditor(+b.dataset.i);
+  });
+
+  /* ---- one board ---- */
+  const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>';
+  let openAl = new Set();
+
+  function enote(text, kind){ $('eNote').textContent = text || ''; $('eNote').className = 'wiznote' + (kind ? ' ' + kind : ''); }
+
+  function openEditor(i){
+    const b = packs[pack][i];
+    cur = { id: b.id, i };
+    work = { q: b.q, fm: !!b.fm, answers: clone(b.answers).map(a => ({ t: a.t, p: a.p, a: a.a || [] })) };
+    openAl = new Set();
+    $('eOf').textContent = bankOf(pack).label + ' · ' + b.c;
+    $('eQ').value = work.q;
+    $('eFm').checked = work.fm;
+    paintRows();
+    enote('Points are shared out to 100 for you.');
+    show('vEdit');
+    window.scrollTo(0, 0);
+  }
+
+  function paintRows(){
+    const box = $('eAnswers');
+    box.innerHTML = '';
+    work.answers.forEach((a, n) => {
+      const row = document.createElement('div');
+      row.className = 'rowline';
+      row.innerHTML = '<input class="t" maxlength="60" placeholder="Answer">' +
+        '<input class="p" type="number" min="0" max="100" inputmode="numeric" aria-label="Points">' +
+        '<button type="button" class="al" aria-label="Aliases" title="Other ways to say it" aria-expanded="' + openAl.has(n) + '">' + ICON + '<span>' + a.a.length + '</span></button>';
+      const [t, p, al] = row.children;
+      t.value = a.t || ''; p.value = a.p || 0;
+      t.addEventListener('input', () => { a.t = t.value; });
+      p.addEventListener('input', () => { a.p = Math.max(0, Math.min(100, parseInt(p.value, 10) || 0)); });
+      al.addEventListener('click', () => { openAl.has(n) ? openAl.delete(n) : openAl.add(n); paintRows(); });
+      box.appendChild(row);
+      if(openAl.has(n)) box.appendChild(aliasPanel(a));
+    });
+  }
+
+  function aliasPanel(a, editing){
+    const wrap = document.createElement('div');
+    wrap.className = 'aliases';
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    if(!a.a.length) chips.innerHTML = '<span class="none">No aliases yet. Only the answer itself counts.</span>';
+    a.a.forEach((w, k) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      if(editing === k){
+        const inp = document.createElement('input');
+        inp.value = w; inp.setAttribute('aria-label', 'Edit alias');
+        const done = () => {
+          const v = inp.value.trim();
+          if(v) a.a[k] = v; else a.a.splice(k, 1);
+          a.a = [...new Set(a.a)];
+          paintRows();
+        };
+        inp.addEventListener('keydown', e => { if(e.key === 'Enter') done(); if(e.key === 'Escape') paintRows(); });
+        inp.addEventListener('blur', done);
+        chip.appendChild(inp);
+        setTimeout(() => { inp.focus(); inp.select(); });
+      } else {
+        chip.innerHTML = '<button type="button" title="Edit"></button><button type="button" class="x" aria-label="Remove">×</button>';
+        chip.children[0].textContent = w;
+        chip.children[0].addEventListener('click', () => wrap.replaceWith(aliasPanel(a, k)));
+        chip.children[1].addEventListener('click', () => { a.a.splice(k, 1); paintRows(); });
+      }
+      chips.appendChild(chip);
+    });
+    wrap.appendChild(chips);
+    const add = document.createElement('div');
+    add.className = 'aadd';
+    add.innerHTML = '<input placeholder="Add an alias" aria-label="Add an alias" autocomplete="off"><button type="button">Add</button>';
+    const [inp, btn] = add.children;
+    const go = () => {
+      const vals = inp.value.split(',').map(v => v.trim()).filter(Boolean);
+      if(!vals.length) return;
+      vals.forEach(v => { if(!a.a.some(x => norm(x) === norm(v))) a.a.push(v); });
+      paintRows();
+      const again = $('eAnswers').querySelector('.aliases .aadd input');
+      if(again) again.focus();
+    };
+    btn.addEventListener('click', go);
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+    wrap.appendChild(add);
+    return wrap;
+  }
+
+  $('eQ').addEventListener('input', () => { work.q = $('eQ').value; });
+  $('eFm').addEventListener('change', () => { work.fm = $('eFm').checked; });
+  $('eAdd').addEventListener('click', () => {
+    if(work.answers.length >= 8){ enote('Eight lines is the most a board holds.', 'warn'); return; }
+    work.answers.push({ t: '', p: 0, a: [] }); paintRows();
+  });
+  $('eCancel').addEventListener('click', () => { paintBoards(); show('vBoards'); });
+
+  // the host phone's rule: empty lines go, points are shared out to 100
+  function tidy(r){
+    r.q = (r.q || '').trim();
+    r.answers = r.answers.filter(a => (a.t || '').trim());
+    r.answers.forEach(a => { a.t = a.t.trim(); });
+    if(!r.answers.length || r.answers.reduce((s, a) => s + (a.p || 0), 0) === 100) return;
+    let w = r.answers.map(a => a.p > 0 ? a.p : 0);
+    if(!w.some(x => x > 0)) w = r.answers.map((_, i) => r.answers.length - i);
+    const sum = w.reduce((x, y) => x + y, 0);
+    let left = 100;
+    r.answers.forEach((a, i) => {
+      const share = i === r.answers.length - 1 ? left : Math.max(1, Math.round(w[i] / sum * 100));
+      a.p = Math.min(share, left - (r.answers.length - 1 - i));
+      left -= a.p;
+    });
+    if(left !== 0) r.answers[0].p += left;
+  }
+
+  // what tools/validate-bank.js would refuse, said before it reaches a game
+  function problems(r){
+    const out = [], owner = new Map();
+    r.answers.forEach((a, i) => [a.t, ...a.a].forEach(w => {
+      const k = norm(w);
+      if(owner.has(k) && owner.get(k) !== i) out.push('"' + w + '" is on both "' + r.answers[owner.get(k)].t + '" and "' + a.t + '"');
+      owner.set(k, i);
+    }));
+    if(out.length) return out;
+    r.answers.forEach((a, i) => [a.t, ...a.a].forEach(w => {
+      const got = bestMatch(w, r.answers);
+      if(got !== i) out.push('"' + w + '" on "' + a.t + '" would count as "' + (got < 0 ? 'nothing' : r.answers[got].t) + '"');
+    }));
+    return out;
+  }
+
+  $('eSave').addEventListener('click', async () => {
+    work.q = $('eQ').value;
+    const r = clone(work);
+    r.answers.forEach(a => { a.a = a.a.map(w => w.trim()).filter(Boolean); });
+    tidy(r);
+    if(!r.q){ enote('The board needs a question.', 'warn'); return; }
+    if(!r.answers.length){ enote('The board needs at least one answer.', 'warn'); return; }
+    const bad = problems(r);
+    if(bad.length){ enote('Fix first: ' + bad.slice(0, 3).join('; ') + (bad.length > 3 ? ' (and ' + (bad.length - 3) + ' more)' : '') + '.', 'warn'); return; }
+    r.answers.sort((x, y) => y.p - x.p);
+    $('eSave').disabled = true; enote('Saving…');
+    const res = await rpc('admin_save_board', { p_id: cur.id, p_board: r });
+    $('eSave').disabled = false;
+    if(res.error){ enote('Could not save (' + res.error + ').', 'warn'); return; }
+    Object.assign(packs[pack][cur.i], { q: r.q, fm: r.fm, answers: r.answers, edited_at: new Date().toISOString() });
+    openEditor(cur.i);
+    enote('Saved. It is live for hosts now.', 'ok');
+  });
+
 
   function paint(r){
     const t = r.totals;

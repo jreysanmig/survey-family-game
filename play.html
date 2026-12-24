@@ -2371,6 +2371,7 @@ if(typeof Host !== 'undefined'){
     if(u) tidyUrl();                      // the session is in hand; lose the tokens
     if(u && role === 'host' && !$('gate').hidden) startHost();
     if(!u) return;
+    freshenEdits();                       // each sign-in gets the owner's latest boards
     Host.sync().then(r => {
       if(!r || !r.ok) return;
       for(let i = QUESTIONS.length - 1; i >= 0; i--)
@@ -3067,6 +3068,8 @@ const fmCopy = q => ({ q: q.q, c: q.c || 'everyday',
    the other questions don't have yet where there is one. A pack with too few
    that pass falls back to the strongest of the rest. */
 function fmSeed(used, cats){
+  // no pack (the database was out of reach): a blank question to fill in
+  if(!QUESTIONS.length) return fmCopy({ q: '', answers: [0,0,0,0].map(() => ({ t: '', p: 0, a: [] })) });
   cats = cats || new Set();
   const free = QUESTIONS.filter(q => !q.adult && !used.has(q.q));
   const good = free.filter(fmGood);
@@ -3122,6 +3125,7 @@ function blankRound(i){
 }
 
 function seedRound(used, i){
+  if(!QUESTIONS.length) return blankRound(i);     // no pack loaded: start blank
   // the boards that suit Fast Money are kept for it, not spent on a round
   let pool = QUESTIONS.filter(q => !q.adult && !used.has(q.q) && !fmGood(q));
   if(!pool.length) pool = QUESTIONS.filter(q => !q.adult && !used.has(q.q));
@@ -3136,7 +3140,21 @@ function seedRound(used, i){
 
 /* step 0 is the game itself, steps 1..n are its rounds, and the last is the
    review. */
+/* The owner may have changed boards since this pack loaded. A game being
+   opened keeps its own copies of its boards, so only what is drawn from now on
+   (Another board, Browse questions) changes: the pack reloads quietly. */
+function freshenEdits(){
+  if(!loadedBank){ useBank(currentBank()); return; }   // it never loaded: try again
+  packChanged().then(changed => {
+    if(!changed) return;
+    const id = loadedBank;
+    loadedBank = null;
+    useBank(id).then(got => { if(got && !$('list').hidden){ paintChips(); paintList(); } });
+  });
+}
+
 function openWizard(existing){
+  freshenEdits();
   if(existing && bankOf(existing.pack).id !== loadedBank){
     useBank(existing.pack).then(()=> openWizard(existing)); return;
   }
@@ -3282,7 +3300,8 @@ function paintHome(){
   const known = games.some(g => g.id === draft.id);
   $('homeHead').textContent = known ? 'Edit game' : 'New game';
   paintCard();
-  $('homeNote').textContent = '';
+  $('homeNote').textContent = QUESTIONS.some(q => !q.custom) ? '' :
+    "Couldn't load the questions. Check the connection, then tap Another board on a round.";
   $('wizDelete').hidden = !known;
   paintReviewList();
   paintFmHome();

@@ -127,8 +127,8 @@ card with its facts, the help link, the host's line and the two optional name
 boxes; names typed there show on the TV card as they are typed, without
 replaying its entrance, and **Play Fast Money** moves on to Player 1.
 
-- **Which boards suit it.** A board is marked for Fast Money by hand with
-  `fm: true` in its pack: boards most people answer in a word, such as a
+- **Which boards suit it.** A board is marked for Fast Money by hand,
+  with **Good for Fast Money** in /admin (the `fm` column of `public.boards`): boards most people answer in a word, such as a
   number, a time or a word that finishes the phrase. `fmGood()` in `game.js`
   reads the mark (cheeky and custom boards never pass), and
   `tools/validate-bank.js` warns when a marked board's top answer is under 30.
@@ -328,6 +328,38 @@ shared by every page on the site. The page asks the database, never itself:
 `admin_check()` says whether the signed-in account is the owner (the address
 lives in `private.admin`, not in the page) and `admin_stats()` returns the
 numbers only to that account. Both are refused to visitors who aren't signed in.
+
+### Editing boards from /admin
+
+The **Boards** tab lists every board in a pack, with a search over questions
+and answers and filters for Fast Money and edited boards. A board opens in the
+host phone's round editor, plus a Fast Money checkbox and, on each answer, a
+list button that opens its aliases: add (commas add several at once), tap one
+to edit it, × to remove it. Save refuses an alias that sits on two answers or
+that the matcher would send to a different answer, the same rules as
+`tools/validate-bank.js`.
+
+### Where the boards live
+
+Every board is a row in `public.boards` (pack, order, question, category,
+cheeky and Fast Money marks, answers with points and aliases). It is the one
+source: host phones load their pack from it, and /admin edits it. Anyone may
+read the table; only `admin_save_board()` writes it, and it checks
+`private.is_admin()` and that the points add to 100.
+
+`loadBank()` in `game.js` loads a pack from the database each time the host
+page opens and keeps the copy on the phone. If the database is slow (over 4
+seconds) or out of reach, the phone plays its saved copy; a phone with no copy
+and no connection can't load a pack (it couldn't reach the TV either, since
+pairing runs through Supabase too). Signing in, and opening a game to edit,
+ask the database whether the pack changed and reload it if so, so **Another
+board** and **Browse questions** always offer the latest boards. Games already
+made keep the boards they were saved with.
+
+There are no pack files: the database is the only copy, so a board changed by
+mistake can't be restored from the repo. `tools/validate-bank.js` runs the
+game's matcher over every board in the database and reports aliases that sit
+on two answers, points that don't add to 100, and so on.
 
 ## Deploying
 
