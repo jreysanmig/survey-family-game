@@ -1507,5 +1507,192 @@ registerBank('fil', [
       {t:"Raspberry", p:12, a:["raspberry","raspberries","rasberry","rasp berry","raspberi","rasberi"]},
       {t:"Cranberry", p:9, a:["cranberry","cranberries","cran berry","cranberi","kranberi"]}
     ]
+  },
+
+  /* Quick-answer boards: a number, a time or a word that finishes the
+     question. Most suit Fast Money; Pancit and Trabaho na naka-uniporme are
+     spread out for the rounds. */
+  {
+    q: "Ilang oras ang tulog mo kada gabi?", c: "everyday",
+    answers: [
+      {t:"8 oras", p:32, a:["8", "8 oras", "8 hours", "8 hrs", "walo", "walong oras", "eight"]},
+      {t:"6 oras", p:24, a:["6", "6 oras", "6 hours", "6 hrs", "anim", "anim na oras", "six"]},
+      {t:"7 oras", p:18, a:["7", "7 oras", "7 hours", "7 hrs", "pito", "pitong oras", "seven"]},
+      {t:"5 oras", p:12, a:["5", "5 oras", "5 hours", "5 hrs", "lima", "limang oras", "five"]},
+      {t:"4 oras pababa", p:8, a:["4", "4 oras", "4 hours", "apat", "apat na oras", "four", "3", "tatlo", "3 oras", "kulang", "kulang sa tulog", "puyat"]},
+      {t:"10 oras", p:6, a:["10", "10 oras", "10 hours", "sampu", "sampung oras", "ten", "9", "siyam", "9 oras", "12", "12 oras"]}
+    ]
+  },
+  {
+    q: "Anong oras ka gumigising kapag may pasok?", c: "work",
+    answers: [
+      {t:"5 AM", p:34, a:["5", "5am", "5 am", "5 00", "alas singko", "alas 5", "five"]},
+      {t:"6 AM", p:26, a:["6", "6am", "6 am", "6 00", "alas sais", "alas 6", "six"]},
+      {t:"4 AM", p:16, a:["4", "4am", "4 am", "4 00", "alas kwatro", "alas kuwatro", "alas 4", "four"]},
+      {t:"7 AM", p:12, a:["7", "7am", "7 am", "7 00", "alas siyete", "alas 7", "seven"]},
+      {t:"3 AM", p:7, a:["3", "3am", "3 am", "alas tres", "alas 3", "three", "madaling araw"]},
+      {t:"8 AM", p:5, a:["8", "8am", "8 am", "alas otso", "alas 8", "eight", "9", "9am", "alas nuwebe", "late na"]}
+    ]
+  },
+  {
+    q: "Ilang minuto ang 'wait lang, malapit na ako'?", c: "everyday",
+    answers: [
+      {t:"30 minuto", p:30, a:["30", "30 minuto", "30 minutes", "30 mins", "trenta", "thirty", "kalahating oras", "half hour"]},
+      {t:"15 minuto", p:22, a:["15", "15 minuto", "15 minutes", "15 mins", "kinse", "fifteen"]},
+      {t:"1 oras", p:18, a:["60", "1 oras", "isang oras", "1 hour", "one hour", "an hour", "1 hr", "60 minutes"]},
+      {t:"10 minuto", p:14, a:["10", "10 minuto", "10 minutes", "10 mins", "sampu", "sampung minuto", "ten"]},
+      {t:"5 minuto", p:10, a:["5", "5 minuto", "5 minutes", "5 mins", "lima", "limang minuto", "five"]},
+      {t:"2 oras pataas", p:6, a:["2 oras", "dalawang oras", "2 hours", "120", "3 oras", "buong araw", "forever", "matagal", "hindi darating"]}
+    ]
+  },
+  {
+    q: "Ilang kanin ang kaya mo sa unli rice na restaurant?", c: "food",
+    answers: [
+      {t:"3 kanin", p:32, a:["3", "3 kanin", "3 rice", "3 cups", "tatlo", "tatlong kanin", "tatlong cup", "three"]},
+      {t:"5 kanin", p:22, a:["5", "5 kanin", "5 rice", "lima", "limang kanin", "five"]},
+      {t:"4 kanin", p:16, a:["4", "4 kanin", "4 rice", "apat", "apat na kanin", "four"]},
+      {t:"2 kanin", p:12, a:["2", "2 kanin", "2 rice", "dalawa", "dalawang kanin", "two"]},
+      {t:"10 o higit", p:10, a:["10", "sampu", "ten", "unli", "walang limit", "hanggang mabusog", "8", "walo", "12", "20", "marami"]},
+      {t:"6 kanin", p:8, a:["6", "6 kanin", "anim", "anim na kanin", "six", "7", "pito", "seven"]}
+    ]
+  },
+  {
+    q: "Anong oras ka natutulog kapag walang pasok?", c: "everyday",
+    answers: [
+      {t:"12 midnight", p:34, a:["12", "12am", "12 am", "12 midnight", "midnight", "hatinggabi", "alas dose", "alas 12", "twelve"]},
+      {t:"2 AM", p:22, a:["2", "2am", "2 am", "alas dos", "alas 2", "two"]},
+      {t:"1 AM", p:18, a:["1", "1am", "1 am", "ala una", "alas una", "alas 1", "one"]},
+      {t:"11 PM", p:12, a:["11", "11pm", "11 pm", "alas onse", "alas 11", "eleven"]},
+      {t:"3 AM pataas", p:8, a:["3", "3am", "3 am", "alas tres", "4", "4am", "alas kwatro", "umaga na", "madaling araw", "sunrise", "hindi natutulog"]},
+      {t:"10 PM", p:6, a:["10", "10pm", "10 pm", "alas diyes", "alas 10", "ten", "9", "9pm", "alas nuwebe", "maaga"]}
+    ]
+  },
+  {
+    q: "Ilang piraso ng lumpia ang kaya mong kainin sa handaan?", c: "food",
+    answers: [
+      {t:"10 piraso", p:30, a:["10", "10 piraso", "10 pieces", "sampu", "sampung piraso", "ten"]},
+      {t:"5 piraso", p:24, a:["5", "5 piraso", "5 pieces", "lima", "limang piraso", "five"]},
+      {t:"20 piraso", p:16, a:["20", "20 piraso", "20 pieces", "bente", "dalawampu", "twenty"]},
+      {t:"3 piraso", p:12, a:["3", "3 piraso", "3 pieces", "tatlo", "tatlong piraso", "three"]},
+      {t:"15 piraso", p:10, a:["15", "15 piraso", "kinse", "fifteen", "12", "dose", "twelve"]},
+      {t:"Lahat", p:8, a:["lahat", "isang plato", "isang bandehado", "buong tray", "unli", "hanggang maubos", "50", "30", "trenta", "100"]}
+    ]
+  },
+  {
+    q: "Ilang taon ang tamang edad para magka-boyfriend o girlfriend?", c: "family",
+    answers: [
+      {t:"18", p:36, a:["18", "18 years old", "18 taon", "disiotso", "labing walo", "eighteen"]},
+      {t:"20", p:18, a:["20", "20 years old", "bente", "dalawampu", "twenty"]},
+      {t:"16", p:16, a:["16", "16 years old", "disisais", "labing anim", "sixteen"]},
+      {t:"21", p:12, a:["21", "21 years old", "bente uno", "twenty one"]},
+      {t:"25 o higit", p:10, a:["25", "bente singko", "twenty five", "30", "trenta", "thirty", "pag may trabaho", "may trabaho na"]},
+      {t:"Pag tapos mag-aral", p:8, a:["tapos mag aral", "pag tapos mag aral", "graduate", "pagka graduate", "pag graduate", "college", "17", "disisiete", "seventeen"]}
+    ]
+  },
+  {
+    q: "Sinigang na ___", c: "food",
+    answers: [
+      {t:"Baboy", p:40, a:["baboy", "pork", "liempo", "buto buto", "sinigang na baboy", "pork ribs"]},
+      {t:"Hipon", p:24, a:["hipon", "shrimp", "sugpo", "sinigang na hipon", "prawns"]},
+      {t:"Bangus", p:14, a:["bangus", "milkfish", "isda", "fish", "sinigang na bangus"]},
+      {t:"Baka", p:10, a:["baka", "beef", "sinigang na baka", "bulalo"]},
+      {t:"Salmon", p:7, a:["salmon", "salmon head", "ulo ng salmon", "maya maya", "lapu lapu", "tilapia"]},
+      {t:"Manok", p:5, a:["manok", "chicken", "corned beef", "sinigang na manok"]}
+    ]
+  },
+  {
+    q: "Hayop na apat ang paa", c: "outdoors",
+    answers: [
+      {t:"Aso", p:34, a:["aso", "dog", "tuta", "askal", "puppy"]},
+      {t:"Pusa", p:22, a:["pusa", "cat", "kuting", "muning", "kitten"]},
+      {t:"Kalabaw", p:13, a:["kalabaw", "carabao", "water buffalo"]},
+      {t:"Baboy", p:10, a:["baboy", "pig", "biik"]},
+      {t:"Kabayo", p:9, a:["kabayo", "horse"]},
+      {t:"Baka", p:7, a:["baka", "cow", "toro", "bull"]},
+      {t:"Kambing", p:5, a:["kambing", "goat", "tupa", "sheep", "elepante", "elephant", "leon", "lion"]}
+    ]
+  },
+  {
+    q: "Lugar na may \"San\" sa pangalan", c: "outdoors",
+    answers: [
+      {t:"San Juan", p:30, a:["san juan", "sanjuan", "juan"]},
+      {t:"San Fernando", p:18, a:["san fernando", "fernando"]},
+      {t:"San Pablo", p:14, a:["san pablo", "pablo"]},
+      {t:"San Jose", p:14, a:["san jose", "jose", "san jose del monte"]},
+      {t:"San Pedro", p:12, a:["san pedro", "pedro"]},
+      {t:"San Mateo", p:7, a:["san mateo", "mateo"]},
+      {t:"San Miguel", p:5, a:["san miguel", "miguel"]}
+    ]
+  },
+  {
+    q: "Prutas na kulay dilaw", c: "food",
+    answers: [
+      {t:"Saging", p:38, a:["saging", "banana", "saba", "lakatan", "latundan", "bananas"]},
+      {t:"Mangga", p:30, a:["mangga", "mango", "manggang hinog", "mangoes"]},
+      {t:"Pinya", p:12, a:["pinya", "pineapple"]},
+      {t:"Langka", p:9, a:["langka", "jackfruit"]},
+      {t:"Lemon", p:6, a:["lemon", "calamansi", "kalamansi", "dayap", "lime"]},
+      {t:"Papaya", p:5, a:["papaya", "durian", "balimbing", "starfruit", "melon"]}
+    ]
+  },
+  {
+    q: "Lechon ___", c: "food",
+    answers: [
+      {t:"Baboy", p:36, a:["baboy", "pork", "lechon baboy", "lechong baboy", "litson baboy", "lechon na baboy"]},
+      {t:"Manok", p:26, a:["manok", "chicken", "lechon manok", "litson manok"]},
+      {t:"Kawali", p:20, a:["kawali", "lechon kawali", "litson kawali"]},
+      {t:"Baka", p:8, a:["baka", "beef", "lechon baka", "litson baka"]},
+      {t:"Belly", p:6, a:["belly", "lechon belly", "pork belly", "liempo", "roll", "lechon roll"]},
+      {t:"Paksiw", p:4, a:["paksiw", "paksiw na lechon", "sarsa", "sauce", "mang tomas"]}
+    ]
+  },
+  {
+    q: "Pancit ___", c: "food",
+    answers: [
+      {t:"Canton", p:28, a:["canton", "pancit canton", "lucky me", "kanton"]},
+      {t:"Bihon", p:22, a:["bihon", "pancit bihon", "bijon"]},
+      {t:"Palabok", p:14, a:["palabok", "pancit palabok", "luglug"]},
+      {t:"Malabon", p:10, a:["malabon", "pancit malabon"]},
+      {t:"Sotanghon", p:8, a:["sotanghon", "sotanghon guisado", "sotanghon soup"]},
+      {t:"Habhab", p:6, a:["habhab", "pancit habhab", "lucban"]},
+      {t:"Batil patong", p:6, a:["batil patong", "batil", "tuguegarao"]},
+      {t:"Molo", p:6, a:["molo", "pancit molo", "lomi", "miki", "miki bihon", "guisado"]}
+    ]
+  },
+  {
+    q: "Adobong ___", c: "food",
+    answers: [
+      {t:"Manok", p:34, a:["manok", "chicken", "chicken adobo", "adobong manok"]},
+      {t:"Baboy", p:28, a:["baboy", "pork", "pork adobo", "adobong baboy", "liempo"]},
+      {t:"Kangkong", p:14, a:["kangkong", "water spinach", "adobong kangkong"]},
+      {t:"Pusit", p:10, a:["pusit", "squid", "adobong pusit"]},
+      {t:"Sitaw", p:8, a:["sitaw", "string beans", "talong", "eggplant", "adobong sitaw"]},
+      {t:"Atay", p:6, a:["atay", "liver", "balunbalunan", "gizzard", "atay balunbalunan", "isaw"]}
+    ]
+  },
+  {
+    q: "Gulay sa Bahay Kubo", c: "food",
+    answers: [
+      {t:"Singkamas", p:30, a:["singkamas", "jicama"]},
+      {t:"Talong", p:18, a:["talong", "eggplant"]},
+      {t:"Sitaw", p:14, a:["sitaw", "string beans"]},
+      {t:"Sigarilyas", p:12, a:["sigarilyas", "winged bean", "sigarilyas at mani"]},
+      {t:"Patani", p:10, a:["patani", "bataw", "lima beans"]},
+      {t:"Kundol", p:8, a:["kundol", "patola", "upo", "kalabasa", "squash"]},
+      {t:"Mani", p:8, a:["mani", "peanut", "peanuts", "linga", "sesame", "mustasa", "labanos", "sibuyas", "kamatis", "bawang", "luya"]}
+    ]
+  },
+  {
+    q: "Trabaho na naka-uniporme", c: "work",
+    answers: [
+      {t:"Pulis", p:26, a:["pulis", "police", "police officer", "pulisya", "pnp"]},
+      {t:"Nurse", p:18, a:["nurse", "nars", "nurses"]},
+      {t:"Sundalo", p:14, a:["sundalo", "soldier", "army", "military", "afp"]},
+      {t:"Security guard", p:12, a:["guard", "security guard", "sekyu", "security", "bantay"]},
+      {t:"Doktor", p:8, a:["doktor", "doctor", "duktor"]},
+      {t:"Teacher", p:8, a:["teacher", "titser", "guro", "maestra", "maestro"]},
+      {t:"Bumbero", p:8, a:["bumbero", "firefighter", "fireman", "bfp"]},
+      {t:"Flight attendant", p:6, a:["flight attendant", "stewardess", "cabin crew", "piloto", "pilot", "crew"]}
+    ]
   }
 ]);

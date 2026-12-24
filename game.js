@@ -88,9 +88,9 @@ function fmStrength(q){
    regions are the country on any of its language settings ('en-PH'), and
    zones its clock. A pack with no where is only ever picked by hand. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 138,
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 154,
     where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
-  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 173 }
+  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 191 }
 ];
 const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];
@@ -205,7 +205,9 @@ const STOP = new Set([
   'ba','pa','na','din','rin','lang','naman','yung','ang','ito','iyan','yan','iyon','yun',
   'kung','kapag','para','ano','sino','saan','kailan','bakit','paano','hindi','wala','walang',
   'isa','isang','nga','daw','raw','pero','tapos','talaga','kasi','tuwing','habang','pagka',
-  'mas','rin','lahat','iba','ibang'
+  'mas','rin','lahat','iba','ibang',
+  // every answer on a board of San places has it, so alone it says nothing
+  'san'
 ]);
 
 function tokens(s){

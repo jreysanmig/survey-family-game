@@ -2018,5 +2018,207 @@ registerBank('en', [
       {t:"White Christmas", p:10, a:["white christmas","all i want for christmas","all i want for christmas is you","mariah carey"]},
       {t:"Deck the Halls", p:7, a:["deck the halls","we wish you a merry christmas","joy to the world","o holy night","feliz navidad"]}
     ]
+  },
+
+  /* Quick-answer boards: a number, a time or a word that finishes the
+     question, short enough for Fast Money. */
+  {
+    q: "How many times do you wear jeans before washing them?", c: "everyday",
+    answers: [
+      {t:"3 times", p:30, a:["3", "three", "3 times", "three times"]},
+      {t:"5 times", p:20, a:["5", "five", "5 times", "five times"]},
+      {t:"Once", p:16, a:["1", "one", "once", "one time", "1 time"]},
+      {t:"Twice", p:14, a:["2", "two", "twice", "2 times"]},
+      {t:"10 or never", p:12, a:["10", "ten", "never", "never wash them", "7", "seven", "a week", "a month", "until they smell"]},
+      {t:"4 times", p:8, a:["4", "four", "4 times", "6", "six"]}
+    ]
+  },
+  {
+    q: "How many hours of sleep do you get a night?", c: "everyday",
+    answers: [
+      {t:"7 hours", p:32, a:["7", "seven", "7 hours", "7 hrs"]},
+      {t:"6 hours", p:26, a:["6", "six", "6 hours", "6 hrs"]},
+      {t:"8 hours", p:20, a:["8", "eight", "8 hours", "8 hrs"]},
+      {t:"5 hours", p:12, a:["5", "five", "5 hours", "5 hrs"]},
+      {t:"4 or less", p:6, a:["4", "four", "4 hours", "3", "three", "3 hours", "not enough", "none"]},
+      {t:"9 or more", p:4, a:["9", "nine", "9 hours", "10", "ten", "10 hours", "12"]}
+    ]
+  },
+  {
+    q: "What time do you eat dinner?", c: "food",
+    answers: [
+      {t:"6 PM", p:34, a:["6", "six", "6pm", "6 pm", "6 00", "six o clock", "6 o clock"]},
+      {t:"7 PM", p:28, a:["7", "seven", "7pm", "7 pm", "7 00", "seven o clock"]},
+      {t:"5 PM", p:14, a:["5", "five", "5pm", "5 pm", "5 00", "five o clock"]},
+      {t:"8 PM", p:12, a:["8", "eight", "8pm", "8 pm", "8 00"]},
+      {t:"6:30 PM", p:8, a:["6 30", "630", "6 30pm", "half six", "half past six", "7 30", "730", "half seven", "5 30"]},
+      {t:"9 PM onwards", p:4, a:["9", "nine", "9pm", "10", "ten", "10pm", "late", "midnight"]}
+    ]
+  },
+  {
+    q: "How many minutes do you spend in the shower?", c: "everyday",
+    answers: [
+      {t:"10 minutes", p:32, a:["10", "ten", "10 minutes", "10 mins"]},
+      {t:"5 minutes", p:20, a:["5", "five", "5 minutes", "5 mins", "under 5", "2", "two", "3", "three", "1", "one"]},
+      {t:"15 minutes", p:18, a:["15", "fifteen", "15 minutes", "15 mins"]},
+      {t:"20 minutes", p:14, a:["20", "twenty", "20 minutes", "20 mins"]},
+      {t:"30 minutes", p:10, a:["30", "thirty", "30 minutes", "half an hour", "half hour"]},
+      {t:"45 or more", p:6, a:["45", "forty five", "an hour", "60", "1 hour", "one hour", "forever"]}
+    ]
+  },
+  {
+    q: "What time do you go to bed on a weekend?", c: "everyday",
+    answers: [
+      {t:"Midnight", p:34, a:["12", "twelve", "midnight", "12am", "12 am", "12 midnight"]},
+      {t:"11 PM", p:22, a:["11", "eleven", "11pm", "11 pm"]},
+      {t:"1 AM", p:18, a:["1", "one", "1am", "1 am"]},
+      {t:"2 AM", p:12, a:["2", "two", "2am", "2 am", "3", "three", "3am"]},
+      {t:"10 PM", p:10, a:["10", "ten", "10pm", "10 pm", "9", "nine", "9pm"]},
+      {t:"Whenever", p:4, a:["whenever", "late", "sunrise", "it depends", "depends", "early", "never"]}
+    ]
+  },
+  {
+    q: "How many pairs of shoes do you own?", c: "everyday",
+    answers: [
+      {t:"5", p:30, a:["5", "five", "5 pairs"]},
+      {t:"3", p:18, a:["3", "three", "3 pairs"]},
+      {t:"10", p:18, a:["10", "ten", "10 pairs"]},
+      {t:"4", p:12, a:["4", "four", "4 pairs"]},
+      {t:"20 or more", p:12, a:["20", "twenty", "15", "fifteen", "too many", "50", "100", "heaps"]},
+      {t:"2 or fewer", p:10, a:["2", "two", "1", "one", "just one", "2 pairs"]}
+    ]
+  },
+  {
+    q: "Name a word that comes before \"ball\"", c: "culture",
+    answers: [
+      {t:"Basket", p:32, a:["basket", "basketball"]},
+      {t:"Foot", p:24, a:["foot", "football", "soccer"]},
+      {t:"Base", p:16, a:["base", "baseball"]},
+      {t:"Volley", p:12, a:["volley", "volleyball"]},
+      {t:"Snow", p:8, a:["snow", "snowball"]},
+      {t:"Meat", p:8, a:["meat", "meatball", "eye", "eyeball", "golf", "golf ball", "beach", "beach ball", "net", "netball", "hand", "handball"]}
+    ]
+  },
+  {
+    q: "Name a fruit that ends in \"berry\"", c: "food",
+    answers: [
+      {t:"Strawberry", p:38, a:["strawberry", "strawberries", "straw berry"]},
+      {t:"Blueberry", p:26, a:["blueberry", "blueberries", "blue berry"]},
+      {t:"Raspberry", p:16, a:["raspberry", "raspberries", "rasberry"]},
+      {t:"Blackberry", p:10, a:["blackberry", "blackberries", "black berry"]},
+      {t:"Cranberry", p:6, a:["cranberry", "cranberries"]},
+      {t:"Gooseberry", p:4, a:["gooseberry", "boysenberry", "mulberry", "elderberry", "goji berry", "goji"]}
+    ]
+  },
+  {
+    q: "Name something that comes before \"cake\"", c: "food",
+    answers: [
+      {t:"Cheese", p:30, a:["cheese", "cheesecake", "cheese cake"]},
+      {t:"Cup", p:22, a:["cup", "cupcake", "cup cake"]},
+      {t:"Pan", p:18, a:["pan", "pancake", "pancakes"]},
+      {t:"Birthday", p:14, a:["birthday", "birthday cake"]},
+      {t:"Chocolate", p:10, a:["chocolate", "chocolate cake", "choc", "mud"]},
+      {t:"Carrot", p:6, a:["carrot", "carrot cake", "sponge", "fruit", "wedding", "fish", "crab", "rice", "banana"]}
+    ]
+  },
+  {
+    q: "Name something that goes after \"ice\"", c: "everyday",
+    answers: [
+      {t:"Cream", p:36, a:["cream", "ice cream", "icecream"]},
+      {t:"Cube", p:22, a:["cube", "cubes", "ice cube", "ice cubes"]},
+      {t:"Skating", p:16, a:["skating", "skate", "skates", "ice skating", "rink"]},
+      {t:"Berg", p:12, a:["berg", "iceberg"]},
+      {t:"Age", p:8, a:["age", "ice age"]},
+      {t:"Pack", p:6, a:["pack", "ice pack", "box", "block", "hockey", "tea", "iced tea", "cap"]}
+    ]
+  },
+  {
+    q: "Name a word that comes after \"Christmas\"", c: "culture",
+    answers: [
+      {t:"Tree", p:38, a:["tree", "christmas tree", "trees"]},
+      {t:"Day", p:20, a:["day", "christmas day"]},
+      {t:"Eve", p:18, a:["eve", "christmas eve"]},
+      {t:"Carol", p:10, a:["carol", "carols", "song", "songs"]},
+      {t:"Present", p:8, a:["present", "presents", "gift", "gifts"]},
+      {t:"Party", p:6, a:["party", "card", "cards", "lights", "dinner", "pudding", "cake", "ham", "holidays"]}
+    ]
+  },
+  {
+    q: "Name a pie flavour", c: "food",
+    answers: [
+      {t:"Apple", p:36, a:["apple", "apple pie", "apples"]},
+      {t:"Pumpkin", p:18, a:["pumpkin"]},
+      {t:"Cherry", p:14, a:["cherry", "cherries"]},
+      {t:"Meat", p:12, a:["meat", "beef", "steak", "mince", "chicken", "pork", "mince meat"]},
+      {t:"Lemon", p:10, a:["lemon", "lemon meringue", "key lime", "lime"]},
+      {t:"Pecan", p:10, a:["pecan", "blueberry", "banana cream", "coconut", "chocolate", "custard", "peach", "rhubarb"]}
+    ]
+  },
+  {
+    q: "Name a word that comes before \"room\"", c: "everyday",
+    answers: [
+      {t:"Bed", p:34, a:["bed", "bedroom"]},
+      {t:"Bath", p:24, a:["bath", "bathroom"]},
+      {t:"Living", p:18, a:["living", "living room", "lounge"]},
+      {t:"Class", p:10, a:["class", "classroom"]},
+      {t:"Dining", p:8, a:["dining", "dining room"]},
+      {t:"Rest", p:6, a:["rest", "restroom", "store", "storeroom", "play", "playroom", "show", "showroom", "chat", "chat room", "board", "boardroom"]}
+    ]
+  },
+  {
+    q: "Name a word that comes after \"pop\"", c: "food",
+    answers: [
+      {t:"Corn", p:40, a:["corn", "popcorn"]},
+      {t:"Star", p:16, a:["star", "popstar", "pop star"]},
+      {t:"Music", p:14, a:["music", "song", "songs"]},
+      {t:"Tart", p:12, a:["tart", "tarts", "pop tart", "poptart", "pop tarts"]},
+      {t:"Sicle", p:10, a:["sicle", "popsicle", "ice block", "ice lolly"]},
+      {t:"Up", p:8, a:["up", "pop up", "quiz", "art", "culture", "gun", "eye"]}
+    ]
+  },
+  {
+    q: "Name a word that comes before \"cream\"", c: "food",
+    answers: [
+      {t:"Ice", p:42, a:["ice", "ice cream", "icecream"]},
+      {t:"Sour", p:18, a:["sour", "sour cream"]},
+      {t:"Whipped", p:14, a:["whipped", "whipped cream", "whip"]},
+      {t:"Sun", p:10, a:["sun", "sun cream", "suncream", "sunscreen"]},
+      {t:"Hand", p:6, a:["hand", "hand cream", "face", "face cream", "moisturiser", "moisturizer", "eye cream"]},
+      {t:"Shaving", p:5, a:["shaving", "shaving cream"]},
+      {t:"Clotted", p:5, a:["clotted", "clotted cream", "double", "heavy", "thickened", "single"]}
+    ]
+  },
+  {
+    q: "Name a kind of sauce", c: "food",
+    answers: [
+      {t:"Tomato", p:32, a:["tomato", "tomato sauce", "ketchup", "catsup"]},
+      {t:"BBQ", p:22, a:["bbq", "barbecue", "barbeque", "bbq sauce"]},
+      {t:"Soy", p:16, a:["soy", "soy sauce", "soya"]},
+      {t:"Hot sauce", p:12, a:["hot", "hot sauce", "chilli", "chili", "sriracha", "tabasco", "sweet chilli"]},
+      {t:"Gravy", p:10, a:["gravy"]},
+      {t:"Mayo", p:8, a:["mayo", "mayonnaise", "aioli", "garlic", "pasta", "pesto", "cheese", "mustard", "white sauce"]}
+    ]
+  },
+  {
+    q: "Name a kind of juice", c: "food",
+    answers: [
+      {t:"Orange", p:44, a:["orange", "oj", "orange juice"]},
+      {t:"Apple", p:24, a:["apple", "apple juice"]},
+      {t:"Pineapple", p:10, a:["pineapple", "pineapple juice"]},
+      {t:"Grape", p:8, a:["grape", "grapes", "grape juice"]},
+      {t:"Cranberry", p:8, a:["cranberry", "tomato", "tomato juice"]},
+      {t:"Mango", p:6, a:["mango", "carrot", "lemon", "lemonade", "watermelon", "pomegranate", "guava", "green juice", "celery"]}
+    ]
+  },
+  {
+    q: "Name a type of card", c: "money",
+    answers: [
+      {t:"Credit card", p:30, a:["credit", "credit card"]},
+      {t:"Birthday card", p:22, a:["birthday", "birthday card", "christmas card", "greeting card", "thank you card", "get well card"]},
+      {t:"Debit card", p:16, a:["debit", "debit card", "bank card", "eftpos", "atm card"]},
+      {t:"Gift card", p:12, a:["gift", "gift card", "voucher", "gift voucher"]},
+      {t:"Business card", p:10, a:["business", "business card"]},
+      {t:"Playing cards", p:10, a:["playing", "playing card", "playing cards", "deck", "pokemon", "uno", "sim", "sim card", "id", "id card", "library card"]}
+    ]
   }
 ]);
