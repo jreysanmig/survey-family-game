@@ -1430,7 +1430,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Magbigay ng app na nasa cellphone mo", c: "everyday",
+    q: "Magbigay ng app na nasa cellphone mo", c: "everyday", fm: true,
     answers: [
       {t:"Facebook/Messenger", p:34, a:["facebook","fb","messenger","facebook messenger","fb messenger","messenger lite","meta","marketplace","fb lite"]},
       {t:"YouTube", p:16, a:["youtube","yt","youtube music","yt music"]},
