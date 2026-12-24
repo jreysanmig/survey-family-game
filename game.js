@@ -57,7 +57,8 @@ const CATEGORIES = [
    Fast Money gives a player a few seconds a question, so it wants boards most
    people answer in a word: a number, a time, a word that finishes the phrase.
    Points alone cannot tell those from "what do you do when..." boards, so the
-   pack marks them by hand with fm: true, and fmGood reads that mark.
+   owner marks them by hand in /admin (fm in public.boards), and fmGood reads
+   that mark.
    tools/validate-bank.js warns when a marked board's top answer is under
    FM_TOP. fmStrength ranks the rest for a pack with too few marked. */
 const FM_TOP = 30;
@@ -71,21 +72,20 @@ function fmStrength(q){
 }
 
 /* ---- the question banks ----
-   A bank is a separate file so the TV, which never reads a question, does not
-   download one, and so a host only pulls the pack they are playing. The array
-   is filled in place rather than reassigned: every page already holds a
-   reference to it. */
-/* count is how many questions the file holds, shown in the language picker
-   without downloading every pack to find out. tools/validate-bank.js fails
-   if one drifts from its file, so add to it when a pack grows. */
+   Each pack's boards are rows in public.boards, loaded on demand, so the TV,
+   which never reads a question, downloads none, and a host pulls only the
+   pack they play. The array is filled in place rather than reassigned: every
+   page already holds a reference to it. */
+/* count is shown in the language picker before a pack is loaded; loading a
+   pack replaces it with the real number. */
 /* where says which phones get a pack without picking it: langs are the
    language a phone is set to (its first part, so 'fil' covers 'fil-PH'),
    regions are the country on any of its language settings ('en-PH'), and
    zones its clock. A pack with no where is only ever picked by hand. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 154,
+  { id: 'fil', label: 'Filipino', count: 154,
     where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
-  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 192 }
+  { id: 'en',  label: 'English',  count: 192 }
 ];
 const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];
@@ -149,9 +149,8 @@ function rememberBank(id, at, keep){
 
    The boards live in the database (public.boards), which the owner edits
    from /admin, so a phone loads them from there each time. It keeps the last
-   copy it got, for when the database is slow or out of reach, and the pack
-   file shipped with the site (bank-*.js, rewritten from the database by a
-   scheduled job) is the last resort for a phone that has never had one. */
+   copy it got and plays that when the database is slow or out of reach; a
+   phone with no copy and no connection can't load a pack. */
 const PACK_KEY = 'sfg-pack-';
 const PACK_COLS = 'id, q, c, adult, fm, answers, updated_at';
 let packSeen = '';          // count and newest change of the pack in QUESTIONS
@@ -167,16 +166,6 @@ function boardOf(r){
   if(r.adult) b.adult = true;
   if(r.fm) b.fm = true;
   return b;
-}
-
-function loadBankFile(bank){
-  return new Promise((ok, fail) => {
-    const s = document.createElement('script');
-    s.src = bank.file;
-    s.onload = () => ok(bank.id);
-    s.onerror = () => fail(new Error('could not load ' + bank.file));
-    document.head.appendChild(s);
-  });
 }
 
 function fetchPack(id, wait){
@@ -196,13 +185,11 @@ function loadBank(id){
     } else {
       try { rows = JSON.parse(localStorage.getItem(PACK_KEY + bank.id) || 'null'); } catch (err) { rows = null; }
     }
-    if(Array.isArray(rows) && rows.length){
-      registerBank(bank.id, rows.map(boardOf));
-      packSeen = packSig(rows);
-      return bank.id;
-    }
-    packSeen = '';
-    return loadBankFile(bank);
+    if(!Array.isArray(rows) || !rows.length) throw new Error('could not load the ' + bank.label + ' pack');
+    registerBank(bank.id, rows.map(boardOf));
+    bank.count = rows.length;          // the language picker shows it
+    packSeen = packSig(rows);
+    return bank.id;
   });
 }
 

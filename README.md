@@ -127,8 +127,8 @@ card with its facts, the help link, the host's line and the two optional name
 boxes; names typed there show on the TV card as they are typed, without
 replaying its entrance, and **Play Fast Money** moves on to Player 1.
 
-- **Which boards suit it.** A board is marked for Fast Money by hand with
-  `fm: true` in its pack: boards most people answer in a word, such as a
+- **Which boards suit it.** A board is marked for Fast Money by hand,
+  with **Good for Fast Money** in /admin (the `fm` column of `public.boards`): boards most people answer in a word, such as a
   number, a time or a word that finishes the phrase. `fmGood()` in `game.js`
   reads the mark (cheeky and custom boards never pass), and
   `tools/validate-bank.js` warns when a marked board's top answer is under 30.
@@ -349,20 +349,17 @@ read the table; only `admin_save_board()` writes it, and it checks
 
 `loadBank()` in `game.js` loads a pack from the database each time the host
 page opens and keeps the copy on the phone. If the database is slow (over 4
-seconds) or out of reach, the phone plays its saved copy, and a phone that has
-never had one loads the pack file. Signing in, and opening a game to edit,
+seconds) or out of reach, the phone plays its saved copy; a phone with no copy
+and no connection can't load a pack (it couldn't reach the TV either, since
+pairing runs through Supabase too). Signing in, and opening a game to edit,
 ask the database whether the pack changed and reload it if so, so **Another
 board** and **Browse questions** always offer the latest boards. Games already
 made keep the boards they were saved with.
 
-`bank-fil.js` and `bank-en.js` are the database's copy in the repo: the
-fallback above, and a record of every board in version control.
-`.github/workflows/sync-packs.yml` runs `tools/sync-packs.js` four times an
-hour (and on demand from the Actions tab). It rewrites each file from the
-database, keeping the file's opening comment, runs `tools/validate-bank.js`,
-and commits to `main` if anything changed. **New or changed boards go in the
-database**, not the files: the next sync overwrites a hand edit to a pack
-file.
+There are no pack files: the database is the only copy, so a board changed by
+mistake can't be restored from the repo. `tools/validate-bank.js` runs the
+game's matcher over every board in the database and reports aliases that sit
+on two answers, points that don't add to 100, and so on.
 
 ## Deploying
 

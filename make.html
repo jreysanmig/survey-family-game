@@ -560,7 +560,7 @@ function showCopy(){
   $('copySearch').value = '';
   paintCopyPacks();
   paintCopyList();
-  // the bank is its own file; repaint once it is here
+  // the pack comes from the database; repaint once it is here
   loadBank(currentBank()).then(()=>{ paintCopyPacks(); paintCopyList(); }).catch(()=>{});
   $('copySearch').focus();
 }
