@@ -1861,17 +1861,16 @@ registerBank('en', [
       {t:"Phone cases", p:12, a:["phone cases","a phone case","nail polish","lipstick","makeup","water bottles","hair ties","bags","handbags","toothbrushes"]}
     ]
   },
-{
+  {
     q: "Name a female Disney character a Disney-loving mom would name her daughter", c: "culture",
     answers: [
-      {t:"Ariel", p:24, a:["ariel","arielle","ariella","the little mermaid","little mermaid"]},
-      {t:"Belle", p:20, a:["belle","bell","bella","beauty and the beast"]},
-      {t:"Aurora", p:15, a:["aurora","rora","sleeping beauty","briar rose"]},
-      {t:"Jasmine", p:13, a:["jasmine","jazmine","jas","jasmin","aladdin"]},
-      {t:"Elsa", p:10, a:["elsa","elsie"]},
-      {t:"Anna", p:7, a:["anna","ana","annie"]},
-      {t:"Moana", p:6, a:["moana","moanna"]},
-      {t:"Tiana", p:5, a:["tiana","tianna","the princess and the frog","princess and the frog"]}
+      {t:"Ariel", p:36, a:["ariel","arielle","ariella","arial","the little mermaid","little mermaid"]},
+      {t:"Belle", p:19, a:["belle","bell","bella","beauty and the beast"]},
+      {t:"Elsa", p:18, a:["elsa","elsie","frozen"]},
+      {t:"Cinderella", p:8, a:["cinderella","cindarella","cinderela","cinders","cindy"]},
+      {t:"Aurora", p:7, a:["aurora","rora","sleeping beauty","briar rose"]},
+      {t:"Daisy", p:6, a:["daisy","dasiy","daisy duck","daizy"]},
+      {t:"Minnie", p:6, a:["minnie","minnie mouse","minni","minie","mini mouse"]}
     ]
   }
 ]);
