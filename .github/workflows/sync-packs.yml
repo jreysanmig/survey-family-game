@@ -1,7 +1,7 @@
-# Copies board edits saved on /admin into the pack files and commits them, so
-# bank-*.js always catch up with the database. Host phones already play the
-# edits from the database; this keeps the files the source of truth.
-name: Bake board edits into the packs
+# Rewrites the pack files from the database (public.boards), where /admin
+# edits boards and host phones load them from, and commits what changed. The
+# files are the fallback a phone uses when it can't reach the database.
+name: Sync the pack files from the database
 
 on:
   schedule:
@@ -12,19 +12,19 @@ permissions:
   contents: write
 
 concurrency:
-  group: bake-edits
+  group: sync-packs
   cancel-in-progress: false
 
 jobs:
-  bake:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Write the edits into the pack files
-        run: node tools/bake-edits.js
+      - name: Write the pack files from the database
+        run: node tools/sync-packs.js
       - name: Check the packs
         run: node tools/validate-bank.js
       - name: Commit what changed
@@ -33,5 +33,5 @@ jobs:
           git config user.name "survey-family-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bank-*.js
-          git commit -m "Packs: board edits from /admin"
+          git commit -m "Packs: sync from the database"
           git push

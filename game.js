@@ -145,10 +145,31 @@ function rememberBank(id, at, keep){
 }
 
 /* Resolves once QUESTIONS holds that pack. Calling it for the pack already
-   loaded does nothing, so it is safe to call on every screen that needs one. */
-function loadBank(id){
-  const bank = bankOf(id);
-  if(loadedBank === bank.id) return Promise.resolve(bank.id);
+   loaded does nothing, so it is safe to call on every screen that needs one.
+
+   The boards live in the database (public.boards), which the owner edits
+   from /admin, so a phone loads them from there each time. It keeps the last
+   copy it got, for when the database is slow or out of reach, and the pack
+   file shipped with the site (bank-*.js, rewritten from the database by a
+   scheduled job) is the last resort for a phone that has never had one. */
+const PACK_KEY = 'sfg-pack-';
+const PACK_COLS = 'id, q, c, adult, fm, answers, updated_at';
+let packSeen = '';          // count and newest change of the pack in QUESTIONS
+
+function packSig(rows){
+  return rows.length + '|' + rows.reduce((m, r) => r.updated_at > m ? r.updated_at : m, '');
+}
+
+// a database row in the shape the game reads
+function boardOf(r){
+  const b = { id: r.id, q: r.q, c: r.c || 'everyday',
+    answers: (r.answers || []).map(a => ({ t: String(a.t), p: Number(a.p) || 0, a: Array.isArray(a.a) ? a.a.map(String) : [] })) };
+  if(r.adult) b.adult = true;
+  if(r.fm) b.fm = true;
+  return b;
+}
+
+function loadBankFile(bank){
   return new Promise((ok, fail) => {
     const s = document.createElement('script');
     s.src = bank.file;
@@ -158,64 +179,47 @@ function loadBank(id){
   });
 }
 
-
-/* ---- the owner's board edits ----
-   The owner fixes boards from /admin without a deploy. Each edit is a row in
-   board_edits keyed by the question as the pack file has it, and it replaces
-   that board's question, Fast Money mark and answers once the pack loads.
-   The last copy is kept on the phone, so a slow or offline phone still plays
-   the edited boards; a phone that has never seen them plays the file. */
-const EDITS_KEY = 'sf-board-edits-';
-
-// only the fields the editor writes, and only in the shapes the game expects
-function editedBoard(orig, b){
-  if(!b || typeof b.q !== 'string' || !Array.isArray(b.answers) || !b.answers.length) return orig;
-  const answers = b.answers.slice(0, 8).map(x => ({
-    t: String((x && x.t) || '').trim(),
-    p: Math.max(0, Math.min(100, Number(x && x.p) || 0)),
-    a: Array.isArray(x && x.a) ? x.a.map(String).map(v => v.trim()).filter(Boolean) : []
-  })).filter(x => x.t);
-  if(!answers.length) return orig;
-  const out = Object.assign({}, orig, { q: b.q.trim() || orig.q, answers, owner: true });
-  if(b.fm) out.fm = true; else delete out.fm;
-  return out;
+function fetchPack(id, wait){
+  const c = sbClient();
+  if(!c) return Promise.resolve(null);
+  const ask = c.from('boards').select(PACK_COLS).eq('pack', id).order('pos')
+    .then(({ data, error }) => (error || !Array.isArray(data) || !data.length) ? null : data, () => null);
+  return Promise.race([ask, new Promise(ok => setTimeout(() => ok(null), wait || 4000))]);
 }
 
-function applyBoardEdits(rows){
-  (rows || []).forEach(r => {
-    const i = QUESTIONS.findIndex(q => !q.custom && q.q === r.key);
-    if(i >= 0) QUESTIONS[i] = editedBoard(QUESTIONS[i], r.board);
+function loadBank(id){
+  const bank = bankOf(id);
+  if(loadedBank === bank.id) return Promise.resolve(bank.id);
+  return fetchPack(bank.id).then(rows => {
+    if(rows){
+      try { localStorage.setItem(PACK_KEY + bank.id, JSON.stringify(rows)); } catch (err) {}
+    } else {
+      try { rows = JSON.parse(localStorage.getItem(PACK_KEY + bank.id) || 'null'); } catch (err) { rows = null; }
+    }
+    if(Array.isArray(rows) && rows.length){
+      registerBank(bank.id, rows.map(boardOf));
+      packSeen = packSig(rows);
+      return bank.id;
+    }
+    packSeen = '';
+    return loadBankFile(bank);
   });
 }
 
-function fetchBoardEdits(id, wait){
-  const cached = () => { try { return JSON.parse(localStorage.getItem(EDITS_KEY + id) || '[]'); } catch (e) { return []; } };
-  const c = sbClient();
-  if(!c) return Promise.resolve(cached());
-  const ask = c.from('board_edits').select('key, board').eq('pack', id).then(({ data, error }) => {
-    if(error || !Array.isArray(data)) return cached();
-    try { localStorage.setItem(EDITS_KEY + id, JSON.stringify(data)); } catch (e) {}
-    return data;
-  }, cached);
-  return Promise.race([ask, new Promise(ok => setTimeout(() => ok(cached()), wait || 2500))]);
+/* Resolves true when the pack in the database has changed since this phone
+   loaded it, so the caller can load it again. Asks for one row and a count,
+   not the whole pack. */
+function packChanged(){
+  const id = loadedBank, c = sbClient();
+  if(!id || !c) return Promise.resolve(false);
+  return c.from('boards').select('updated_at', { count: 'exact' }).eq('pack', id)
+    .order('updated_at', { ascending: false }).limit(1)
+    .then(({ data, count, error }) => {
+      if(error || !data || !data.length || loadedBank !== id) return false;
+      return (count + '|' + data[0].updated_at) !== packSeen;
+    }, () => false);
 }
 
-// loads the pack, then lays the owner's edits over it
-let editsSeen = '';
-function loadBankEdited(id){
-  return loadBank(id).then(got => fetchBoardEdits(bankOf(got).id).then(rows => {
-    if(loadedBank === bankOf(got).id){ applyBoardEdits(rows); editsSeen = JSON.stringify(rows || []); }
-    return got;
-  }));
-}
-
-/* Resolves true when the owner has saved edits since this pack loaded, so the
-   caller can load the pack again and pick them up. */
-function boardEditsChanged(){
-  if(!loadedBank) return Promise.resolve(false);
-  const id = loadedBank;
-  return fetchBoardEdits(id, 8000).then(rows => loadedBank === id && JSON.stringify(rows || []) !== editsSeen);
-}
 
 /* ---- answer matching ---- */
 

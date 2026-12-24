@@ -2353,7 +2353,7 @@ function loadPacks(){
    host's packs and learned wording go on top of it afterwards and again
    whenever the pack changes. */
 function useBank(id){
-  return loadBankEdited(id).then(got => {
+  return loadBank(id).then(got => {
     loadPacks();
     loadAliases();
     return got;
@@ -2371,6 +2371,7 @@ if(typeof Host !== 'undefined'){
     if(u) tidyUrl();                      // the session is in hand; lose the tokens
     if(u && role === 'host' && !$('gate').hidden) startHost();
     if(!u) return;
+    freshenEdits();                       // each sign-in gets the owner's latest boards
     Host.sync().then(r => {
       if(!r || !r.ok) return;
       for(let i = QUESTIONS.length - 1; i >= 0; i--)
@@ -3136,15 +3137,15 @@ function seedRound(used, i){
 
 /* step 0 is the game itself, steps 1..n are its rounds, and the last is the
    review. */
-/* The owner may have fixed boards since this pack loaded. A game being opened
-   keeps its own copies of its boards, so only what is drawn from now on
+/* The owner may have changed boards since this pack loaded. A game being
+   opened keeps its own copies of its boards, so only what is drawn from now on
    (Another board, Browse questions) changes: the pack reloads quietly. */
 function freshenEdits(){
-  boardEditsChanged().then(changed => {
+  packChanged().then(changed => {
     if(!changed) return;
     const id = loadedBank;
     loadedBank = null;
-    useBank(id);
+    useBank(id).then(got => { if(got && !$('list').hidden){ paintChips(); paintList(); } });
   });
 }
 

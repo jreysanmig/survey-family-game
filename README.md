@@ -339,22 +339,30 @@ to edit it, × to remove it. Save refuses an alias that sits on two answers or
 that the matcher would send to a different answer, the same rules as
 `tools/validate-bank.js`.
 
-Saving writes to the database and, soon after, to the pack files. Each edit
-is a row in `public.board_edits`, keyed by the pack and the question as the
-file has it. Anyone may read the table; only `admin_save_board()` writes it,
-and it checks `private.is_admin()`. After a pack loads, `loadBankEdited()` in
-`game.js` lays the rows over it and keeps a copy on the phone, so an offline
-phone still plays the last edits it saw. Opening a game to edit checks for new
-edits and reloads the pack if there are any, so **Another board** and **Browse
-questions** offer the edited boards. Games already made keep the boards they
-were saved with.
+### Where the boards live
 
-`.github/workflows/bake-edits.yml` runs `tools/bake-edits.js` four times an
-hour (and on demand from the Actions tab): it rewrites each edited board in
-`bank-*.js`, keeping its category and cheeky mark, runs
-`tools/validate-bank.js`, and commits to `main` if anything changed, which
-Vercel then deploys. A row whose question was renamed no longer matches a
-board once it is baked, and is left alone.
+Every board is a row in `public.boards` (pack, order, question, category,
+cheeky and Fast Money marks, answers with points and aliases). It is the one
+source: host phones load their pack from it, and /admin edits it. Anyone may
+read the table; only `admin_save_board()` writes it, and it checks
+`private.is_admin()` and that the points add to 100.
+
+`loadBank()` in `game.js` loads a pack from the database each time the host
+page opens and keeps the copy on the phone. If the database is slow (over 4
+seconds) or out of reach, the phone plays its saved copy, and a phone that has
+never had one loads the pack file. Signing in, and opening a game to edit,
+ask the database whether the pack changed and reload it if so, so **Another
+board** and **Browse questions** always offer the latest boards. Games already
+made keep the boards they were saved with.
+
+`bank-fil.js` and `bank-en.js` are the database's copy in the repo: the
+fallback above, and a record of every board in version control.
+`.github/workflows/sync-packs.yml` runs `tools/sync-packs.js` four times an
+hour (and on demand from the Actions tab). It rewrites each file from the
+database, keeping the file's opening comment, runs `tools/validate-bank.js`,
+and commits to `main` if anything changed. **New or changed boards go in the
+database**, not the files: the next sync overwrites a hand edit to a pack
+file.
 
 ## Deploying
 

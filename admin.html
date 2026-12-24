@@ -199,7 +199,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <button type="button" id="eCancel">Cancel</button>
     <button type="button" class="go" id="eSave">Save</button>
   </div>
-  <p class="muted" style="margin-top:18px">Saving changes the board in the database at once and in the pack file within the hour. Hosts get it from Another board and Browse questions; games already made keep the board they had.</p>
+  <p class="muted" style="margin-top:18px">Saving changes the board for every host at once: new games, Another board and Browse questions use it. Games already made keep the board they had.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -263,24 +263,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   });
 
   /* ---- boards ----
-     The packs are files; orig holds each board as its file has it, and edits
-     the owner's saved changes from board_edits, by that original question. */
-  const orig = {}, edits = {};
+     The boards come straight from public.boards, the source every host phone
+     loads; saving writes there through admin_save_board. */
+  const packs = {};
   let pack = 'fil', filter = 'all', cur = null, work = null;
 
   const clone = o => JSON.parse(JSON.stringify(o));
-  const shown = q => edits[pack][q.q] ? Object.assign({}, q, edits[pack][q.q]) : q;
 
   async function loadPack(id){
-    if(!orig[id]){
-      await loadBank(id);
-      orig[id] = clone(QUESTIONS);
-    }
-    const c = sbClient();
-    const { data, error } = await c.from('board_edits').select('key, board').eq('pack', id);
+    const { data, error } = await sbClient().from('boards')
+      .select('id, pos, q, c, adult, fm, answers, edited_at').eq('pack', id).order('pos');
     if(error) throw new Error(error.message);
-    edits[id] = {};
-    (data || []).forEach(r => { edits[id][r.key] = r.board; });
+    packs[id] = data || [];
   }
 
   async function openBoards(){
@@ -293,17 +287,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
   function paintBoards(){
     $('bPack').innerHTML = BANKS.map(b => '<button type="button" data-id="' + b.id + '" aria-pressed="' + (b.id === pack) + '">' + esc(b.label) + '</button>').join('');
-    const nEd = Object.keys(edits[pack]).length;
+    const list = packs[pack];
+    const nEd = list.filter(q => q.edited_at).length;
     $('bFilter').innerHTML = [['all','All'],['fm','Fast Money'],['ed','Edited (' + nEd + ')']].map(([k, l]) =>
       '<button type="button" data-f="' + k + '" aria-pressed="' + (k === filter) + '">' + l + '</button>').join('');
     const term = norm($('bSearch').value);
-    const rows = orig[pack].map((q, i) => ({ q: shown(q), key: q.q, i })).filter(({ q, key }) =>
-      (filter === 'all' || (filter === 'fm' ? q.fm && !q.adult : !!edits[pack][key])) &&
+    const rows = list.map((q, i) => ({ q, i })).filter(({ q }) =>
+      (filter === 'all' || (filter === 'fm' ? q.fm && !q.adult : !!q.edited_at)) &&
       (!term || norm(q.q).includes(term) || q.answers.some(a => [a.t, ...(a.a || [])].some(w => norm(w).includes(term)))));
-    $('bCount').textContent = rows.length + ' of ' + orig[pack].length + ' boards';
-    $('bList').innerHTML = rows.map(({ q, key, i }) =>
+    $('bCount').textContent = rows.length + ' of ' + list.length + ' boards';
+    $('bList').innerHTML = rows.map(({ q, i }) =>
       '<li><button type="button" data-i="' + i + '">' +
-      (edits[pack][key] ? '<span class="tag ed">Edited</span>' : '') +
+      (q.edited_at ? '<span class="tag ed">Edited</span>' : '') +
       (q.fm && !q.adult ? '<span class="tag fm">FM</span>' : '') +
       '<span class="tag">' + esc(q.c) + '</span><span class="q">' + esc(q.q) + '</span></button></li>').join('')
       || '<li class="muted">No boards match.</li>';
@@ -329,12 +324,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   function enote(text, kind){ $('eNote').textContent = text || ''; $('eNote').className = 'wiznote' + (kind ? ' ' + kind : ''); }
 
   function openEditor(i){
-    const q = orig[pack][i];
-    cur = { key: q.q, i };
-    const b = shown(q);
+    const b = packs[pack][i];
+    cur = { id: b.id, i };
     work = { q: b.q, fm: !!b.fm, answers: clone(b.answers).map(a => ({ t: a.t, p: a.p, a: a.a || [] })) };
     openAl = new Set();
-    $('eOf').textContent = bankOf(pack).label + ' · ' + q.c;
+    $('eOf').textContent = bankOf(pack).label + ' · ' + b.c;
     $('eQ').value = work.q;
     $('eFm').checked = work.fm;
     paintRows();
@@ -464,12 +458,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     if(bad.length){ enote('Fix first: ' + bad.slice(0, 3).join('; ') + (bad.length > 3 ? ' (and ' + (bad.length - 3) + ' more)' : '') + '.', 'warn'); return; }
     r.answers.sort((x, y) => y.p - x.p);
     $('eSave').disabled = true; enote('Saving…');
-    const res = await rpc('admin_save_board', { p_pack: pack, p_key: cur.key, p_board: r });
+    const res = await rpc('admin_save_board', { p_id: cur.id, p_board: r });
     $('eSave').disabled = false;
     if(res.error){ enote('Could not save (' + res.error + ').', 'warn'); return; }
-    edits[pack][cur.key] = r;
+    Object.assign(packs[pack][cur.i], { q: r.q, fm: r.fm, answers: r.answers, edited_at: new Date().toISOString() });
     openEditor(cur.i);
-    enote('Saved. Hosts get it now; the pack file catches up within the hour.', 'ok');
+    enote('Saved. It is live for hosts now.', 'ok');
   });
 
 
