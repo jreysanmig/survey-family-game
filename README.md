@@ -133,9 +133,9 @@ replaying its entrance, and **Play Fast Money** moves on to Player 1.
   pass). A new game's five Fast Money questions are drawn from those, from
   different categories where it can; a pack with too few falls back to its
   strongest boards (top answer, then the top three). Those boards are kept out
-  of the default rounds and the rounds' **Another board**. In the picker they
-  carry an **FM** tag with the top answer's points, and a **Fast Money** chip
-  shows only them; choosing a board for Fast Money opens on that chip.
+  of the default rounds and the rounds' **Another board**. In the picker a
+  **Fast Money** chip shows only them; choosing a board for Fast Money opens on
+  that chip.
 - Two players from the team answer the same five questions. Their combined
   total wins at the target.
 - **Read first.** Each turn opens with the clock stopped and everything dimmed

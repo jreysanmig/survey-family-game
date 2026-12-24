@@ -74,9 +74,6 @@ function fmStrength(q){
   const p = ((q && q.answers) || []).map(x => Number(x.p) || 0).sort((a, b) => b - a);
   return (p[0] || 0) * 100 + (p[0] || 0) + (p[1] || 0) + (p[2] || 0);
 }
-function fmTop(q){
-  return Math.max(0, ...((q && q.answers) || []).map(x => Number(x.p) || 0));
-}
 
 /* ---- the question banks ----
    A bank is a separate file so the TV, which never reads a question, does not
