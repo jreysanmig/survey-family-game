@@ -1067,14 +1067,14 @@ registerBank('fil', [
       {t:"Barbecue", p:12, a:["barbecue","bbq","barbeque","isaw","inihaw","pork bbq","chicken bbq","sticks","stick","satti","betamax","adidas","grilled"]},
       {t:"Pizza", p:10, a:["pizza","slice","pizza slice","burger","sandwich","hotdog","hot dog","taco","shawarma","hamburger"]},
       {t:"Chips", p:10, a:["chips","potato chips","chichirya","sitsirya","junk food","piattos","nova","pringles","lays","chippy","oishi","nachos","crackers"]},
-      {t:"Mais o saging", p:8, a:["mais","corn","sweet corn","saging","banana","prutas","fruit","mangga","mango","boiled corn","nilagang mais","kamote","balut"]}
+      {t:"Fruits", p:8, a:["fruits","fruit","prutas","saging","banana","mangga","mango","lansones","rambutan","ubas","grapes","pakwan","watermelon","mansanas","apple","dalandan","orange","pinya","pineapple","manggang hilaw","santol","duhat"]}
     ]
   },
   {
     q: "Magbigay ng ulam na laging may sabaw", c: "food", fm: true,
     answers: [
       {t:"Sinigang", p:38, a:["sinigang","sinigang na baboy","sinigang na hipon","sinigang na isda","sinigang na baka","sinampalukan"]},
-      {t:"Nilaga", p:27, a:["nilaga","nilagang baboy","nilagang baka","bulalo","pochero","puchero","beef soup","nilagang manok"]},
+      {t:"Bulalo", p:27, a:["bulalo","nilaga","nilagang baboy","nilagang baka","pochero","puchero","beef soup","nilagang manok"]},
       {t:"Tinola", p:21, a:["tinola","tinolang manok","chicken tinola","tinolang isda","halang halang"]},
       {t:"Sopas o mami", p:14, a:["sopas","soup","mami","lomi","macaroni soup","chicken sopas","batchoy","noodle soup","arroz caldo","lugaw","goto","miswa"]}
     ]
