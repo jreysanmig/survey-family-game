@@ -93,7 +93,7 @@ function fmTop(q){
 const BANKS = [
   { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 138,
     where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
-  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 159 }
+  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 173 }
 ];
 const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];

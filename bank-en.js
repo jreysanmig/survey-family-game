@@ -1860,5 +1860,163 @@ registerBank('en', [
       {t:"Towels", p:14, a:["towels","sheets","linen","cushions","blankets","mugs","plates","containers"]},
       {t:"Phone cases", p:12, a:["phone cases","a phone case","nail polish","lipstick","makeup","water bottles","hair ties","bags","handbags","toothbrushes"]}
     ]
+  },
+
+  /* Fast Money boards: one answer most people say, the top three holding most
+     of the board, short enough to say at speed. fmGood() in game.js passes
+     each of them. */
+  {
+    q: "Name something people put on toast", c: "food",
+    answers: [
+      {t:"Butter", p:39, a:["butter","margarine","marg","spread","buttered"]},
+      {t:"Jam", p:23, a:["jam","jelly","strawberry jam","marmalade","preserves","conserve"]},
+      {t:"Peanut butter", p:14, a:["peanut butter","pb","nut butter","crunchy peanut butter"]},
+      {t:"Avocado", p:10, a:["avocado","avo","smashed avo","guacamole"]},
+      {t:"Vegemite", p:8, a:["vegemite","marmite","yeast spread"]},
+      {t:"Honey", p:6, a:["honey","golden syrup","syrup"]}
+    ]
+  },
+  {
+    q: "Name something people eat at the movies", c: "food",
+    answers: [
+      {t:"Popcorn", p:53, a:["popcorn","pop corn","buttered popcorn","caramel popcorn"]},
+      {t:"Lollies", p:17, a:["lollies","lolly","candy","sweets","gummies","pick and mix","jelly beans"]},
+      {t:"Chocolate", p:12, a:["chocolate","choc","choc top","chocolate bar","maltesers","m&ms"]},
+      {t:"Nachos", p:8, a:["nachos","corn chips","chips","crisps"]},
+      {t:"Ice cream", p:6, a:["ice cream","icecream","ice-cream","gelato","sundae"]},
+      {t:"Hot dog", p:4, a:["hot dog","hotdog","hot dogs","frankfurt"]}
+    ]
+  },
+  {
+    q: "Name something people do as soon as they wake up", c: "everyday",
+    answers: [
+      {t:"Check phone", p:35, a:["phone","check my phone","check the phone","look at phone","scroll","social media","check messages","instagram"]},
+      {t:"Go to toilet", p:21, a:["toilet","go to the toilet","bathroom","go to the bathroom","pee","wee","loo"]},
+      {t:"Brush teeth", p:15, a:["brush teeth","brush my teeth","teeth","clean teeth","toothbrush"]},
+      {t:"Make coffee", p:13, a:["coffee","make a coffee","drink coffee","tea","cuppa","make tea","kettle"]},
+      {t:"Shower", p:10, a:["shower","have a shower","take a shower","wash","bath"]},
+      {t:"Stretch", p:6, a:["stretch","stretching","yawn","yoga"]}
+    ]
+  },
+  {
+    q: "Name a chore kids get paid for", c: "family",
+    answers: [
+      {t:"Washing the car", p:32, a:["car","wash the car","washing the car","car wash","clean the car"]},
+      {t:"Mowing the lawn", p:23, a:["lawn","mow the lawn","mowing","mowing the lawn","cut the grass","grass","yard work"]},
+      {t:"Doing dishes", p:17, a:["dishes","wash the dishes","washing up","washing dishes","dishwasher","doing the dishes"]},
+      {t:"Cleaning their room", p:12, a:["room","clean their room","cleaning their room","tidy room","tidying","clean my room","bedroom"]},
+      {t:"Taking out rubbish", p:10, a:["rubbish","trash","garbage","bins","take out the bins","take out the trash","bin"]},
+      {t:"Walking the dog", p:6, a:["dog","walk the dog","walking the dog","dog walking","feed the dog","pets"]}
+    ]
+  },
+  {
+    q: "Name something you'd find on an office desk", c: "work",
+    answers: [
+      {t:"Computer", p:39, a:["computer","laptop","pc","monitor","screen","keyboard","mouse"]},
+      {t:"Phone", p:17, a:["phone","telephone","mobile","desk phone"]},
+      {t:"Coffee mug", p:15, a:["mug","coffee mug","cup","coffee","coffee cup","tea"]},
+      {t:"Pens", p:13, a:["pen","pens","pencil","pencils","pen holder","stationery"]},
+      {t:"Stapler", p:9, a:["stapler","staples","paper clips","hole punch","sticky tape"]},
+      {t:"Photo frame", p:7, a:["photo","photos","photo frame","picture","family photo","frame"]}
+    ]
+  },
+  {
+    q: "Name a job that comes with a uniform", c: "work",
+    answers: [
+      {t:"Police officer", p:33, a:["police","police officer","cop","policeman","policewoman","officer"]},
+      {t:"Nurse", p:21, a:["nurse","nurses","doctor","medic","paramedic","healthcare"]},
+      {t:"Firefighter", p:17, a:["firefighter","fireman","firemen","fire fighter","fire brigade"]},
+      {t:"Soldier", p:13, a:["soldier","army","military","navy","air force","defence"]},
+      {t:"Pilot", p:9, a:["pilot","flight attendant","air hostess","cabin crew","steward"]},
+      {t:"Chef", p:7, a:["chef","cook","waiter","waitress","fast food"]}
+    ]
+  },
+  {
+    q: "Name something people save up for", c: "money",
+    answers: [
+      {t:"Holiday", p:35, a:["holiday","holidays","vacation","trip","travel","overseas trip"]},
+      {t:"House", p:23, a:["house","home","deposit","house deposit","property","apartment","unit"]},
+      {t:"Car", p:19, a:["car","new car","a car","vehicle","ute"]},
+      {t:"Wedding", p:11, a:["wedding","engagement ring","ring","honeymoon"]},
+      {t:"New phone", p:7, a:["phone","new phone","iphone","laptop","gadget","tv"]},
+      {t:"Retirement", p:5, a:["retirement","retire","super","pension","rainy day","emergency fund"]}
+    ]
+  },
+  {
+    q: "Name something people buy every week", c: "money",
+    answers: [
+      {t:"Groceries", p:38, a:["groceries","food","shopping","milk","bread","the weekly shop","supermarket"]},
+      {t:"Petrol", p:22, a:["petrol","gas","fuel","diesel"]},
+      {t:"Coffee", p:16, a:["coffee","coffees","takeaway coffee","latte","flat white"]},
+      {t:"Lotto ticket", p:10, a:["lotto","lottery","lotto ticket","scratchies","scratch card","tickets"]},
+      {t:"Takeaway", p:9, a:["takeaway","take out","takeout","pizza","fast food","uber eats","delivery"]},
+      {t:"Flowers", p:5, a:["flowers","flower","bouquet","plants"]}
+    ]
+  },
+  {
+    q: "Name something you take camping", c: "outdoors",
+    answers: [
+      {t:"Tent", p:41, a:["tent","tents","swag","shelter"]},
+      {t:"Sleeping bag", p:19, a:["sleeping bag","sleeping bags","pillow","blanket","mattress","air mattress"]},
+      {t:"Torch", p:13, a:["torch","flashlight","lantern","head torch","light"]},
+      {t:"Food", p:11, a:["food","snacks","marshmallows","sausages","water"]},
+      {t:"Esky", p:9, a:["esky","cooler","chilly bin","ice box","cool box"]},
+      {t:"Matches", p:7, a:["matches","lighter","firewood","fire starter","wood"]}
+    ]
+  },
+  {
+    q: "Name an animal you'd see at the zoo", c: "outdoors",
+    answers: [
+      {t:"Lion", p:35, a:["lion","lions","lioness"]},
+      {t:"Monkey", p:21, a:["monkey","monkeys","ape","apes","gorilla","chimp","chimpanzee","orangutan","baboon"]},
+      {t:"Elephant", p:17, a:["elephant","elephants"]},
+      {t:"Giraffe", p:13, a:["giraffe","giraffes"]},
+      {t:"Tiger", p:9, a:["tiger","tigers"]},
+      {t:"Penguin", p:5, a:["penguin","penguins"]}
+    ]
+  },
+  {
+    q: "Name something with a screen", c: "everyday",
+    answers: [
+      {t:"Phone", p:41, a:["phone","mobile","cell phone","smartphone","iphone"]},
+      {t:"TV", p:26, a:["tv","television","telly","smart tv"]},
+      {t:"Laptop", p:16, a:["laptop","computer","pc","monitor","desktop"]},
+      {t:"Tablet", p:8, a:["tablet","ipad","kindle","e-reader"]},
+      {t:"Smartwatch", p:6, a:["smartwatch","watch","apple watch","fitbit"]},
+      {t:"Microwave", p:3, a:["microwave","oven","fridge","car","atm","game console"]}
+    ]
+  },
+  {
+    q: "Name something babies do all day", c: "family",
+    answers: [
+      {t:"Sleep", p:39, a:["sleep","sleeping","nap","naps","napping"]},
+      {t:"Cry", p:25, a:["cry","crying","scream","screaming","whinge"]},
+      {t:"Eat", p:15, a:["eat","eating","feed","feeding","drink milk","milk","breastfeed"]},
+      {t:"Poop", p:12, a:["poop","poo","dirty nappy","nappy","diaper","pee","wee"]},
+      {t:"Laugh", p:5, a:["laugh","laughing","smile","smiling","giggle","coo"]},
+      {t:"Crawl", p:4, a:["crawl","crawling","play","roll","kick"]}
+    ]
+  },
+  {
+    q: "Name a superhero", c: "culture",
+    answers: [
+      {t:"Superman", p:35, a:["superman","super man","clark kent"]},
+      {t:"Spider-Man", p:25, a:["spiderman","spider-man","spider man","peter parker"]},
+      {t:"Batman", p:21, a:["batman","bat man","bruce wayne"]},
+      {t:"Wonder Woman", p:8, a:["wonder woman","wonderwoman"]},
+      {t:"Iron Man", p:7, a:["iron man","ironman","tony stark"]},
+      {t:"Hulk", p:4, a:["hulk","the hulk","incredible hulk","captain america","thor"]}
+    ]
+  },
+  {
+    q: "Name a Christmas song", c: "culture",
+    answers: [
+      {t:"Jingle Bells", p:38, a:["jingle bells","jingle bell","jingle bell rock"]},
+      {t:"Silent Night", p:20, a:["silent night"]},
+      {t:"Last Christmas", p:13, a:["last christmas","wham"]},
+      {t:"Rudolph", p:12, a:["rudolph","rudolph the red nosed reindeer","rudolf","red nosed reindeer"]},
+      {t:"White Christmas", p:10, a:["white christmas","all i want for christmas","all i want for christmas is you","mariah carey"]},
+      {t:"Deck the Halls", p:7, a:["deck the halls","we wish you a merry christmas","joy to the world","o holy night","feliz navidad"]}
+    ]
   }
 ]);
