@@ -54,20 +54,15 @@ const CATEGORIES = [
 ];
 
 /* ---- good for Fast Money ----
-   Fast Money gives a player a few seconds a question and the pair need 200
-   from ten answers, so it wants boards where most people say the same thing:
-   a strong top answer, the top three holding most of the board, and a
-   question and answers short enough to say at speed. fmGood is that test;
-   fmStrength ranks the rest for when a pack has too few that pass. */
-const FM_TOP = 30, FM_MIN_ANSWERS = 5, FM_Q_WORDS = 10, FM_A_WORDS = 3;
-const fmWords = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+   Fast Money gives a player a few seconds a question, so it wants boards most
+   people answer in a word: a number, a time, a word that finishes the phrase.
+   Points alone cannot tell those from "what do you do when..." boards, so the
+   pack marks them by hand with fm: true, and fmGood reads that mark.
+   tools/validate-bank.js warns when a marked board's top answer is under
+   FM_TOP. fmStrength ranks the rest for a pack with too few marked. */
+const FM_TOP = 30;
 function fmGood(q){
-  const a = (q && q.answers) || [];
-  return !!a.length && !q.adult && !q.custom &&
-    a.length >= FM_MIN_ANSWERS &&
-    Math.max(...a.map(x => Number(x.p) || 0)) >= FM_TOP &&
-    fmWords(q.q) <= FM_Q_WORDS &&
-    a.every(x => fmWords(x.t) <= FM_A_WORDS);
+  return !!(q && q.fm && !q.adult && !q.custom && q.answers && q.answers.length);
 }
 // the top answer, then the top three, for ordering boards by Fast Money promise
 function fmStrength(q){

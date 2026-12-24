@@ -365,7 +365,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "What's the first drink of the day?", c: "food",
+    q: "What's the first drink of the day?", c: "food", fm: true,
     answers: [
       {t:"Coffee", p:34, a:["a coffee","cup of coffee","latte","flat white","espresso","instant coffee","caffeine","long black","cappuccino"]},
       {t:"Water", p:24, a:["a glass of water","cold water","h2o","tap water","water bottle"]},
@@ -1587,7 +1587,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Which day of the week do people dread?", c: "work",
+    q: "Which day of the week do people dread?", c: "work", fm: true,
     answers: [
       {t:"Monday", p:45, a:["monday","mondays","mon","the start of the week"]},
       {t:"Sunday", p:20, a:["sunday","sundays","sunday night","sunday evening","the sunday scaries"]},
@@ -1866,7 +1866,7 @@ registerBank('en', [
      of the board, short enough to say at speed. fmGood() in game.js passes
      each of them. */
   {
-    q: "Name something people put on toast", c: "food",
+    q: "Name something people put on toast", c: "food", fm: true,
     answers: [
       {t:"Butter", p:39, a:["butter","margarine","marg","spread","buttered"]},
       {t:"Jam", p:23, a:["jam","jelly","strawberry jam","marmalade","preserves","conserve"]},
@@ -1877,7 +1877,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something people eat at the movies", c: "food",
+    q: "Name something people eat at the movies", c: "food", fm: true,
     answers: [
       {t:"Popcorn", p:53, a:["popcorn","pop corn","buttered popcorn","caramel popcorn"]},
       {t:"Lollies", p:17, a:["lollies","lolly","candy","sweets","gummies","pick and mix","jelly beans"]},
@@ -1888,7 +1888,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something people do as soon as they wake up", c: "everyday",
+    q: "Name something people do as soon as they wake up", c: "everyday", fm: true,
     answers: [
       {t:"Check phone", p:35, a:["phone","check my phone","check the phone","look at phone","scroll","social media","check messages","instagram"]},
       {t:"Go to toilet", p:21, a:["toilet","go to the toilet","bathroom","go to the bathroom","pee","wee","loo"]},
@@ -1899,7 +1899,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a chore kids get paid for", c: "family",
+    q: "Name a chore kids get paid for", c: "family", fm: true,
     answers: [
       {t:"Washing the car", p:32, a:["car","wash the car","washing the car","car wash","clean the car"]},
       {t:"Mowing the lawn", p:23, a:["lawn","mow the lawn","mowing","mowing the lawn","cut the grass","grass","yard work"]},
@@ -1910,7 +1910,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something you'd find on an office desk", c: "work",
+    q: "Name something you'd find on an office desk", c: "work", fm: true,
     answers: [
       {t:"Computer", p:39, a:["computer","laptop","pc","monitor","screen","keyboard","mouse"]},
       {t:"Phone", p:17, a:["phone","telephone","mobile","desk phone"]},
@@ -1921,7 +1921,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a job that comes with a uniform", c: "work",
+    q: "Name a job that comes with a uniform", c: "work", fm: true,
     answers: [
       {t:"Police officer", p:33, a:["police","police officer","cop","policeman","policewoman","officer"]},
       {t:"Nurse", p:21, a:["nurse","nurses","doctor","medic","paramedic","healthcare"]},
@@ -1932,7 +1932,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something people save up for", c: "money",
+    q: "Name something people save up for", c: "money", fm: true,
     answers: [
       {t:"Holiday", p:35, a:["holiday","holidays","vacation","trip","travel","overseas trip"]},
       {t:"House", p:23, a:["house","home","deposit","house deposit","property","apartment","unit"]},
@@ -1943,7 +1943,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something people buy every week", c: "money",
+    q: "Name something people buy every week", c: "money", fm: true,
     answers: [
       {t:"Groceries", p:38, a:["groceries","food","shopping","milk","bread","the weekly shop","supermarket"]},
       {t:"Petrol", p:22, a:["petrol","gas","fuel","diesel"]},
@@ -1954,7 +1954,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something you take camping", c: "outdoors",
+    q: "Name something you take camping", c: "outdoors", fm: true,
     answers: [
       {t:"Tent", p:41, a:["tent","tents","swag","shelter"]},
       {t:"Sleeping bag", p:19, a:["sleeping bag","sleeping bags","pillow","blanket","mattress","air mattress"]},
@@ -1965,7 +1965,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name an animal you'd see at the zoo", c: "outdoors",
+    q: "Name an animal you'd see at the zoo", c: "outdoors", fm: true,
     answers: [
       {t:"Lion", p:35, a:["lion","lions","lioness"]},
       {t:"Monkey", p:21, a:["monkey","monkeys","ape","apes","gorilla","chimp","chimpanzee","orangutan","baboon"]},
@@ -1976,7 +1976,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something with a screen", c: "everyday",
+    q: "Name something with a screen", c: "everyday", fm: true,
     answers: [
       {t:"Phone", p:41, a:["phone","mobile","cell phone","smartphone","iphone"]},
       {t:"TV", p:26, a:["tv","television","telly","smart tv"]},
@@ -1987,7 +1987,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something babies do all day", c: "family",
+    q: "Name something babies do all day", c: "family", fm: true,
     answers: [
       {t:"Sleep", p:39, a:["sleep","sleeping","nap","naps","napping"]},
       {t:"Cry", p:25, a:["cry","crying","scream","screaming","whinge"]},
@@ -1998,7 +1998,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a superhero", c: "culture",
+    q: "Name a superhero", c: "culture", fm: true,
     answers: [
       {t:"Superman", p:35, a:["superman","super man","clark kent"]},
       {t:"Spider-Man", p:25, a:["spiderman","spider-man","spider man","peter parker"]},
@@ -2009,7 +2009,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a Christmas song", c: "culture",
+    q: "Name a Christmas song", c: "culture", fm: true,
     answers: [
       {t:"Jingle Bells", p:38, a:["jingle bells","jingle bell","jingle bell rock"]},
       {t:"Silent Night", p:20, a:["silent night"]},
@@ -2023,7 +2023,7 @@ registerBank('en', [
   /* Quick-answer boards: a number, a time or a word that finishes the
      question, short enough for Fast Money. */
   {
-    q: "How many times do you wear jeans before washing them?", c: "everyday",
+    q: "How many times do you wear jeans before washing them?", c: "everyday", fm: true,
     answers: [
       {t:"3 times", p:30, a:["3", "three", "3 times", "three times"]},
       {t:"5 times", p:20, a:["5", "five", "5 times", "five times"]},
@@ -2034,7 +2034,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "How many hours of sleep do you get a night?", c: "everyday",
+    q: "How many hours of sleep do you get a night?", c: "everyday", fm: true,
     answers: [
       {t:"7 hours", p:32, a:["7", "seven", "7 hours", "7 hrs"]},
       {t:"6 hours", p:26, a:["6", "six", "6 hours", "6 hrs"]},
@@ -2045,7 +2045,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "What time do you eat dinner?", c: "food",
+    q: "What time do you eat dinner?", c: "food", fm: true,
     answers: [
       {t:"6 PM", p:34, a:["6", "six", "6pm", "6 pm", "6 00", "six o clock", "6 o clock"]},
       {t:"7 PM", p:28, a:["7", "seven", "7pm", "7 pm", "7 00", "seven o clock"]},
@@ -2056,7 +2056,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "How many minutes do you spend in the shower?", c: "everyday",
+    q: "How many minutes do you spend in the shower?", c: "everyday", fm: true,
     answers: [
       {t:"10 minutes", p:32, a:["10", "ten", "10 minutes", "10 mins"]},
       {t:"5 minutes", p:20, a:["5", "five", "5 minutes", "5 mins", "under 5", "2", "two", "3", "three", "1", "one"]},
@@ -2067,7 +2067,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "What time do you go to bed on a weekend?", c: "everyday",
+    q: "What time do you go to bed on a weekend?", c: "everyday", fm: true,
     answers: [
       {t:"Midnight", p:34, a:["12", "twelve", "midnight", "12am", "12 am", "12 midnight"]},
       {t:"11 PM", p:22, a:["11", "eleven", "11pm", "11 pm"]},
@@ -2078,7 +2078,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "How many pairs of shoes do you own?", c: "everyday",
+    q: "How many pairs of shoes do you own?", c: "everyday", fm: true,
     answers: [
       {t:"5", p:30, a:["5", "five", "5 pairs"]},
       {t:"3", p:18, a:["3", "three", "3 pairs"]},
@@ -2089,7 +2089,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a word that comes before \"ball\"", c: "culture",
+    q: "Name a word that comes before \"ball\"", c: "culture", fm: true,
     answers: [
       {t:"Basket", p:32, a:["basket", "basketball"]},
       {t:"Foot", p:24, a:["foot", "football", "soccer"]},
@@ -2100,7 +2100,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a fruit that ends in \"berry\"", c: "food",
+    q: "Name a fruit that ends in \"berry\"", c: "food", fm: true,
     answers: [
       {t:"Strawberry", p:38, a:["strawberry", "strawberries", "straw berry"]},
       {t:"Blueberry", p:26, a:["blueberry", "blueberries", "blue berry"]},
@@ -2111,7 +2111,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something that comes before \"cake\"", c: "food",
+    q: "Name something that comes before \"cake\"", c: "food", fm: true,
     answers: [
       {t:"Cheese", p:30, a:["cheese", "cheesecake", "cheese cake"]},
       {t:"Cup", p:22, a:["cup", "cupcake", "cup cake"]},
@@ -2122,7 +2122,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name something that goes after \"ice\"", c: "everyday",
+    q: "Name something that goes after \"ice\"", c: "everyday", fm: true,
     answers: [
       {t:"Cream", p:36, a:["cream", "ice cream", "icecream"]},
       {t:"Cube", p:22, a:["cube", "cubes", "ice cube", "ice cubes"]},
@@ -2133,7 +2133,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a word that comes after \"Christmas\"", c: "culture",
+    q: "Name a word that comes after \"Christmas\"", c: "culture", fm: true,
     answers: [
       {t:"Tree", p:38, a:["tree", "christmas tree", "trees"]},
       {t:"Day", p:20, a:["day", "christmas day"]},
@@ -2144,7 +2144,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a pie flavour", c: "food",
+    q: "Name a pie flavour", c: "food", fm: true,
     answers: [
       {t:"Apple", p:36, a:["apple", "apple pie", "apples"]},
       {t:"Pumpkin", p:18, a:["pumpkin"]},
@@ -2155,7 +2155,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a word that comes before \"room\"", c: "everyday",
+    q: "Name a word that comes before \"room\"", c: "everyday", fm: true,
     answers: [
       {t:"Bed", p:34, a:["bed", "bedroom"]},
       {t:"Bath", p:24, a:["bath", "bathroom"]},
@@ -2166,7 +2166,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a word that comes after \"pop\"", c: "food",
+    q: "Name a word that comes after \"pop\"", c: "food", fm: true,
     answers: [
       {t:"Corn", p:40, a:["corn", "popcorn"]},
       {t:"Star", p:16, a:["star", "popstar", "pop star"]},
@@ -2177,7 +2177,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a word that comes before \"cream\"", c: "food",
+    q: "Name a word that comes before \"cream\"", c: "food", fm: true,
     answers: [
       {t:"Ice", p:42, a:["ice", "ice cream", "icecream"]},
       {t:"Sour", p:18, a:["sour", "sour cream"]},
@@ -2189,7 +2189,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a kind of sauce", c: "food",
+    q: "Name a kind of sauce", c: "food", fm: true,
     answers: [
       {t:"Tomato", p:32, a:["tomato", "tomato sauce", "ketchup", "catsup"]},
       {t:"BBQ", p:22, a:["bbq", "barbecue", "barbeque", "bbq sauce"]},
@@ -2200,7 +2200,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a kind of juice", c: "food",
+    q: "Name a kind of juice", c: "food", fm: true,
     answers: [
       {t:"Orange", p:44, a:["orange", "oj", "orange juice"]},
       {t:"Apple", p:24, a:["apple", "apple juice"]},
@@ -2211,7 +2211,7 @@ registerBank('en', [
     ]
   },
   {
-    q: "Name a type of card", c: "money",
+    q: "Name a type of card", c: "money", fm: true,
     answers: [
       {t:"Credit card", p:30, a:["credit", "credit card"]},
       {t:"Birthday card", p:22, a:["birthday", "birthday card", "christmas card", "greeting card", "thank you card", "get well card"]},

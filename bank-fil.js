@@ -1061,21 +1061,22 @@ registerBank('fil', [
   {
     q: "Magbigay ng pagkain na kinakain gamit ang kamay", c: "food",
     answers: [
-      {t:"Kanin at ulam", p:32, a:["kanin","rice","ulam","kamayan","kumakamay","boodle fight","boodle","bagoong","mangga at bagoong","kanin at isda","sinangag"]},
-      {t:"Fried chicken", p:24, a:["fried chicken","chicken","manok","chickenjoy","jollibee","mcdo","wings","drumstick","pritong manok","inasal","chicken inasal","lechon manok"]},
-      {t:"Barbecue", p:18, a:["barbecue","bbq","barbeque","isaw","inihaw","pork bbq","chicken bbq","sticks","stick","satti","betamax","adidas","grilled"]},
-      {t:"Pizza", p:15, a:["pizza","slice","pizza slice","burger","sandwich","hotdog","hot dog","fries","french fries","taco","shawarma","hamburger"]},
-      {t:"Mais o saging", p:11, a:["mais","corn","sweet corn","saging","banana","prutas","fruit","mangga","mango","boiled corn","nilagang mais","kamote","balut","chips","chichirya"]}
+      {t:"Kanin at ulam", p:26, a:["kanin","rice","ulam","kamayan","kumakamay","boodle fight","boodle","bagoong","mangga at bagoong","kanin at isda","sinangag"]},
+      {t:"Fried chicken", p:20, a:["fried chicken","chicken","manok","chickenjoy","jollibee","wings","drumstick","pritong manok","inasal","chicken inasal","lechon manok"]},
+      {t:"Fries", p:14, a:["fries","french fries","potato fries","mcdo fries","mojos","potato wedges","wedges","kamote fries"]},
+      {t:"Barbecue", p:12, a:["barbecue","bbq","barbeque","isaw","inihaw","pork bbq","chicken bbq","sticks","stick","satti","betamax","adidas","grilled"]},
+      {t:"Pizza", p:10, a:["pizza","slice","pizza slice","burger","sandwich","hotdog","hot dog","taco","shawarma","hamburger"]},
+      {t:"Chips", p:10, a:["chips","potato chips","chichirya","sitsirya","junk food","piattos","nova","pringles","lays","chippy","oishi","nachos","crackers"]},
+      {t:"Mais o saging", p:8, a:["mais","corn","sweet corn","saging","banana","prutas","fruit","mangga","mango","boiled corn","nilagang mais","kamote","balut"]}
     ]
   },
   {
-    q: "Magbigay ng ulam na laging may sabaw", c: "food",
+    q: "Magbigay ng ulam na laging may sabaw", c: "food", fm: true,
     answers: [
-      {t:"Sinigang", p:34, a:["sinigang","sinigang na baboy","sinigang na hipon","sinigang na isda","sinigang na baka","sinampalukan"]},
-      {t:"Nilaga", p:24, a:["nilaga","nilagang baboy","nilagang baka","bulalo","pochero","puchero","beef soup","nilagang manok"]},
-      {t:"Tinola", p:19, a:["tinola","tinolang manok","chicken tinola","tinolang isda","halang halang"]},
-      {t:"Sopas o mami", p:13, a:["sopas","soup","mami","lomi","macaroni soup","chicken sopas","batchoy","noodle soup","arroz caldo","lugaw","goto","miswa"]},
-      {t:"Kare-kare", p:10, a:["kare kare","kare-kare","karekare","kare","peanut sauce","oxtail","pakbet","dinengdeng","law uy","laswa","monggo","ginisang monggo","sinabawang gulay"]}
+      {t:"Sinigang", p:38, a:["sinigang","sinigang na baboy","sinigang na hipon","sinigang na isda","sinigang na baka","sinampalukan"]},
+      {t:"Nilaga", p:27, a:["nilaga","nilagang baboy","nilagang baka","bulalo","pochero","puchero","beef soup","nilagang manok"]},
+      {t:"Tinola", p:21, a:["tinola","tinolang manok","chicken tinola","tinolang isda","halang halang"]},
+      {t:"Sopas o mami", p:14, a:["sopas","soup","mami","lomi","macaroni soup","chicken sopas","batchoy","noodle soup","arroz caldo","lugaw","goto","miswa"]}
     ]
   },
   {
@@ -1089,7 +1090,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Magbigay ng street food", c: "food",
+    q: "Magbigay ng street food", c: "food", fm: true,
     answers: [
       {t:"Fishball", p:30, a:["fishball","fish ball","fishballs","squidball","squid ball","kikiam","kwek kwek","kwek-kwek","tokneneng","chicken ball","bola bola","sauce","manong","isaw na fishball"]},
       {t:"Isaw", p:25, a:["isaw","isaw manok","isaw baboy","intestine","barbecue","bbq","betamax","adidas","helmet","pork barbecue","inihaw","sticks","proven","chicken skin","balunbalunan"]},
@@ -1149,7 +1150,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Magbigay ng gusto mong luto sa itlog", c: "food",
+    q: "Magbigay ng gusto mong luto sa itlog", c: "food", fm: true,
     answers: [
       {t:"Pritong itlog", p:30, a:["prito","pritong itlog","fried","fried egg","sunny side up","sunnyside","bilog","buong itlog","pinirito","sunny side","over easy"]},
       {t:"Scrambled", p:24, a:["scrambled","scrambled egg","iscrambol","binati","binating itlog","beaten","halo halo na itlog","scramble"]},
@@ -1159,7 +1160,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Ilang beses gamitin ang pantalon bago labahan?", c: "everyday",
+    q: "Ilang beses gamitin ang pantalon bago labahan?", c: "everyday", fm: true,
     answers: [
       {t:"Dalawang beses", p:31, a:["dalawa","2","dalawang beses","two","twice","2 beses","two times","dalawa lang"]},
       {t:"Tatlong beses", p:26, a:["tatlo","3","tatlong beses","three","3 beses","three times","thrice","tatlo lang"]},
@@ -1269,7 +1270,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Magbigay ng kulay ng uniform sa eskwela", c: "family",
+    q: "Magbigay ng kulay ng uniform sa eskwela", c: "family", fm: true,
     answers: [
       {t:"Puti", p:32, a:["puti","white","puting blouse","puting polo","white top","maputi"]},
       {t:"Asul", p:26, a:["asul","blue","navy","navy blue","bughaw","dark blue","light blue","royal blue"]},
@@ -1319,7 +1320,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Magbigay ng hayop na alaga sa bahay", c: "family",
+    q: "Magbigay ng hayop na alaga sa bahay", c: "family", fm: true,
     answers: [
       {t:"Aso", p:38, a:["aso","dog","dogs","tuta","puppy","askal","aspin","chihuahua","shih tzu","pitbull","golden retriever","alagang aso"]},
       {t:"Pusa", p:29, a:["pusa","cat","cats","kuting","kitten","puspin","persian","muning","alagang pusa"]},
@@ -1499,7 +1500,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Magbigay ng prutas na nagtatapos sa berry", c: "food",
+    q: "Magbigay ng prutas na nagtatapos sa berry", c: "food", fm: true,
     answers: [
       {t:"Strawberry", p:42, a:["strawberry","strawberries","straw berry","strawbery","strawberi","istrawberi","istroberi","straw"]},
       {t:"Blueberry", p:22, a:["blueberry","blueberries","blue berry","bluberry","bluberi","blueberi"]},
@@ -1513,7 +1514,7 @@ registerBank('fil', [
      question. Most suit Fast Money; Pancit and Trabaho na naka-uniporme are
      spread out for the rounds. */
   {
-    q: "Ilang oras ang tulog mo kada gabi?", c: "everyday",
+    q: "Ilang oras ang tulog mo kada gabi?", c: "everyday", fm: true,
     answers: [
       {t:"8 oras", p:32, a:["8", "8 oras", "8 hours", "8 hrs", "walo", "walong oras", "eight"]},
       {t:"6 oras", p:24, a:["6", "6 oras", "6 hours", "6 hrs", "anim", "anim na oras", "six"]},
@@ -1524,7 +1525,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Anong oras ka gumigising kapag may pasok?", c: "work",
+    q: "Anong oras ka gumigising kapag may pasok?", c: "work", fm: true,
     answers: [
       {t:"5 AM", p:34, a:["5", "5am", "5 am", "5 00", "alas singko", "alas 5", "five"]},
       {t:"6 AM", p:26, a:["6", "6am", "6 am", "6 00", "alas sais", "alas 6", "six"]},
@@ -1535,7 +1536,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Ilang minuto ang 'wait lang, malapit na ako'?", c: "everyday",
+    q: "Ilang minuto ang 'wait lang, malapit na ako'?", c: "everyday", fm: true,
     answers: [
       {t:"30 minuto", p:30, a:["30", "30 minuto", "30 minutes", "30 mins", "trenta", "thirty", "kalahating oras", "half hour"]},
       {t:"15 minuto", p:22, a:["15", "15 minuto", "15 minutes", "15 mins", "kinse", "fifteen"]},
@@ -1546,7 +1547,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Ilang kanin ang kaya mo sa unli rice na restaurant?", c: "food",
+    q: "Ilang kanin ang kaya mo sa unli rice na restaurant?", c: "food", fm: true,
     answers: [
       {t:"3 kanin", p:32, a:["3", "3 kanin", "3 rice", "3 cups", "tatlo", "tatlong kanin", "tatlong cup", "three"]},
       {t:"5 kanin", p:22, a:["5", "5 kanin", "5 rice", "lima", "limang kanin", "five"]},
@@ -1557,7 +1558,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Anong oras ka natutulog kapag walang pasok?", c: "everyday",
+    q: "Anong oras ka natutulog kapag walang pasok?", c: "everyday", fm: true,
     answers: [
       {t:"12 midnight", p:34, a:["12", "12am", "12 am", "12 midnight", "midnight", "hatinggabi", "alas dose", "alas 12", "twelve"]},
       {t:"2 AM", p:22, a:["2", "2am", "2 am", "alas dos", "alas 2", "two"]},
@@ -1568,7 +1569,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Ilang piraso ng lumpia ang kaya mong kainin sa handaan?", c: "food",
+    q: "Ilang piraso ng lumpia ang kaya mong kainin sa handaan?", c: "food", fm: true,
     answers: [
       {t:"10 piraso", p:30, a:["10", "10 piraso", "10 pieces", "sampu", "sampung piraso", "ten"]},
       {t:"5 piraso", p:24, a:["5", "5 piraso", "5 pieces", "lima", "limang piraso", "five"]},
@@ -1579,7 +1580,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Ilang taon ang tamang edad para magka-boyfriend o girlfriend?", c: "family",
+    q: "Ilang taon ang tamang edad para magka-boyfriend o girlfriend?", c: "family", fm: true,
     answers: [
       {t:"18", p:36, a:["18", "18 years old", "18 taon", "disiotso", "labing walo", "eighteen"]},
       {t:"20", p:18, a:["20", "20 years old", "bente", "dalawampu", "twenty"]},
@@ -1590,7 +1591,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Sinigang na ___", c: "food",
+    q: "Sinigang na ___", c: "food", fm: true,
     answers: [
       {t:"Baboy", p:40, a:["baboy", "pork", "liempo", "buto buto", "sinigang na baboy", "pork ribs"]},
       {t:"Hipon", p:24, a:["hipon", "shrimp", "sugpo", "sinigang na hipon", "prawns"]},
@@ -1601,7 +1602,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Hayop na apat ang paa", c: "outdoors",
+    q: "Hayop na apat ang paa", c: "outdoors", fm: true,
     answers: [
       {t:"Aso", p:34, a:["aso", "dog", "tuta", "askal", "puppy"]},
       {t:"Pusa", p:22, a:["pusa", "cat", "kuting", "muning", "kitten"]},
@@ -1613,7 +1614,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Lugar na may \"San\" sa pangalan", c: "outdoors",
+    q: "Lugar na may \"San\" sa pangalan", c: "outdoors", fm: true,
     answers: [
       {t:"San Juan", p:30, a:["san juan", "sanjuan", "juan"]},
       {t:"San Fernando", p:18, a:["san fernando", "fernando"]},
@@ -1625,7 +1626,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Prutas na kulay dilaw", c: "food",
+    q: "Prutas na kulay dilaw", c: "food", fm: true,
     answers: [
       {t:"Saging", p:38, a:["saging", "banana", "saba", "lakatan", "latundan", "bananas"]},
       {t:"Mangga", p:30, a:["mangga", "mango", "manggang hinog", "mangoes"]},
@@ -1636,7 +1637,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Lechon ___", c: "food",
+    q: "Lechon ___", c: "food", fm: true,
     answers: [
       {t:"Baboy", p:36, a:["baboy", "pork", "lechon baboy", "lechong baboy", "litson baboy", "lechon na baboy"]},
       {t:"Manok", p:26, a:["manok", "chicken", "lechon manok", "litson manok"]},
@@ -1660,7 +1661,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Adobong ___", c: "food",
+    q: "Adobong ___", c: "food", fm: true,
     answers: [
       {t:"Manok", p:34, a:["manok", "chicken", "chicken adobo", "adobong manok"]},
       {t:"Baboy", p:28, a:["baboy", "pork", "pork adobo", "adobong baboy", "liempo"]},
@@ -1671,7 +1672,7 @@ registerBank('fil', [
     ]
   },
   {
-    q: "Gulay sa Bahay Kubo", c: "food",
+    q: "Gulay sa Bahay Kubo", c: "food", fm: true,
     answers: [
       {t:"Singkamas", p:30, a:["singkamas", "jicama"]},
       {t:"Talong", p:18, a:["talong", "eggplant"]},
