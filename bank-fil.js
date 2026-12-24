@@ -1432,11 +1432,14 @@ registerBank('fil', [
   {
     q: "Magbigay ng app na nasa cellphone mo", c: "everyday",
     answers: [
-      {t:"Facebook", p:28, a:["facebook","fb","messenger","meta","facebook messenger","marketplace"]},
-      {t:"TikTok", p:23, a:["tiktok","tik tok","reels","instagram","ig","insta","twitter","x","threads","snapchat","youtube","yt"]},
-      {t:"Shopee o Lazada", p:17, a:["shopee","lazada","tiktok shop","online shop","shopping app","temu","amazon","grab","foodpanda","food panda","angkas","joyride","maya","gcash","bank app","paymaya","bdo","bpi"]},
-      {t:"Google at Gmail", p:17, a:["google","gmail","chrome","browser","maps","google maps","waze","drive","photos","calendar","email","outlook","translate"]},
-      {t:"Mobile Legends", p:15, a:["mobile legends","ml","mlbb","games","game","candy crush","roblox","call of duty","cod","genshin","clash of clans","laro","netflix","spotify","viber","whatsapp","telegram","zoom","camera","calculator","clock","alarm","notes","weather"]}
+      {t:"Facebook", p:26, a:["facebook","fb","messenger","facebook messenger","meta","marketplace","fb lite"]},
+      {t:"TikTok", p:18, a:["tiktok","tik tok","tiktok shop"]},
+      {t:"GCash", p:14, a:["gcash","g cash","maya","paymaya","e wallet","ewallet","bank app","bdo","bpi"]},
+      {t:"YouTube", p:12, a:["youtube","yt","youtube music"]},
+      {t:"Shopee o Lazada", p:10, a:["shopee","lazada","temu","online shop","shopping app"]},
+      {t:"Instagram", p:8, a:["instagram","ig","insta","threads"]},
+      {t:"Mobile Legends", p:6, a:["mobile legends","ml","mlbb","games","game","laro","roblox","call of duty","cod","candy crush"]},
+      {t:"Spotify", p:6, a:["spotify","music","apple music","music app"]}
     ]
   },
   {
