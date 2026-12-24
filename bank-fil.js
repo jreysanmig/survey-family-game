@@ -1433,11 +1433,11 @@ registerBank('fil', [
     q: "Magbigay ng app na nasa cellphone mo", c: "everyday",
     answers: [
       {t:"Facebook/Messenger", p:34, a:["facebook","fb","messenger","facebook messenger","fb messenger","messenger lite","meta","marketplace","fb lite"]},
-      {t:"YouTube", p:16, a:["youtube","yt"]},
+      {t:"YouTube", p:16, a:["youtube","yt","youtube music","yt music"]},
       {t:"TikTok", p:14, a:["tiktok","tik tok","tiktok shop"]},
       {t:"Instagram", p:11, a:["instagram","ig","insta","threads"]},
       {t:"Netflix", p:8, a:["netflix","net flix"]},
-      {t:"Spotify/Apple Music", p:7, a:["spotify","apple music","itunes","music","music app","youtube music"]},
+      {t:"Spotify/Apple Music", p:7, a:["spotify","apple music","itunes","music","music app"]},
       {t:"GCash/Payment app", p:6, a:["gcash","g cash","maya","paymaya","payment app","e wallet","ewallet","bank app","banking app","bdo","bpi","paypal"]},
       {t:"Gmail", p:4, a:["gmail","g mail","email","e mail","google mail","outlook","yahoo mail"]}
     ]
