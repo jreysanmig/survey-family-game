@@ -159,6 +159,55 @@ function loadBank(id){
 }
 
 
+/* ---- the owner's board edits ----
+   The owner fixes boards from /admin without a deploy. Each edit is a row in
+   board_edits keyed by the question as the pack file has it, and it replaces
+   that board's question, Fast Money mark and answers once the pack loads.
+   The last copy is kept on the phone, so a slow or offline phone still plays
+   the edited boards; a phone that has never seen them plays the file. */
+const EDITS_KEY = 'sf-board-edits-';
+
+// only the fields the editor writes, and only in the shapes the game expects
+function editedBoard(orig, b){
+  if(!b || typeof b.q !== 'string' || !Array.isArray(b.answers) || !b.answers.length) return orig;
+  const answers = b.answers.slice(0, 8).map(x => ({
+    t: String((x && x.t) || '').trim(),
+    p: Math.max(0, Math.min(100, Number(x && x.p) || 0)),
+    a: Array.isArray(x && x.a) ? x.a.map(String).map(v => v.trim()).filter(Boolean) : []
+  })).filter(x => x.t);
+  if(!answers.length) return orig;
+  const out = Object.assign({}, orig, { q: b.q.trim() || orig.q, answers, owner: true });
+  if(b.fm) out.fm = true; else delete out.fm;
+  return out;
+}
+
+function applyBoardEdits(rows){
+  (rows || []).forEach(r => {
+    const i = QUESTIONS.findIndex(q => !q.custom && q.q === r.key);
+    if(i >= 0) QUESTIONS[i] = editedBoard(QUESTIONS[i], r.board);
+  });
+}
+
+function fetchBoardEdits(id, wait){
+  const cached = () => { try { return JSON.parse(localStorage.getItem(EDITS_KEY + id) || '[]'); } catch (e) { return []; } };
+  const c = sbClient();
+  if(!c) return Promise.resolve(cached());
+  const ask = c.from('board_edits').select('key, board').eq('pack', id).then(({ data, error }) => {
+    if(error || !Array.isArray(data)) return cached();
+    try { localStorage.setItem(EDITS_KEY + id, JSON.stringify(data)); } catch (e) {}
+    return data;
+  }, cached);
+  return Promise.race([ask, new Promise(ok => setTimeout(() => ok(cached()), wait || 2500))]);
+}
+
+// loads the pack, then lays the owner's edits over it
+function loadBankEdited(id){
+  return loadBank(id).then(got => fetchBoardEdits(bankOf(got).id).then(rows => {
+    if(loadedBank === bankOf(got).id) applyBoardEdits(rows);
+    return got;
+  }));
+}
+
 /* ---- answer matching ---- */
 
 function norm(s){

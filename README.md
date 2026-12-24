@@ -329,6 +329,26 @@ shared by every page on the site. The page asks the database, never itself:
 lives in `private.admin`, not in the page) and `admin_stats()` returns the
 numbers only to that account. Both are refused to visitors who aren't signed in.
 
+### Editing boards from /admin
+
+The **Boards** tab lists every board in a pack, with a search over questions
+and answers and filters for Fast Money and edited boards. A board opens in the
+host phone's round editor, plus a Fast Money checkbox and, on each answer, a
+list button that opens its aliases: add (commas add several at once), tap one
+to edit it, × to remove it. Save refuses an alias that sits on two answers or
+that the matcher would send to a different answer, the same rules as
+`tools/validate-bank.js`.
+
+Edits don't change the pack files. Each one is a row in `public.board_edits`,
+keyed by the pack and the question as the file has it. Anyone may read the
+table; only `admin_save_board()` and `admin_reset_board()` write it, and they
+check `private.is_admin()`. After a pack loads, `loadBankEdited()` in
+`game.js` lays the rows over it and keeps a copy on the phone, so an offline
+phone still plays the last edits it saw. Games a host already saved keep the
+board they were saved with. **Undo my edits** deletes the row and the board
+goes back to the file. To make edits permanent, copy them into the pack files
+and delete the rows.
+
 ## Deploying
 
 Static files, no build step. Vercel detects no framework; leave the build and

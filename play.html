@@ -2353,7 +2353,7 @@ function loadPacks(){
    host's packs and learned wording go on top of it afterwards and again
    whenever the pack changes. */
 function useBank(id){
-  return loadBank(id).then(got => {
+  return loadBankEdited(id).then(got => {
     loadPacks();
     loadAliases();
     return got;
