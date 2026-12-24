@@ -123,9 +123,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .wizbtns{display:flex;gap:9px;margin-top:18px}
 .wizbtns button{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
 .wizbtns .go{flex:2;background:var(--ink);color:#fff}
-.swap{display:flex;margin-top:12px}
-.swap button{flex:1;background:var(--paper);border:2px solid #ffd2d6;color:var(--red);font-size:13px;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;padding:11px 8px}
 </style>
 </head>
 <body>
@@ -202,8 +199,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <button type="button" id="eCancel">Cancel</button>
     <button type="button" class="go" id="eSave">Save</button>
   </div>
-  <div class="swap" id="eResetRow"><button type="button" id="eReset">Undo my edits</button></div>
-  <p class="muted" style="margin-top:18px">Saved edits reach every host phone the next time it loads this pack. Games a host already saved keep the board they had.</p>
+  <p class="muted" style="margin-top:18px">Saving changes the board in the database at once and in the pack file within the hour. Hosts get it from Another board and Browse questions; games already made keep the board they had.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -341,7 +337,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     $('eOf').textContent = bankOf(pack).label + ' · ' + q.c;
     $('eQ').value = work.q;
     $('eFm').checked = work.fm;
-    $('eResetRow').hidden = !edits[pack][cur.key];
     paintRows();
     enote('Points are shared out to 100 for you.');
     show('vEdit');
@@ -474,17 +469,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     if(res.error){ enote('Could not save (' + res.error + ').', 'warn'); return; }
     edits[pack][cur.key] = r;
     openEditor(cur.i);
-    enote('Saved. Host phones get it the next time they load the pack.', 'ok');
+    enote('Saved. Hosts get it now; the pack file catches up within the hour.', 'ok');
   });
 
-  $('eReset').addEventListener('click', async () => {
-    if(!confirm('Put this board back the way the pack has it?')) return;
-    const res = await rpc('admin_reset_board', { p_pack: pack, p_key: cur.key });
-    if(res.error){ enote('Could not undo (' + res.error + ').', 'warn'); return; }
-    delete edits[pack][cur.key];
-    openEditor(cur.i);
-    enote('Back to the pack\'s version.', 'ok');
-  });
 
   function paint(r){
     const t = r.totals;

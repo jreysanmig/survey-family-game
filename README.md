@@ -339,15 +339,22 @@ to edit it, × to remove it. Save refuses an alias that sits on two answers or
 that the matcher would send to a different answer, the same rules as
 `tools/validate-bank.js`.
 
-Edits don't change the pack files. Each one is a row in `public.board_edits`,
-keyed by the pack and the question as the file has it. Anyone may read the
-table; only `admin_save_board()` and `admin_reset_board()` write it, and they
-check `private.is_admin()`. After a pack loads, `loadBankEdited()` in
+Saving writes to the database and, soon after, to the pack files. Each edit
+is a row in `public.board_edits`, keyed by the pack and the question as the
+file has it. Anyone may read the table; only `admin_save_board()` writes it,
+and it checks `private.is_admin()`. After a pack loads, `loadBankEdited()` in
 `game.js` lays the rows over it and keeps a copy on the phone, so an offline
-phone still plays the last edits it saw. Games a host already saved keep the
-board they were saved with. **Undo my edits** deletes the row and the board
-goes back to the file. To make edits permanent, copy them into the pack files
-and delete the rows.
+phone still plays the last edits it saw. Opening a game to edit checks for new
+edits and reloads the pack if there are any, so **Another board** and **Browse
+questions** offer the edited boards. Games already made keep the boards they
+were saved with.
+
+`.github/workflows/bake-edits.yml` runs `tools/bake-edits.js` four times an
+hour (and on demand from the Actions tab): it rewrites each edited board in
+`bank-*.js`, keeping its category and cheeky mark, runs
+`tools/validate-bank.js`, and commits to `main` if anything changed, which
+Vercel then deploys. A row whose question was renamed no longer matches a
+board once it is baked, and is left alone.
 
 ## Deploying
 

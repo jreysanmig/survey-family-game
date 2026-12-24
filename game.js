@@ -201,11 +201,20 @@ function fetchBoardEdits(id, wait){
 }
 
 // loads the pack, then lays the owner's edits over it
+let editsSeen = '';
 function loadBankEdited(id){
   return loadBank(id).then(got => fetchBoardEdits(bankOf(got).id).then(rows => {
-    if(loadedBank === bankOf(got).id) applyBoardEdits(rows);
+    if(loadedBank === bankOf(got).id){ applyBoardEdits(rows); editsSeen = JSON.stringify(rows || []); }
     return got;
   }));
+}
+
+/* Resolves true when the owner has saved edits since this pack loaded, so the
+   caller can load the pack again and pick them up. */
+function boardEditsChanged(){
+  if(!loadedBank) return Promise.resolve(false);
+  const id = loadedBank;
+  return fetchBoardEdits(id, 8000).then(rows => loadedBank === id && JSON.stringify(rows || []) !== editsSeen);
 }
 
 /* ---- answer matching ---- */

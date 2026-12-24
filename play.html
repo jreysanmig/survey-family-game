@@ -3136,7 +3136,20 @@ function seedRound(used, i){
 
 /* step 0 is the game itself, steps 1..n are its rounds, and the last is the
    review. */
+/* The owner may have fixed boards since this pack loaded. A game being opened
+   keeps its own copies of its boards, so only what is drawn from now on
+   (Another board, Browse questions) changes: the pack reloads quietly. */
+function freshenEdits(){
+  boardEditsChanged().then(changed => {
+    if(!changed) return;
+    const id = loadedBank;
+    loadedBank = null;
+    useBank(id);
+  });
+}
+
 function openWizard(existing){
+  freshenEdits();
   if(existing && bankOf(existing.pack).id !== loadedBank){
     useBank(existing.pack).then(()=> openWizard(existing)); return;
   }
