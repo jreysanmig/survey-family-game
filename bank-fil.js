@@ -1432,14 +1432,14 @@ registerBank('fil', [
   {
     q: "Magbigay ng app na nasa cellphone mo", c: "everyday",
     answers: [
-      {t:"Facebook", p:26, a:["facebook","fb","messenger","facebook messenger","meta","marketplace","fb lite"]},
-      {t:"TikTok", p:18, a:["tiktok","tik tok","tiktok shop"]},
-      {t:"GCash", p:14, a:["gcash","g cash","maya","paymaya","e wallet","ewallet","bank app","bdo","bpi"]},
+      {t:"Facebook", p:24, a:["facebook","fb","meta","marketplace","fb lite"]},
+      {t:"Messenger", p:16, a:["messenger","facebook messenger","fb messenger","messenger lite"]},
+      {t:"TikTok", p:14, a:["tiktok","tik tok","tiktok shop"]},
       {t:"YouTube", p:12, a:["youtube","yt","youtube music"]},
-      {t:"Shopee o Lazada", p:10, a:["shopee","lazada","temu","online shop","shopping app"]},
-      {t:"Instagram", p:8, a:["instagram","ig","insta","threads"]},
-      {t:"Mobile Legends", p:6, a:["mobile legends","ml","mlbb","games","game","laro","roblox","call of duty","cod","candy crush"]},
-      {t:"Spotify", p:6, a:["spotify","music","apple music","music app"]}
+      {t:"GCash", p:10, a:["gcash","g cash","maya","paymaya","e wallet","ewallet"]},
+      {t:"Instagram", p:9, a:["instagram","ig","insta","threads"]},
+      {t:"Gmail", p:8, a:["gmail","g mail","email","e mail","google mail","outlook","yahoo mail"]},
+      {t:"Netflix", p:7, a:["netflix","net flix"]}
     ]
   },
   {
