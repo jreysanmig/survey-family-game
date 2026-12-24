@@ -1439,7 +1439,7 @@ registerBank('fil', [
       {t:"Netflix", p:8, a:["netflix","net flix"]},
       {t:"Spotify/Apple Music", p:7, a:["spotify","apple music","itunes","music","music app"]},
       {t:"GCash/Payment app", p:6, a:["gcash","g cash","maya","paymaya","payment app","e wallet","ewallet","bank app","banking app","bdo","bpi","paypal"]},
-      {t:"Gmail", p:4, a:["gmail","g mail","email","e mail","google mail","outlook","yahoo mail"]}
+      {t:"Gmail/Email app", p:4, a:["gmail","g mail","email","e mail","email app","google mail","outlook","yahoo mail","yahoo"]}
     ]
   },
   {
