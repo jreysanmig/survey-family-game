@@ -2220,5 +2220,17 @@ registerBank('en', [
       {t:"Business card", p:10, a:["business", "business card"]},
       {t:"Playing cards", p:10, a:["playing", "playing card", "playing cards", "deck", "pokemon", "uno", "sim", "sim card", "id", "id card", "library card"]}
     ]
+  },
+  {
+    q: "Name a female Disney character a Disney-loving mom would name her daughter", c: "culture",
+    answers: [
+      {t:"Ariel", p:36, a:["ariel","arielle","ariella","arial","the little mermaid","little mermaid"]},
+      {t:"Belle", p:19, a:["belle","bell","bella","beauty and the beast"]},
+      {t:"Elsa", p:18, a:["elsa","elsie","frozen"]},
+      {t:"Cinderella", p:8, a:["cinderella","cindarella","cinderela","cinders","cindy"]},
+      {t:"Aurora", p:7, a:["aurora","rora","sleeping beauty","briar rose"]},
+      {t:"Daisy", p:6, a:["daisy","dasiy","daisy duck","daizy"]},
+      {t:"Minnie", p:6, a:["minnie","minnie mouse","minni","minie","mini mouse"]}
+    ]
   }
 ]);

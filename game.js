@@ -85,7 +85,7 @@ function fmStrength(q){
 const BANKS = [
   { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 154,
     where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
-  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 191 }
+  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 192 }
 ];
 const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];
