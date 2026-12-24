@@ -15,7 +15,7 @@ const only = process.argv[2];
 
 function load(file){
   return new Function(game + '\n' + fs.readFileSync(dir + file, 'utf8') +
-    '\nreturn {QUESTIONS, norm, bestMatch, matchScore};')();
+    '\nreturn {QUESTIONS, norm, bestMatch, matchScore, FM_TOP};')();
 }
 
 let checked = 0, answers = 0, failed = 0;
@@ -38,6 +38,11 @@ all.forEach(([set, b]) => {
 all.forEach(([set, b]) => {
   const total = b.answers.reduce((n, a) => n + a.p, 0);
   if (total !== 100) say('points', b, 'add to ' + total);
+
+  // a board marked for Fast Money needs an answer most people give
+  if (b.fm && Math.max(...b.answers.map(a => a.p)) < api.FM_TOP)
+    say('fast money', b, 'marked fm but the top answer is under ' + api.FM_TOP);
+  if (b.fm && b.adult) say('fast money', b, 'marked fm but cheeky');
 
   for (let i = 1; i < b.answers.length; i++)
     if (b.answers[i].p > b.answers[i - 1].p)

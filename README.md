@@ -127,6 +127,17 @@ card with its facts, the help link, the host's line and the two optional name
 boxes; names typed there show on the TV card as they are typed, without
 replaying its entrance, and **Play Fast Money** moves on to Player 1.
 
+- **Which boards suit it.** A board is marked for Fast Money by hand with
+  `fm: true` in its pack: boards most people answer in a word, such as a
+  number, a time or a word that finishes the phrase. `fmGood()` in `game.js`
+  reads the mark (cheeky and custom boards never pass), and
+  `tools/validate-bank.js` warns when a marked board's top answer is under 30.
+  A new game's five Fast Money questions are drawn from those, from
+  different categories where it can; a pack with too few marked falls back to its
+  strongest boards (top answer, then the top three). Those boards are kept out
+  of the default rounds and the rounds' **Another board**. In the picker they
+  carry a gold **FM** tag and a **Fast Money** chip shows only them; choosing a board for Fast Money opens on
+  that chip.
 - Two players from the team answer the same five questions. Their combined
   total wins at the target.
 - **Read first.** Each turn opens with the clock stopped and everything dimmed

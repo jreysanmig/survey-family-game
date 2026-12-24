@@ -53,6 +53,23 @@ const CATEGORIES = [
   { id: 'cheeky',   label: 'Cheeky' }
 ];
 
+/* ---- good for Fast Money ----
+   Fast Money gives a player a few seconds a question, so it wants boards most
+   people answer in a word: a number, a time, a word that finishes the phrase.
+   Points alone cannot tell those from "what do you do when..." boards, so the
+   pack marks them by hand with fm: true, and fmGood reads that mark.
+   tools/validate-bank.js warns when a marked board's top answer is under
+   FM_TOP. fmStrength ranks the rest for a pack with too few marked. */
+const FM_TOP = 30;
+function fmGood(q){
+  return !!(q && q.fm && !q.adult && !q.custom && q.answers && q.answers.length);
+}
+// the top answer, then the top three, for ordering boards by Fast Money promise
+function fmStrength(q){
+  const p = ((q && q.answers) || []).map(x => Number(x.p) || 0).sort((a, b) => b - a);
+  return (p[0] || 0) * 100 + (p[0] || 0) + (p[1] || 0) + (p[2] || 0);
+}
+
 /* ---- the question banks ----
    A bank is a separate file so the TV, which never reads a question, does not
    download one, and so a host only pulls the pack they are playing. The array
@@ -66,9 +83,9 @@ const CATEGORIES = [
    regions are the country on any of its language settings ('en-PH'), and
    zones its clock. A pack with no where is only ever picked by hand. */
 const BANKS = [
-  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 138,
+  { id: 'fil', label: 'Filipino', file: 'bank-fil.js', count: 154,
     where: { langs: ['fil', 'tl'], regions: ['PH'], zones: ['Asia/Manila'] } },
-  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 160 }
+  { id: 'en',  label: 'English',  file: 'bank-en.js',  count: 192 }
 ];
 const DEFAULT_BANK = 'en';   // for a phone no pack claims
 const QUESTIONS = [];
@@ -183,7 +200,9 @@ const STOP = new Set([
   'ba','pa','na','din','rin','lang','naman','yung','ang','ito','iyan','yan','iyon','yun',
   'kung','kapag','para','ano','sino','saan','kailan','bakit','paano','hindi','wala','walang',
   'isa','isang','nga','daw','raw','pero','tapos','talaga','kasi','tuwing','habang','pagka',
-  'mas','rin','lahat','iba','ibang'
+  'mas','rin','lahat','iba','ibang',
+  // every answer on a board of San places has it, so alone it says nothing
+  'san'
 ]);
 
 function tokens(s){
