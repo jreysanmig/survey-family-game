@@ -1074,7 +1074,7 @@ registerBank('fil', [
     q: "Magbigay ng ulam na laging may sabaw", c: "food", fm: true,
     answers: [
       {t:"Sinigang", p:38, a:["sinigang","sinigang na baboy","sinigang na hipon","sinigang na isda","sinigang na baka","sinampalukan"]},
-      {t:"Bulalo", p:27, a:["bulalo","nilaga","nilagang baboy","nilagang baka","pochero","puchero","beef soup","nilagang manok"]},
+      {t:"Bulalo/Nilaga", p:27, a:["bulalo","nilaga","nilagang baboy","nilagang baka","pochero","puchero","beef soup","nilagang manok"]},
       {t:"Tinola", p:21, a:["tinola","tinolang manok","chicken tinola","tinolang isda","halang halang"]},
       {t:"Sopas o mami", p:14, a:["sopas","soup","mami","lomi","macaroni soup","chicken sopas","batchoy","noodle soup","arroz caldo","lugaw","goto","miswa"]}
     ]
