@@ -364,10 +364,14 @@ button:disabled{opacity:.4;cursor:default}
   font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border:2px solid transparent}
 .reordrow{display:flex;justify-content:flex-end;margin-top:8px}
 .reordrow+.review{margin-top:4px}
-.review li.rrow .edt{width:44px;height:44px;flex:none;padding:0;background:none;display:grid;place-items:center}
+.review li.rrow .edt,.review li.rrow .rfr{width:44px;height:44px;flex:none;padding:0;background:none;display:grid;place-items:center}
+.review li.rrow .rfr{margin-right:-8px}
+.review li.rrow .rfr svg{width:19px;height:19px;fill:none;stroke:var(--ink-soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.review li.rrow .rfr:hover svg{stroke:var(--violet)}
 .review li.rrow .edt svg{width:19px;height:19px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .review li.rrow:hover .edt svg{stroke:var(--violet)}
 .review:not(.reordering) li.rrow .arw{display:none}
+.review.reordering li.rrow .rfr{display:none}
 .review.reordering li.rrow .edt{display:none}
 .review.reordering li.rrow{background:var(--paper);outline:2px dashed var(--line);outline-offset:-2px}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
@@ -2793,6 +2797,9 @@ function writeGames(list, touched){
   return true;
 }
 
+// another board, straight from the list
+const REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 
@@ -3112,6 +3119,22 @@ function copyRound(q, i){
            answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) };
 }
 
+// every question in the game, so a new board repeats none of them
+function usedInDraft(){
+  return new Set(draft.rounds.map(r => r.q).concat(draft.fastMoney.questions.map(r => r.q)));
+}
+
+/* A round the host typed or changed, as against one taken from the pack as
+   it is: its question isn't a board in the pack, or its answers or points
+   differ. Blank rounds have nothing to lose. */
+function hostChanged(r){
+  if(!r || (!(r.q || '').trim() && !(r.answers || []).some(a => (a.t || '').trim()))) return false;
+  const src = QUESTIONS.find(q => q.q === r.q);
+  if(!src) return true;
+  const shape = b => (b.answers || []).filter(a => (a.t || '').trim()).map(a => a.t.trim() + ':' + (a.p || 0)).join('|');
+  return shape(src) !== shape(r);
+}
+
 // a new board in a slot keeps what that slot is worth
 function keepSlot(i, fresh){
   const old = draft.rounds[i];
@@ -3321,6 +3344,7 @@ function paintFmHome(flash){
     const li = document.createElement('li');
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
+      '<button type="button" class="rfr">' + REFRESH + '</button>' +
       '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
@@ -3332,6 +3356,15 @@ function paintFmHome(flash){
     const ed = li.querySelector('.edt');
     ed.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1));
     ed.addEventListener('click', ()=> openFm(i));
+    const rf = li.querySelector('.rfr');
+    rf.setAttribute('aria-label', 'Another board for Fast Money question ' + (i + 1));
+    rf.title = 'Another board';
+    rf.addEventListener('click', ()=>{
+      if(hostChanged(r) && !window.confirm('Fast Money question ' + (i + 1) + ' has your own changes. Replace it with another board?')) return;
+      const cats = new Set(f.questions.filter((x, k) => k !== i).map(x => x.c));
+      f.questions[i] = fmSeed(usedInDraft(), cats);
+      paintFmHome([i]);
+    });
     const up = li.querySelector('.up'), down = li.querySelector('.down');
     up.disabled = i === 0;
     down.disabled = i === f.questions.length - 1;
@@ -3406,6 +3439,7 @@ function paintReviewList(flash){
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
       '<span class="worth"></span>' +
+      '<button type="button" class="rfr">' + REFRESH + '</button>' +
       '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
@@ -3417,6 +3451,14 @@ function paintReviewList(flash){
     const ed = li.querySelector('.edt');
     ed.setAttribute('aria-label', 'Edit round ' + (i + 1));
     ed.addEventListener('click', ()=> openEdit(i + 1));
+    const rf = li.querySelector('.rfr');
+    rf.setAttribute('aria-label', 'Another board for round ' + (i + 1));
+    rf.title = 'Another board';
+    rf.addEventListener('click', ()=>{
+      if(hostChanged(r) && !window.confirm('Round ' + (i + 1) + ' has your own changes. Replace it with another board?')) return;
+      keepSlot(i, seedRound(usedInDraft(), i));
+      paintReviewList([i]);
+    });
     const m = r.mult;
     li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
     const up = li.querySelector('.up'), down = li.querySelector('.down');
