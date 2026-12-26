@@ -97,6 +97,22 @@ Edit game for saved games. There are always two teams. Buzzer phones are extras
 that scan the QR, join as a player and pick the left or right team, and the
 host can start without any of them.
 
+Each round and each Fast Money question in the overview has a refresh button
+next to its pencil: one tap swaps in another board from the pack, by the same
+rules as **Another board** (rounds skip Fast Money boards, Fast Money takes
+them from a category the others lack, nothing repeats in the game), and a
+round keeps what it is worth. If the host typed or changed that board, it asks
+first. The button hides while Reorder is on.
+
+**New game** is for playing again quickly. **Start** plays the game straight
+away without adding it to the games list; only **Save** keeps it there. Every
+board that reaches the TV (each round at its face-off, the five Fast Money
+questions when Fast Money starts) is noted as played, on the phone and on the
+host's account (table `host_played`, private to each host, merged on sign-in),
+so it follows the host to any phone. Filling a new game, **Another board** and
+the refresh buttons take boards the host has not played yet; once a pack has
+none left, they take from the quarter played longest ago.
+
 A new game has four rounds worth ×1, ×1, ×2 and ×3 (a round added after the fourth
 is ×3). Each round has a Worth picker (×1 to ×3) in the round editor; a value picked by
 hand is kept with its round slot. Rounds left on the default follow their place, so

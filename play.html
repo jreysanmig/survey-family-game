@@ -364,10 +364,14 @@ button:disabled{opacity:.4;cursor:default}
   font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border:2px solid transparent}
 .reordrow{display:flex;justify-content:flex-end;margin-top:8px}
 .reordrow+.review{margin-top:4px}
-.review li.rrow .edt{width:44px;height:44px;flex:none;padding:0;background:none;display:grid;place-items:center}
+.review li.rrow .edt,.review li.rrow .rfr{width:44px;height:44px;flex:none;padding:0;background:none;display:grid;place-items:center}
+.review li.rrow .rfr{margin-right:-8px}
+.review li.rrow .rfr svg{width:19px;height:19px;fill:none;stroke:var(--ink-soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.review li.rrow .rfr:hover svg{stroke:var(--violet)}
 .review li.rrow .edt svg{width:19px;height:19px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .review li.rrow:hover .edt svg{stroke:var(--violet)}
 .review:not(.reordering) li.rrow .arw{display:none}
+.review.reordering li.rrow .rfr{display:none}
 .review.reordering li.rrow .edt{display:none}
 .review.reordering li.rrow{background:var(--paper);outline:2px dashed var(--line);outline-offset:-2px}
 #wizAdd{margin-top:4px;background:var(--paper);border:2px dashed var(--line);
@@ -1792,6 +1796,7 @@ $('start').addEventListener('click', ()=>{
   faceoff();
 });
 function faceoff(){
+  if(!played.has(current.q)) notePlayed([current]);
   played.add(current.q);
   introNo++;
   phase = 'faceoff';
@@ -2793,6 +2798,9 @@ function writeGames(list, touched){
   return true;
 }
 
+// another board, straight from the list
+const REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 
@@ -3062,7 +3070,7 @@ function teamsOf(g){
 const FM_Q = 5;
 const FM_TARGETS = [150, 200, 250, 300];
 const FM_CLOCKS = [15, 20, 25, 30, 35, 40, 45];
-const fmCopy = q => ({ q: q.q, c: q.c || 'everyday',
+const fmCopy = q => ({ id: q.id, q: q.q, c: q.c || 'everyday',
   answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) });
 /* A default Fast Money question: a board that passes fmGood, from a category
    the other questions don't have yet where there is one. A pack with too few
@@ -3072,7 +3080,7 @@ function fmSeed(used, cats){
   if(!QUESTIONS.length) return fmCopy({ q: '', answers: [0,0,0,0].map(() => ({ t: '', p: 0, a: [] })) });
   cats = cats || new Set();
   const free = QUESTIONS.filter(q => !q.adult && !used.has(q.q));
-  const good = free.filter(fmGood);
+  const good = freshest(free.filter(fmGood));
   let pool = good.filter(q => !cats.has(q.c));
   if(!pool.length) pool = good;
   if(!pool.length) pool = free.slice().sort((a, b) => fmStrength(b) - fmStrength(a)).slice(0, 8);
@@ -3108,8 +3116,24 @@ function renumber(rounds){
 }
 
 function copyRound(q, i){
-  return { q: q.q, c: q.c || 'everyday', mult: multFor(i),
+  return { id: q.id, q: q.q, c: q.c || 'everyday', mult: multFor(i),
            answers: (q.answers || []).map(a => ({ t: a.t, p: a.p, a: (a.a || []).slice() })) };
+}
+
+// every question in the game, so a new board repeats none of them
+function usedInDraft(){
+  return new Set(draft.rounds.map(r => r.q).concat(draft.fastMoney.questions.map(r => r.q)));
+}
+
+/* A round the host typed or changed, as against one taken from the pack as
+   it is: its question isn't a board in the pack, or its answers or points
+   differ. Blank rounds have nothing to lose. */
+function hostChanged(r){
+  if(!r || (!(r.q || '').trim() && !(r.answers || []).some(a => (a.t || '').trim()))) return false;
+  const src = QUESTIONS.find(q => q.q === r.q);
+  if(!src) return true;
+  const shape = b => (b.answers || []).filter(a => (a.t || '').trim()).map(a => a.t.trim() + ':' + (a.p || 0)).join('|');
+  return shape(src) !== shape(r);
 }
 
 // a new board in a slot keeps what that slot is worth
@@ -3124,6 +3148,34 @@ function blankRound(i){
            answers: [0,0,0,0].map(()=>({ t: '', p: 0, a: [] })) };
 }
 
+/* ---- boards already played ----
+   Every round and Fast Money question that reaches the TV is noted on this
+   phone and on the host's account (Host.markPlayed), by the board's id and by
+   its question, so a board stays known after the owner rewords it. Filling a
+   game, Another board and the refresh buttons then take boards the host has
+   not played; once a pack has none left, the ones played longest ago. */
+const playedKeys = r => {
+  if(!r || !(r.q || '').trim()) return [];
+  const keys = ['q:' + norm(r.q)];
+  // the id only while the question is still the pack's, not one the host rewrote
+  const src = r.id && QUESTIONS.find(q => q.id === r.id);
+  if(src && norm(src.q) === norm(r.q)) keys.push(r.id);
+  return keys;
+};
+function notePlayed(boards){
+  if(typeof Host === 'undefined' || !Host.markPlayed) return;
+  Host.markPlayed([].concat(...boards.map(playedKeys)));
+}
+function freshest(pool){
+  if(!pool.length || typeof Host === 'undefined' || !Host.readPlayed) return pool;
+  const h = Host.readPlayed();
+  const at = q => Math.max(h[q.id] || 0, h['q:' + norm(q.q)] || 0);
+  const fresh = pool.filter(q => !at(q));
+  if(fresh.length) return fresh;
+  const oldest = pool.slice().sort((a, b) => at(a) - at(b));
+  return oldest.slice(0, Math.max(1, Math.ceil(oldest.length / 4)));
+}
+
 function seedRound(used, i){
   if(!QUESTIONS.length) return blankRound(i);     // no pack loaded: start blank
   // the boards that suit Fast Money are kept for it, not spent on a round
@@ -3131,6 +3183,7 @@ function seedRound(used, i){
   if(!pool.length) pool = QUESTIONS.filter(q => !q.adult && !used.has(q.q));
   if(!pool.length) pool = QUESTIONS.filter(q => !used.has(q.q));
   if(!pool.length) pool = QUESTIONS;
+  pool = freshest(pool);
   const q = pool[Math.floor(Math.random() * pool.length)];
   used.add(q.q);
   const r = copyRound(q, i);
@@ -3321,6 +3374,7 @@ function paintFmHome(flash){
     const li = document.createElement('li');
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
+      '<button type="button" class="rfr">' + REFRESH + '</button>' +
       '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
@@ -3332,6 +3386,15 @@ function paintFmHome(flash){
     const ed = li.querySelector('.edt');
     ed.setAttribute('aria-label', 'Edit Fast Money question ' + (i + 1));
     ed.addEventListener('click', ()=> openFm(i));
+    const rf = li.querySelector('.rfr');
+    rf.setAttribute('aria-label', 'Another board for Fast Money question ' + (i + 1));
+    rf.title = 'Another board';
+    rf.addEventListener('click', ()=>{
+      if(hostChanged(r) && !window.confirm('Fast Money question ' + (i + 1) + ' has your own changes. Replace it with another board?')) return;
+      const cats = new Set(f.questions.filter((x, k) => k !== i).map(x => x.c));
+      f.questions[i] = fmSeed(usedInDraft(), cats);
+      paintFmHome([i]);
+    });
     const up = li.querySelector('.up'), down = li.querySelector('.down');
     up.disabled = i === 0;
     down.disabled = i === f.questions.length - 1;
@@ -3406,6 +3469,7 @@ function paintReviewList(flash){
     li.className = 'rrow' + (flash && flash.includes(i) ? ' flash' : '');
     li.innerHTML = '<span class="no"></span><button type="button" class="qbtn"></button>' +
       '<span class="worth"></span>' +
+      '<button type="button" class="rfr">' + REFRESH + '</button>' +
       '<button type="button" class="edt">' + PENCIL + '</button>' +
       '<button type="button" class="arw up">' + UP + '</button>' +
       '<button type="button" class="arw down">' + DOWN + '</button>';
@@ -3417,6 +3481,14 @@ function paintReviewList(flash){
     const ed = li.querySelector('.edt');
     ed.setAttribute('aria-label', 'Edit round ' + (i + 1));
     ed.addEventListener('click', ()=> openEdit(i + 1));
+    const rf = li.querySelector('.rfr');
+    rf.setAttribute('aria-label', 'Another board for round ' + (i + 1));
+    rf.title = 'Another board';
+    rf.addEventListener('click', ()=>{
+      if(hostChanged(r) && !window.confirm('Round ' + (i + 1) + ' has your own changes. Replace it with another board?')) return;
+      keepSlot(i, seedRound(usedInDraft(), i));
+      paintReviewList([i]);
+    });
     const m = r.mult;
     li.querySelector('.worth').textContent = m === 1 ? 'Normal' : '×' + m;
     const up = li.querySelector('.up'), down = li.querySelector('.down');
@@ -3651,6 +3723,8 @@ $('wizStart').addEventListener('click', ()=>{
     if(!window.confirm('This game is in progress. Start it over and lose that progress?')) return;
     delete draft.live;
   }
+  // a game not saved yet plays as it is and stays out of the list; Save keeps it
+  if(!games.some(g => g.id === draft.id)){ playGame(JSON.parse(JSON.stringify(draft))); return; }
   const keep = keepDraft();
   if(keep) playGame(keep);
 });
@@ -3860,6 +3934,7 @@ function fmBegin(winner, f){
   only('fm');
   paintFm();
   saveSoon();
+  notePlayed(f.questions);
   if(fm.team !== null) fmTV('title');       // the Fast Money card plays on the TV straight away
 }
 let fmNameTimer = null;
