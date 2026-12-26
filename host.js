@@ -3,7 +3,7 @@
  * Signing in is never required. The browser's own copy stays the working copy,
  * so the game master's phone opens and plays with no network and no login. An
  * account adds one thing: the packs and the wording the board has learned stop
- * living on one device.
+ * living on one device, and so does the list of boards already played.
  *
  * Needs game.js first, for sbClient(), and the Supabase library before that. */
 
@@ -11,6 +11,7 @@ const Host = (() => {
   const PACKS   = 'sfg-packs-v1';
   const ALIASES = 'sfg-aliases-v1';
   const GAMES   = 'sfg-games-v1';
+  const PLAYED  = 'sfg-played-v1';
 
   let user = null, listeners = [], wired = false;
 
@@ -42,6 +43,22 @@ const Host = (() => {
   function writeAliases(map){
     try { localStorage.setItem(ALIASES, JSON.stringify(map)); return true; }
     catch (err) { return false; }
+  }
+
+  // the boards played, each with when it was last played (ms)
+  function readPlayed(){
+    try { const r = JSON.parse(localStorage.getItem(PLAYED) || '{}'); return r && typeof r === 'object' ? r : {}; }
+    catch (err) { return {}; }
+  }
+  function writePlayed(map){
+    try { localStorage.setItem(PLAYED, JSON.stringify(map)); return true; }
+    catch (err) { return false; }
+  }
+  // both sides kept, the later time for a board on both
+  function mergePlayed(a, b){
+    const out = Object.assign({}, b || {});
+    Object.entries(a || {}).forEach(([k, t]) => { if(!(out[k] >= t)) out[k] = t; });
+    return out;
   }
 
   const stamp = p => p.updated || p.created || 0;
@@ -79,11 +96,12 @@ const Host = (() => {
 
   async function pullRemote(){
     const c = db();
-    if(!c || !user) return { packs: [], games: [], aliases: {} };
-    const [p, g, a] = await Promise.all([
+    if(!c || !user) return { packs: [], games: [], aliases: {}, played: {} };
+    const [p, g, a, pl] = await Promise.all([
       c.from('packs').select('id,name,boards,created_at,updated_at').eq('owner', user.id),
       c.from('games').select('id,name,rounds,created_at,updated_at').eq('owner', user.id),
-      c.from('host_aliases').select('aliases').eq('owner', user.id).maybeSingle()
+      c.from('host_aliases').select('aliases').eq('owner', user.id).maybeSingle(),
+      c.from('host_played').select('played').eq('owner', user.id).maybeSingle()
     ]);
     const packs = (p.data || []).map(r => ({
       id: r.id, name: r.name, boards: r.boards || [],
@@ -95,7 +113,7 @@ const Host = (() => {
       created: Date.parse(r.created_at) || 0,
       updated: Date.parse(r.updated_at) || 0
     }));
-    return { packs, games, aliases: (a.data && a.data.aliases) || {} };
+    return { packs, games, aliases: (a.data && a.data.aliases) || {}, played: (pl.data && pl.data.played) || {} };
   }
 
   async function pushPacks(packs){
@@ -153,6 +171,25 @@ const Host = (() => {
               { onConflict: 'owner' });
   }
 
+  async function pushPlayed(map){
+    const c = db();
+    if(!c || !user) return;
+    await c.from('host_played')
+      .upsert({ owner: user.id, played: map, updated_at: new Date().toISOString() }, { onConflict: 'owner' });
+  }
+
+  /* A board just played goes into the local list at once and onto the account
+     a few seconds later, so a game of quick rounds is one request, not five. */
+  let playedPush = null;
+  function markPlayed(keys){
+    const map = readPlayed(), now = Date.now();
+    (keys || []).filter(Boolean).forEach(k => { map[k] = now; });
+    writePlayed(map);
+    if(!user) return;
+    clearTimeout(playedPush);
+    playedPush = setTimeout(() => { pushPlayed(readPlayed()).catch(() => {}); }, 4000);
+  }
+
   /* The language picked last lives on the account's own profile, with the
      time it was picked, so it needs no table. */
   async function saveLang(id, at){
@@ -199,15 +236,18 @@ const Host = (() => {
     const packs = mergeById(readPacks().packs, remote.packs);
     const games = mergeById(readGames().games, remote.games);
     const aliases = mergeAliases(readAliases(), remote.aliases);
+    const played = mergePlayed(readPlayed(), remote.played);
 
     writePacks({ packs });
     writeGames({ games });
     writeAliases(aliases);
+    writePlayed(played);
 
     try {
       await pushPacks(packs);
       await pushGames(games);
       await pushAliases(aliases);
+      await pushPlayed(played);
       await syncLang(db());
     } catch (err) { return { ok: false, err, packs: packs.length, games: games.length }; }
     return { ok: true, packs: packs.length, games: games.length };
@@ -350,7 +390,7 @@ const Host = (() => {
       user = null; tell();
     },
 
-    sync, saveLang, savePack, removePack, saveGame, removeGame, saveAliases, setLive,
-    readPacks, writePacks, readGames, writeGames, readAliases, writeAliases
+    sync, saveLang, savePack, removePack, saveGame, removeGame, saveAliases, setLive, markPlayed,
+    readPacks, writePacks, readGames, writeGames, readAliases, writeAliases, readPlayed
   };
 })();
